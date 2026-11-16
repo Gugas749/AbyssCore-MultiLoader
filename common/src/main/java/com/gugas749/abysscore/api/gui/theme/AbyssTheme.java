@@ -42,7 +42,7 @@ public final class AbyssTheme {
     public static final Sprite SLIDER_HANDLE       = new Sprite(192, 52, 6, 20);
     public static final Sprite SLIDER_HANDLE_HOVER = new Sprite(198, 52, 6, 20);
 
-    // -- Toggle switch 24 × 12 --------------------------------------------------
+    // -- Toggle switch 24 x 12 --------------------------------------------------
     public static final Sprite TOGGLE_OFF       = new Sprite(0, 96, 24, 12);
     public static final Sprite TOGGLE_OFF_HOVER = new Sprite(24, 96, 24, 12);
     public static final Sprite TOGGLE_ON        = new Sprite(48, 96, 24, 12);
@@ -60,7 +60,7 @@ public final class AbyssTheme {
     public static final int SCROLL_BORDER = 2;
     public static final int SCROLL_WIDTH = 6;
 
-    // -- Icons 9 × 9 ------------------------------------------------------------
+    // -- Icons 9 x 9 ------------------------------------------------------------
     public static final Sprite ICON_CLOSE       = new Sprite(128, 96, 9, 9);
     public static final Sprite ICON_CLOSE_HOVER = new Sprite(137, 96, 9, 9);
 

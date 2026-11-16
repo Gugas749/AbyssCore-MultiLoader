@@ -16,7 +16,7 @@ public interface AbyssTab {
     /** Add this tab's widgets with ctx.add(...) / ctx.column(...). */
     void init(TabContext ctx);
 
-    /** Once per client tick (20×/s) while the tab is visible - e.g. to refresh data. */
+    /** Once per client tick (20 times a second) while the tab is visible - e.g. to refresh data. */
     default void tick(TabContext ctx) {}
 
     /** Draw extra things (text, section titles). Called BEFORE widgets, so widgets are on top. */

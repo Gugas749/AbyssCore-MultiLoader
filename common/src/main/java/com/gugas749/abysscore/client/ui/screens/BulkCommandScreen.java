@@ -64,7 +64,7 @@ public class BulkCommandScreen extends AbyssPanelScreen {
                 ctx.rebuild();
             }));
 
-            // Command rows: [text field............][×]   + ▲▼ on the right
+            // Command rows: [text field............][x]   + up/down arrows on the right
             scroll = Math.max(0, Math.min(scroll, commands.size() - VISIBLE_ROWS));
             int fieldW = w - 20 - 4 - 20 - 4;
             for (int row = 0; row < VISIBLE_ROWS && scroll + row < commands.size(); row++) {

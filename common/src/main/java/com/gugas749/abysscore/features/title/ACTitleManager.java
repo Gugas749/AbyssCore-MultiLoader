@@ -128,7 +128,7 @@ public class ACTitleManager {
 
     // -- Color helper ----------------------------------------------------------
 
-    /** Converts & color codes to § so they render in titles. */
+    /** Converts & color codes to section sign codes so they render in titles. */
     private static String applyColors(String text) {
         return text.replace('&', '\u00a7');
     }

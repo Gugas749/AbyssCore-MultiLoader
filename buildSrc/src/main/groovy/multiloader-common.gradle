@@ -74,8 +74,8 @@ tasks.withType(Javadoc).configureEach {
 }
 
 // The source files are saved as UTF-8, but without this javac reads them with the
-// computer's default encoding (Windows-1252 here): a "§" inside a string became "Â§" and
-// players saw a stray "Â" before every color code.
+// computer's default encoding (Windows-1252 here): a color code sign inside a string got an extra junk char in front and
+// players saw a stray "A" with a hat before every color code.
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }

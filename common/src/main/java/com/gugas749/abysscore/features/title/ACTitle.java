@@ -9,7 +9,7 @@ public class ACTitle {
 
     public String id;           // unique internal ID (UUID string)
     public String name;         // display name for the list
-    public String titleText;    // main title text (supports §color codes)
+    public String titleText;    // main title text (supports color codes)
     public String subtitleText; // subtitle text (can be empty)
     public int fadeIn   = 10;   // ticks
     public int stay     = 70;   // ticks

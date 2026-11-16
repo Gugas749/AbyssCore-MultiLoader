@@ -33,7 +33,7 @@ public final class AbyssDraw {
         nineSlice(g, AbyssTheme.SHEET, AbyssTheme.SHEET_SIZE, AbyssTheme.SHEET_SIZE, s, border, x, y, w, h);
     }
 
-    /** Nine-slice from YOUR texture ({@code texWidth} × {@code texHeight} pixels). */
+    /** Nine-slice from YOUR texture ({@code texWidth} x {@code texHeight} pixels). */
     public static void nineSlice(GuiGraphics g, ResourceLocation texture, int texWidth, int texHeight,
                                  AbyssTheme.Sprite s, int border, int x, int y, int w, int h) {
         ResourceLocation t = texture;
@@ -110,7 +110,7 @@ public final class AbyssDraw {
         g.drawString(font, text, x, y, AbyssTheme.TITLE, true);
     }
 
-    /** Text cut to maxWidth with "…" - keeps colors/styles (works on FormattedText, not String). */
+    /** Text cut to maxWidth with "..." - keeps colors/styles (works on FormattedText, not String). */
     public static FormattedCharSequence trimmed(Font font, Component text, int maxWidth) {
         if (font.width(text) <= maxWidth) return text.getVisualOrderText();
         FormattedText cut = font.substrByWidth(text, Math.max(0, maxWidth - font.width("…")));
@@ -119,7 +119,7 @@ public final class AbyssDraw {
 
     //-----------------------------------------------------------------------------------
 
-    /** Copies w × h pixels from (u, v) of the texture to (x, y). */
+    /** Copies w x h pixels from (u, v) of the texture to (x, y). */
     private static void region(GuiGraphics g, ResourceLocation texture, int texW, int texH,
                                int u, int v, int w, int h, int x, int y) {
         if (w <= 0 || h <= 0) return;
@@ -128,7 +128,7 @@ public final class AbyssDraw {
         g.blit(texture, x, y, (float) u, (float) v, w, h, texW, texH);
     }
 
-    /** Repeats a (pieceW × pieceH) piece until it covers w × h. */
+    /** Repeats a (pieceW x pieceH) piece until it covers w x h. */
     private static void tile(GuiGraphics g, ResourceLocation texture, int texW, int texH,
                              int u, int v, int pieceW, int pieceH, int x, int y, int w, int h) {
         if (w <= 0 || h <= 0 || pieceW <= 0 || pieceH <= 0) return;

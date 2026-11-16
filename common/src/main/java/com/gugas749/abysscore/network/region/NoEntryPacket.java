@@ -8,7 +8,7 @@ public record NoEntryPacket(
     double exitX,
     double exitY,
     double exitZ,
-    float  exitYaw  // 180° from entry direction - player faces away from the region
+    float  exitYaw  // 180 degrees from entry direction - player faces away from the region
 ) {
 
 
