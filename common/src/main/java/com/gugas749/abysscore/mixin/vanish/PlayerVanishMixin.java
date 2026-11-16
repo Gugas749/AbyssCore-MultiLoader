@@ -9,9 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * MOBS_IGNORE. Mobs only pick (and keep) a target that canBeSeenAsEnemy() — it's what makes
- * them ignore creative players. Target goals, brain sensors (piglins, wardens...) and
- * Mob.canAttack() all ask it, so a mob already chasing you also gives up.
+ * MOBS_IGNORE.
  */
 @Mixin(Player.class)
 public abstract class PlayerVanishMixin {

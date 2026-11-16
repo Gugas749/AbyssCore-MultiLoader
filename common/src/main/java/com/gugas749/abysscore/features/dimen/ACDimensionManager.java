@@ -30,15 +30,15 @@ public class ACDimensionManager {
     private static final Path CONFIG_FILE =
         Services.PLATFORM.getConfigDir().resolve("abysscore_dimensions.json");
 
-    // name → data
+    // name -> data
     private static final Map<String, ACDimensionData> dimensions = new LinkedHashMap<>();
 
-    // Pending remove-confirmations: player UUID → dimension name, expires after 30s
+    // Pending remove-confirmations: player UUID -> dimension name, expires after 30s
     private static final Map<UUID, PendingConfirm> pendingConfirms = new HashMap<>();
 
     private record PendingConfirm(String dimName, long expiresAt) {}
 
-    // ── Load / Save registry ──────────────────────────────────────────────────
+    // -- Load / Save registry --------------------------------------------------
 
     public static void load() {
         dimensions.clear();
@@ -70,7 +70,7 @@ public class ACDimensionManager {
         }
     }
 
-    // ── CRUD ──────────────────────────────────────────────────────────────────
+    // -- CRUD ------------------------------------------------------------------
 
     public static Collection<ACDimensionData> getAll() {
         return Collections.unmodifiableCollection(dimensions.values());
@@ -190,7 +190,7 @@ public class ACDimensionManager {
         return true;
     }
 
-    // ── On-startup cleanup ────────────────────────────────────────────────────
+    // -- On-startup cleanup ----------------------------------------------------
 
     public static void onServerStarted(MinecraftServer server) {
         boolean changed = false;
@@ -217,7 +217,7 @@ public class ACDimensionManager {
         if (changed) save();
     }
 
-    // ── Datapack writing ──────────────────────────────────────────────────────
+    // -- Datapack writing ------------------------------------------------------
 
     private static void writeDatapackFiles(ACDimensionData data, MinecraftServer server) throws IOException {
         Path datapackRoot = getDatapackRoot(server);
@@ -300,7 +300,7 @@ public class ACDimensionManager {
         };
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    // -- Helpers ---------------------------------------------------------------
 
     private static void ejectPlayers(String dimName, MinecraftServer server) {
         String fullKey = "abysscore:" + dimName;

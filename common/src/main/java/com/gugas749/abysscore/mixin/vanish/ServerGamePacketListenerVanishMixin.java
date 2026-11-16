@@ -10,13 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Leave message → only staff, see VanishMessages.
- *
- * "X left the game" is sent while onDisconnect(...) runs: directly inside it on 1.20.1,
- * through removePlayerFromWorld() on 1.21.1. onDisconnect exists in both versions (with a
- * different parameter: Component vs DisconnectionDetails), so the handlers take ONLY the
- * CallbackInfo — Mixin allows leaving out all the target's parameters — and this one mixin
- * works on both.
+ * Leave message -> only staff, see VanishMessages.
  */
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerVanishMixin {

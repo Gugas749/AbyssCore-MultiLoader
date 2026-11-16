@@ -3,12 +3,9 @@ package com.gugas749.abysscore.api.attachment;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Where one synced attachment's value is SAVED on the server. Made by the loader
- * (IAttachmentPlatform.createStorage):
- *   NeoForge → a data attachment (AttachmentType), saved with the player by NeoForge
- *   Forge    → the player's persistent NBT (player.getPersistentData()), saved with the player by Forge
- *
- * AbyssSyncedAttachment does everything else (syncing, client copy, copy on respawn).
+ * Where one synced attachment's value is saved on the server. Made by the loader:
+ *   NeoForge -> a data attachment (AttachmentType)
+ *   Forge    -> the player's persistent NBT
  */
 public interface AttachmentStorage<T> {
 

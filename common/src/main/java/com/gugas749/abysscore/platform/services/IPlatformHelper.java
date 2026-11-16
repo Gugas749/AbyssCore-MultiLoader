@@ -19,10 +19,7 @@ public interface IPlatformHelper {
      */
     String getPlatformName();
 
-    /**
-     * Returns the loader's config directory (e.g. .minecraft/config/).
-     * Common code uses this instead of FMLPaths so it compiles without NeoForge/Forge imports.
-     */
+    /** The loader's config directory (e.g. .minecraft/config/). */
     Path getConfigDir();
 
     /**
@@ -40,19 +37,11 @@ public interface IPlatformHelper {
      */
     boolean isDevelopmentEnvironment();
 
-    /**
-     * level.getDataStorage().computeIfAbsent(...) — loads the saved data called {@code name}
-     * from the world folder, or creates it with {@code factory} if there's no file yet.
-     * The vanilla method changed shape in 1.20.2 (a SavedData.Factory record), so each
-     * loader implements this for its own Minecraft version.
-     */
+    /** Loads the saved data called {@code name}, or creates it with {@code factory}. */
     <T extends SavedData> T getSavedData(ServerLevel level, String name, Supplier<T> factory,
                                          Function<CompoundTag, T> loader);
 
-    /**
-     * The registry id of an active effect (minecraft:poison), or null if it isn't registered.
-     * MobEffectInstance.getEffect() returns a Holder on 1.21.1 but a MobEffect on 1.20.1.
-     */
+    /** The registry id of an active effect, or null if it isn't registered. */
     ResourceLocation getEffectId(MobEffectInstance effect);
 
     /**

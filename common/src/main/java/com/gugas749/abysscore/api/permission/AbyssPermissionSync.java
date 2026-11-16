@@ -11,12 +11,7 @@ import java.util.UUID;
 
 /**
  * SERVER: keeps every client's AbyssClientPermission up to date.
- *
- * Instead of hooking every place a level can change (grant, revoke, /op, /deop — the last two
- * fire no event at all), it simply re-checks every online player every 5 seconds and sends
- * a packet ONLY when their level actually changed. Cheap and impossible to forget a case.
- *
- * The NeoForge event wiring lives in NeoForgeEventListeners, which calls these plain methods.
+ * Re-checks every online player every 5 seconds and sends a packet only on change.
  */
 public final class AbyssPermissionSync {
 
@@ -43,12 +38,9 @@ public final class AbyssPermissionSync {
         }
     }
 
-    /**
-     * Called on player login — LOWEST priority so AbyssPermissionHandler auto-grants ADMIN first,
-     * and we sync AFTER that has happened.
-     */
+    /** Player login. LOWEST priority so AbyssPermissionHandler auto-grants ADMIN first. */
     public static void onLogin(ServerPlayer player) {
-        SENT.remove(player.getUUID());   // fresh client → always send
+        SENT.remove(player.getUUID());   // fresh client -> always send
         sync(player);
     }
 

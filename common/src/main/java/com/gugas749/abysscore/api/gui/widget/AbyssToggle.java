@@ -15,8 +15,6 @@ import java.util.function.Consumer;
  * On/off switch with a label on its right. 20 tall so it lines up with buttons.
  *
  *   new AbyssToggle(x, y, Component.literal("Vanish"), isVanished, on -> sendVanish(on));
- *
- * The width is computed from the label (switch + gap + text).
  */
 public class AbyssToggle extends AbstractButton {
 
@@ -35,7 +33,7 @@ public class AbyssToggle extends AbstractButton {
         return value;
     }
 
-    /** Change it from code (does NOT call onChange — that's only for the user's clicks). */
+    /** Change it from code (does NOT call onChange - that's only for the user's clicks). */
     public void setValue(boolean value) {
         this.value = value;
     }

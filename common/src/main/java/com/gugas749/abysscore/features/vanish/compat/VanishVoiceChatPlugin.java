@@ -17,16 +17,8 @@ import net.minecraft.server.level.ServerPlayer;
 import javax.annotation.Nullable;
 
 /**
- * Simple Voice Chat compat (option MUTE_VOICE): players who can't see you can't hear you.
- *
- * How Simple Voice Chat finds this class: it scans every mod jar for @ForgeVoicechatPlugin
- * (on Forge AND NeoForge). The annotation is in voicechat-api, not in a loader, so this
- * class lives in common. If Simple Voice Chat isn't installed nobody loads this class, so
- * AbyssCore works fine without it (the API is only a compileOnly dependency).
- *
- * How it works: for every voice packet the server is about to send, SVC fires an event with
- * the sender and the receiver. We cancel it when the receiver can't see the sender.
- * Group chat is NOT blocked: joining a group with someone is a choice you make.
+ * Simple Voice Chat compat (MUTE_VOICE): players who can't see you can't hear you.
+ * Group chat is not blocked.
  */
 @ForgeVoicechatPlugin
 public class VanishVoiceChatPlugin implements VoicechatPlugin {

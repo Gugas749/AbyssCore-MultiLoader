@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Client → Server: submits a new bulk command definition from the GUI screen.
+ * Client -> Server: submits a new bulk command definition from the GUI screen.
  */
 public record SubmitBulkCommandPacket(
     String name,

@@ -9,13 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Forge 1.20.1 has no data attachments. Every entity has a Forge "persistent data" CompoundTag
- * (player.getPersistentData()) that Forge saves with the player, so each value is stored there:
- *
+ * Forge 1.20.1: values are stored in the player's persistent data:
  *   persistentData / "abysscore_attachments" / "<namespace>:<name>" = {"v": <encoded value>}
- *
- * Same layout as the forge-1.20.1 branch, so data saved by the old Forge version still loads.
- * Registered via forge/src/main/resources/META-INF/services/...IAttachmentPlatform.
  */
 public class ForgeAttachmentPlatform implements IAttachmentPlatform {
 

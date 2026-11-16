@@ -5,10 +5,7 @@ import com.gugas749.abysscore.Constants;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * Server → Client: "show overlay `id` for `durationTicks`", or clear it when durationTicks <= 0.
- * Sent by AbyssScreenOverlay.show/clear; never construct it yourself.
- */
+/** Server -> Client: show overlay {@code id} for {@code durationTicks}, or clear it when <= 0. */
 public record ScreenOverlayPacket(ResourceLocation id, AbyssOverlaySpec spec, int durationTicks) {
 
 

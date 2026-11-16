@@ -5,16 +5,12 @@ import com.gugas749.abysscore.platform.Services;
 import java.util.function.Consumer;
 
 /**
- * Entry point of the network API, for AbyssCore and the mods that use it.
+ * Entry point of the network API.
  *
  *   public static final AbyssChannel CHANNEL =
  *       AbyssNetworking.createChannel("abyssevents", "1", ModPackets::register);
  *
- * Create the channel while your mod is being constructed (a static field read from your
- * mod constructor is enough): NeoForge registers packets in an early mod-bus event and Forge
- * needs the channel before the registries freeze.
- *
- * Behind it is the INetworkPlatform service: SimpleChannel on Forge, payloads on NeoForge.
+ * Create the channel while your mod is being constructed.
  */
 public final class AbyssNetworking {
 
@@ -29,11 +25,7 @@ public final class AbyssNetworking {
         return createChannel(modId, "main", version, register);
     }
 
-    /**
-     * Same, for a mod that needs MORE than one channel. Each one needs its own name
-     * (Forge: the SimpleChannel is modid:channelName). NeoForge only uses the packet names,
-     * so those must also be unique across all of the mod's channels.
-     */
+    /** Same, for a mod that needs more than one channel. Packet names must be unique across them. */
     public static AbyssChannel createChannel(String modId, String channelName, String version,
                                              Consumer<AbyssPacketRegistrar> register) {
         return Services.NETWORK.createChannel(modId, channelName, version, register);

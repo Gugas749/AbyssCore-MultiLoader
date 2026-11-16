@@ -25,7 +25,7 @@ public abstract class AbyssGeoEntity extends Entity implements AbyssGeoBase, Geo
      *
      *       @Override
      *       protected void defineSynchedData() {
-     *           // 1.20.1: no Builder parameter — use this.entityData.define(...)
+     *           // 1.20.1: no Builder parameter - use this.entityData.define(...)
      *       }
      *
      *       @Override
@@ -36,7 +36,7 @@ public abstract class AbyssGeoEntity extends Entity implements AbyssGeoBase, Geo
      *   }
      *
      *   // The renderer is registered on the client with
-     *   // EntityRenderersEvent.RegisterRenderers → event.registerEntityRenderer(TYPE, VortexRenderer::new)
+     *   // EntityRenderersEvent.RegisterRenderers -> event.registerEntityRenderer(TYPE, VortexRenderer::new)
      *
      * */
 

@@ -9,10 +9,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Blocks chat and specific commands when chat lock is enabled.
- * Event wiring (NeoForge) lives in NeoForgeEventListeners; only plain methods here.
- */
+/** Blocks chat and specific commands when chat lock is enabled. */
 public class ACChatLockListener {
 
     private static final Set<String> BLOCKED_COMMANDS = Set.of("say", "me");
@@ -35,10 +32,7 @@ public class ACChatLockListener {
         return AbysscoreServerConfig.isChatLockEnabled();
     }
 
-    /**
-     * Returns true if the command should be cancelled.
-     * commandInput should be the raw command string (with or without leading slash).
-     */
+    /** Returns true if the command should be cancelled. Slash optional. */
     public boolean onCommand(ServerPlayer player, String commandInput) {
         if (player.hasPermissions(2)) return false;
         String input = commandInput.trim();

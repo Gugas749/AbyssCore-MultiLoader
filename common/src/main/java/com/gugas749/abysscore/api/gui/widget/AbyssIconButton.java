@@ -9,10 +9,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * A small button that is just an icon (e.g. the panel's close "X").
- * The label is never drawn — it's used as tooltip and for narration.
- */
+/** A small button that is just an icon. The label is used as tooltip and narration. */
 public class AbyssIconButton extends AbstractButton {
 
     private final ResourceLocation texture;
@@ -26,13 +23,7 @@ public class AbyssIconButton extends AbstractButton {
         this(x, y, AbyssTheme.SHEET, AbyssTheme.SHEET_SIZE, AbyssTheme.SHEET_SIZE, icon, iconHover, label, onPress);
     }
 
-    /**
-     * Icon from YOUR texture ({@code texWidth} × {@code texHeight} pixels); the sprites give
-     * the icon's position in it:
-     *   new AbyssIconButton(x, y, MyMod.id("textures/gui/icons.png"), 64, 64,
-     *           new AbyssTheme.Sprite(0, 0, 12, 12), new AbyssTheme.Sprite(12, 0, 12, 12),
-     *           Component.literal("Refresh"), this::refresh);
-     */
+    /** Icon from YOUR texture ({@code texWidth} x {@code texHeight} pixels). */
     public AbyssIconButton(int x, int y, ResourceLocation texture, int texWidth, int texHeight,
                            AbyssTheme.Sprite icon, AbyssTheme.Sprite iconHover,
                            Component label, Runnable onPress) {

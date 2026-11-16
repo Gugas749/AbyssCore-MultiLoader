@@ -4,7 +4,7 @@ import com.gugas749.abysscore.api.network.AbyssPacketCodec;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
-/** Server → Client: "your AbyssCore permission level is now X". */
+/** Server -> Client: "your AbyssCore permission level is now X". */
 public record PermissionSyncPacket(AbyssPermissionLevel level) {
 
 

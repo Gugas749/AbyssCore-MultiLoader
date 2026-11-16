@@ -20,7 +20,7 @@ public class ACHelpCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 
-        // ── /abysshelp ────────────────────────────────────────────────────────
+        // -- /abysshelp --------------------------------------------------------
         dispatcher.register(
             Commands.literal("abysshelp")
 
@@ -38,7 +38,7 @@ public class ACHelpCommands {
                 )
         );
 
-        // ── /abysscore helpaccept <player> ────────────────────────────────────
+        // -- /abysscore helpaccept <player> ------------------------------------
         dispatcher.register(
                 Commands.literal("abysscore")
                         .requires(source -> AbyssPermissionHandler.sourceHas(source, AbyssPermissionLevel.MODERATOR))
@@ -58,7 +58,7 @@ public class ACHelpCommands {
         Constants.LOG.info("[AbyssCore] Registered: /abysshelp and /abysscore helpaccept");
     }
 
-    // ── /abysshelp <reason> ───────────────────────────────────────────────────
+    // -- /abysshelp <reason> ---------------------------------------------------
 
     private static int executeHelp(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -94,7 +94,7 @@ public class ACHelpCommands {
         return submitted ? 1 : 0;
     }
 
-    // ── /abysshelp cancel ────────────────────────────────────────────────────
+    // -- /abysshelp cancel ----------------------------------------------------
 
     private static int executeCancel(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -117,7 +117,7 @@ public class ACHelpCommands {
         return cancelled ? 1 : 0;
     }
 
-    // ── /abysshelp list ───────────────────────────────────────────────────────
+    // -- /abysshelp list -------------------------------------------------------
 
     private static int executeList(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -144,7 +144,7 @@ public class ACHelpCommands {
         return all.size();
     }
 
-    // ── /abysscore helpaccept <player> ────────────────────────────────────────
+    // -- /abysscore helpaccept <player> ----------------------------------------
 
     private static int executeAccept(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();

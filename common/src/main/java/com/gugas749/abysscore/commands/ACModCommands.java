@@ -4,6 +4,8 @@ import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.AbysscoreServerConfig;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
+import com.gugas749.abysscore.api.sky.AbyssSky;
+import com.gugas749.abysscore.api.weather.AbyssWeather;
 import com.gugas749.abysscore.commands.subRegisters.*;
 import com.gugas749.abysscore.features.bulk.BulkCommandManager;
 import com.gugas749.abysscore.features.chat.ACChatLockListener;
@@ -34,7 +36,11 @@ public class ACModCommands {
         ACHelpCommands.register(dispatcher);
         ACPermissionCommands.register(dispatcher);
         ACRegionCommands.register(dispatcher);
+        ACSkyCommands.register(dispatcher);
         ACVanishCommands.register(dispatcher);
+        ACVfxCommands.register(dispatcher);
+        ACVoicesCommands.register(dispatcher);
+        ACWeatherCommands.register(dispatcher);
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -54,6 +60,12 @@ public class ACModCommands {
                                     AbyssPermissionHandler.load();
                                     ACTitleManager.load();
                                     BulkCommandManager.load();
+                                    AbyssSky.load();
+                                    AbyssWeather.load();
+                                    ctx.getSource().getServer().getPlayerList().getPlayers().forEach(p -> {
+                                        AbyssSky.sync(p);
+                                        AbyssWeather.sync(p);
+                                    });
                                     ctx.getSource().sendSuccess(
                                             () -> Component.literal("[AbyssCore] Reloaded."), true);
                                     return 1;

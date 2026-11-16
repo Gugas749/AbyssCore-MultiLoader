@@ -25,7 +25,7 @@ public class ACDimensionData {
         }
     }
 
-    // ── Fields ────────────────────────────────────────────────────────────────
+    // -- Fields ----------------------------------------------------------------
 
     public String name;
     public String displayName;
@@ -33,14 +33,14 @@ public class ACDimensionData {
     public long seed;
     public State state;
 
-    // ── Options (editable after creation) ────────────────────────────────────
+    // -- Options (editable after creation) ------------------------------------
 
     public boolean generateStructures = true;
     public String  difficulty         = "normal";  // peaceful, easy, normal, hard
     public boolean spawnMobs          = true;
     public boolean spawnAnimals       = true;
 
-    // ── Constructors ──────────────────────────────────────────────────────────
+    // -- Constructors ----------------------------------------------------------
 
     public ACDimensionData() {}
 
@@ -52,7 +52,7 @@ public class ACDimensionData {
         this.state       = State.PENDING_CREATE;
     }
 
-    // ── Serialization ─────────────────────────────────────────────────────────
+    // -- Serialization ---------------------------------------------------------
 
     public JsonObject toJson() {
         JsonObject obj = new JsonObject();

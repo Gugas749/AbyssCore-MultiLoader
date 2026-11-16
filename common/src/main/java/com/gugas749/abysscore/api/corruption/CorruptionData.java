@@ -4,14 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 /**
- * A player's corruption. Immutable — AbyssCorruption swaps in a new one on every change.
+ * A player's corruption. Immutable.
  *
- * @param level    0–100, what the HUD shows and what effects should scale with
- * @param progress ticks accumulated towards the next level (see AbyssCorruption.addProgress)
- *
- * Why a record and not a mutable class like AbyssItems had? AbyssSyncedAttachment syncs on
- * set() — if code could change the object in place, nothing would notice and the client would
- * never be told. With an immutable record, the ONLY way to change it is through the API.
+ * @param level    0-100
+ * @param progress ticks accumulated towards the next level
  */
 public record CorruptionData(int level, int progress) {
 

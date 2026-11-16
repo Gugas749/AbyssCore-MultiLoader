@@ -14,11 +14,7 @@ import java.util.ArrayList;
 
 public class RegionScreenPacketHandlers {
 
-    /**
-     * C2S: client requests the region manager screen.
-     * Server builds the region list and sends OpenRegionScreenPacket back.
-     * Extracted from the inline lambda in PacketHandler.
-     */
+    /** C2S: client requests the region manager screen. */
     public static void handleRequest(RequestRegionScreenPacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer op)) return;
@@ -40,9 +36,7 @@ public class RegionScreenPacketHandlers {
         });
     }
 
-    /**
-     * C2S: client submits updated tags / delete for a region.
-     */
+    /** C2S: client submits updated tags / delete for a region. */
     public static void handleRegionUpdate(SubmitRegionUpdatePacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
             if (!(ctx.player() instanceof ServerPlayer player)) return;
@@ -69,7 +63,7 @@ public class RegionScreenPacketHandlers {
 
                 player.sendSystemMessage(
                     Component.translatable("message.abysscore.region.screen_saved", name));
-                Constants.LOG.info("[AbyssCore] {} updated region '{}' — tags: {}, filter: '{}'",
+                Constants.LOG.info("[AbyssCore] {} updated region '{}' - tags: {}, filter: '{}'",
                     player.getName().getString(), name, packet.tags(), packet.entryFilterTag());
             });
         });

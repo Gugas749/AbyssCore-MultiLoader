@@ -39,8 +39,7 @@ public class ACVanishCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("abysscore")
-                // .requires on the SUB-literal: Brigadier merges every literal("abysscore")
-                // and keeps only the first root .requires (ACModCommands' MODERATOR one).
+                // .requires on the sub-literal: Brigadier keeps only the first root .requires
                 .then(Commands.literal("vanish")
                     .requires(source -> AbyssPermissionHandler.sourceHas(source, AbyssPermissionLevel.ADMIN))
                     .executes(ctx -> setSelf(ctx, null))
@@ -82,7 +81,7 @@ public class ACVanishCommands {
         Constants.LOG.info("[AbyssCore] Registered: /abysscore vanish <on|off|toggle|list|option|teamvisibility|show|hide|clearexceptions|status>");
     }
 
-    // ── Toggle ────────────────────────────────────────────────────────────────
+    // -- Toggle ----------------------------------------------------------------
 
     /** value null = toggle. The player gets the CHAT_NOTICE message from VanishManager. */
     private static int setSelf(CommandContext<CommandSourceStack> ctx, Boolean value) {
@@ -104,7 +103,7 @@ public class ACVanishCommands {
         return targets.size();
     }
 
-    // ── List ──────────────────────────────────────────────────────────────────
+    // -- List ------------------------------------------------------------------
 
     private static int executeList(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -124,7 +123,7 @@ public class ACVanishCommands {
         return vanished.size();
     }
 
-    // ── Options ───────────────────────────────────────────────────────────────
+    // -- Options ---------------------------------------------------------------
 
     private static int executeListOptions(CommandContext<CommandSourceStack> ctx) {
         ServerPlayer self = playerOrFail(ctx.getSource());
@@ -158,7 +157,7 @@ public class ACVanishCommands {
         return 1;
     }
 
-    // ── Team visibility ───────────────────────────────────────────────────────
+    // -- Team visibility -------------------------------------------------------
 
     private static int executeTeamVisibility(CommandContext<CommandSourceStack> ctx) {
         boolean nowEnabled = ACVanishExtras.toggleTeamVisibility(ctx.getSource().getServer());
@@ -167,9 +166,9 @@ public class ACVanishCommands {
         return 1;
     }
 
-    // ── Exceptions ────────────────────────────────────────────────────────────
+    // -- Exceptions ------------------------------------------------------------
 
-    /** show = true → /vanish show, false → /vanish hide. Both are about YOU (the sender). */
+    /** show = true -> /vanish show, false -> /vanish hide. Both are about YOU (the sender). */
     private static int executeException(CommandContext<CommandSourceStack> ctx, boolean show) {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer self = playerOrFail(source);
@@ -223,7 +222,7 @@ public class ACVanishCommands {
         return 1;
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    // -- Helpers ---------------------------------------------------------------
 
     private static ServerPlayer playerOrFail(CommandSourceStack source) {
         if (source.getEntity() instanceof ServerPlayer player) return player;

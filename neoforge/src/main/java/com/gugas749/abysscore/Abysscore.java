@@ -1,8 +1,11 @@
 package com.gugas749.abysscore;
 
 import com.gugas749.abysscore.AbysscoreServerConfig;
+import com.gugas749.abysscore.api.cinematic.AbyssCinematics;
 import com.gugas749.abysscore.api.corruption.AbyssCorruption;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
+import com.gugas749.abysscore.api.sky.AbyssSky;
+import com.gugas749.abysscore.api.weather.AbyssWeather;
 import com.gugas749.abysscore.client.KeyBindings;
 import com.gugas749.abysscore.commands.ACModCommands;
 import com.gugas749.abysscore.features.bulk.BulkCommandManager;
@@ -18,37 +21,34 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 @Mod(Constants.MOD_ID)
 public class Abysscore {
 
     public Abysscore(IEventBus eventBus) {
-        // ── Synced attachments + corruption ─────────────────────────────────
-        // Attachments must be registered while mods are constructed; init() loads AbyssCorruption,
-        // whose static field registers abysscore:corruption.
+        // -- Synced attachments + corruption ---------------------------------
         AbyssCorruption.init();
 
-        // ── Network ──────────────────────────────────────────────────────────
-        // Creates the channel; NeoForgeNetworkPlatform registers the packets in RegisterPayloadHandlersEvent
+        // -- Network ----------------------------------------------------------
         PacketHandler.init();
 
-        // ── Event bridge ─────────────────────────────────────────────────────
-        // NeoForgeEventListeners bridges NeoForge game events to the plain
-        // methods on common listener classes (god, regions, vanish, etc.).
+        // -- Event bridge -----------------------------------------------------
         NeoForge.EVENT_BUS.register(new NeoForgeEventListeners());
 
-        // ── Client only ──────────────────────────────────────────────────────
+        // -- Client only ------------------------------------------------------
         if (FMLEnvironment.dist == Dist.CLIENT) {
             eventBus.addListener((RegisterKeyMappingsEvent event) -> {
                 for (KeyMapping key : KeyBindings.getAll()) event.register(key);
             });
-            // Client tick + HUD rendering (vanish HUD, no-entry fade, blind screen).
-            // The common client classes have no @SubscribeEvent, so this class forwards to them.
+            eventBus.addListener(NeoForgeClientEventListeners::onRegisterShaders);
+            // Client tick + HUD rendering
             NeoForge.EVENT_BUS.register(new NeoForgeClientEventListeners());
         }
 
-        // ── Server / common events ───────────────────────────────────────────
+        // -- Server / common events -------------------------------------------
         NeoForge.EVENT_BUS.addListener(this::onServerStarting);
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> AbyssCinematics.onServerStopped());
         NeoForge.EVENT_BUS.addListener(this::onRegisterCommands);
 
         Constants.LOG.info("Hello NeoForge world!");
@@ -64,6 +64,8 @@ public class Abysscore {
         ACTitleManager.load();
         AbyssPermissionHandler.load();
         VanishManager.load();
+        AbyssSky.load();
+        AbyssWeather.load();
     }
 
     private void onRegisterCommands(net.neoforged.neoforge.event.RegisterCommandsEvent event) {

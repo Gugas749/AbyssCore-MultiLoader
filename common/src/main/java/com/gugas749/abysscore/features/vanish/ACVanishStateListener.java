@@ -2,14 +2,7 @@ package com.gugas749.abysscore.features.vanish;
 
 import net.minecraft.server.level.ServerPlayer;
 
-/**
- * Plain event methods for vanish. The loader listeners (NeoForgeEventListeners /
- * ForgeEventListeners) call these; all the logic is in VanishManager.
- *
- * Before: this class polled Vanishmod's VANISHED_PLAYERS field with reflection every
- * second. Now AbyssCore owns the vanish state, so it sends the HUD packet the moment the
- * state changes instead of polling.
- */
+/** Vanish events, called by the loader listeners. */
 public class ACVanishStateListener {
 
     public void onPlayerJoin(ServerPlayer player) {
@@ -31,7 +24,7 @@ public class ACVanishStateListener {
         return VanishManager.onChat(player);
     }
 
-    /** Kept for old callers: is this player vanished (AbyssCore's own vanish now). */
+    /** Kept for old callers. */
     public static boolean isVanished(ServerPlayer player) {
         return VanishManager.isVanished(player);
     }

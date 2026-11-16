@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * NO_TRIGGERS (part 1). Pressure plates and tripwires skip entities whose
+ * NO_TRIGGERS. Pressure plates and tripwires skip entities whose
  * isIgnoringBlockTriggers() is true (vanilla uses it for armor stands and markers).
  * Sculk / vibrations are handled in ServerLevelVanishMixin.
  */

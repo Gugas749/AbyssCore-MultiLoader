@@ -14,9 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ServerPlayerVanishMixin {
 
     /**
-     * THE core of vanish. Before the server sends an entity to a client (spawn, movement,
-     * equipment...), ChunkMap asks entity.broadcastToPlayer(viewer). Answering false means
-     * that client never gets the body. VanishManager.refresh() re-runs this check on toggle.
+     * Core of vanish. 
      */
     @Inject(method = "broadcastToPlayer", at = @At("HEAD"), cancellable = true)
     private void abysscore$hideFromViewer(ServerPlayer viewer, CallbackInfoReturnable<Boolean> cir) {
@@ -25,7 +23,7 @@ public abstract class ServerPlayerVanishMixin {
         }
     }
 
-    /** Death message → only staff, see VanishMessages. */
+    /** Death message -> only staff, see VanishMessages. */
     @Inject(method = "die", at = @At("HEAD"))
     private void abysscore$deathStart(DamageSource source, CallbackInfo ci) {
         VanishMessages.push((ServerPlayer) (Object) this);

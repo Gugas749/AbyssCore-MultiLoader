@@ -21,17 +21,7 @@ import net.minecraft.network.chat.Component;
 import javax.annotation.Nullable;
 import java.util.*;
 
-/**
- * Region Manager: list on the left, the selected region's restrictions on the right.
- *
- *   ┌ Regions ──┬ spawn ──────────────────────────────┐
- *   │ spawn  [3]│ minecraft:overworld                 │
- *   │ arena     │ -20 60 -20  →  20 90 20             │
- *   │           │ RESTRICTIONS                        │
- *   │           │ (●) No Build       ( ) No Fly  ...  │
- *   │           │ [Delete]                    [Save]  │
- *   └───────────┴─────────────────────────────────────┘
- */
+/** Region Manager: list on the left, the selected region's restrictions on the right. */
 public class RegionManagerScreen extends AbyssPanelScreen {
 
     private static final int LIST_W = 130;
@@ -57,7 +47,7 @@ public class RegionManagerScreen extends AbyssPanelScreen {
 
     private final List<OpenRegionScreenPacket.RegionEntry> regions;
 
-    // Editing state for the selected region (fields → survives rebuilds and the delete dialog)
+    // Editing state for the selected region (fields -> survives rebuilds and the delete dialog)
     @Nullable private String selectedName;
     private final Set<String> activeTags = new LinkedHashSet<>();
     private String filterTag = "";
@@ -102,7 +92,7 @@ public class RegionManagerScreen extends AbyssPanelScreen {
         public void init(TabContext ctx) {
             var font = ctx.font();
 
-            // ── Left: region list ──
+            // -- Left: region list --
             var list = ctx.add(new AbyssScrollList<OpenRegionScreenPacket.RegionEntry>(
                     ctx.x, ctx.y + 12, LIST_W, ctx.height - 12, ROW_H,
                     (g, r, x, y, w, h, hover, sel) -> {
@@ -119,7 +109,7 @@ public class RegionManagerScreen extends AbyssPanelScreen {
             var region = selected();
             if (region == null) return;   // right side shows "Select a region" (render)
 
-            // ── Right: restriction toggles in two columns ──
+            // -- Right: restriction toggles in two columns --
             int dx = detailX(ctx), dw = detailW(ctx);
             int colW = dw / 2;
             int i = 0;
@@ -134,7 +124,7 @@ public class RegionManagerScreen extends AbyssPanelScreen {
                 i++;
             }
 
-            // ── "No Entry" filter tag, only when No Entry is on ──
+            // -- "No Entry" filter tag, only when No Entry is on --
             if (activeTags.contains(ACBlockProtectionListener.NO_ENTRY_TAG)) {
                 var field = ctx.add(new AbyssTextField(dx, ctx.y + 168, dw,
                         Component.literal("Scoreboard tag allowed in (empty = nobody)")));
@@ -143,7 +133,7 @@ public class RegionManagerScreen extends AbyssPanelScreen {
                 field.setResponder(v -> filterTag = v);
             }
 
-            // ── Buttons ──
+            // -- Buttons --
             int by = ctx.y + ctx.height - AbyssButton.HEIGHT;
             ctx.add(new AbyssButton(dx, by, 80, Component.literal("Delete"), AbyssButton.Style.DANGER, b ->
                     ctx.open(AbyssDialog.confirmDanger(RegionManagerScreen.this,
@@ -181,7 +171,7 @@ public class RegionManagerScreen extends AbyssPanelScreen {
         }
     }
 
-    // ── Actions ─────────────────────────────────────────────────────────────────
+    // -- Actions -----------------------------------------------------------------
 
     private void save(OpenRegionScreenPacket.RegionEntry old) {
         String filter = filterTag.trim();
@@ -198,10 +188,9 @@ public class RegionManagerScreen extends AbyssPanelScreen {
         AbyssNetwork.sendToServer(new SubmitRegionUpdatePacket(region.name(), true, Set.of(), ""));
         regions.remove(region);
         select(null);
-        // No rebuild needed: the dialog returns to this screen, and that re-runs init()
     }
 
-    /** Rebuild via a fresh init (keeps selection & edits — they're fields). */
+    /** Rebuild via a fresh init (keeps selection & edits - they're fields). */
     private void rebuildCurrentTab() {
         this.init(this.minecraft, this.width, this.height);
     }

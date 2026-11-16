@@ -10,15 +10,10 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Logic for all region protection tags (no_build, no_interact, no_fly, etc.).
- *
- * All methods here take plain vanilla types and return boolean for cancellable checks.
- * The NeoForge loader wires these to events in NeoForgeEventListeners.
- */
+/** Logic for all region protection tags (no_build, no_interact, no_fly, etc.). */
 public class ACBlockProtectionListener {
 
-    // ── Tag constants ─────────────────────────────────────────────────────────
+    // -- Tag constants ---------------------------------------------------------
     public static final String NO_BUILD_TAG = "no_build";
     public static final String NO_INTERACT_TAG = "no_interact";
     public static final String NO_FLY_TAG = "no_fly";
@@ -31,7 +26,7 @@ public class ACBlockProtectionListener {
     /** Not a restriction but a perk: deaths here keep inventory + XP (see ACKeepInventoryListener). */
     public static final String KEEP_INVENTORY_TAG = "keep_inventory";
 
-    // ── Waystones registry names ──────────────────────────────────────────────
+    // -- Waystones registry names ----------------------------------------------
     private static final java.util.Set<String> WAYSTONE_BLOCK_IDS = java.util.Set.of(
             "waystones:waystone",
             "waystones:sharestone",
@@ -47,7 +42,7 @@ public class ACBlockProtectionListener {
             "waystones:attuned_shard"
     );
 
-    // ── no_build ──────────────────────────────────────────────────────────────
+    // -- no_build --------------------------------------------------------------
 
     /** Returns true if the block change should be cancelled. */
     public boolean checkBlockChange(ServerPlayer player, ServerLevel level, BlockPos pos) {
@@ -60,7 +55,7 @@ public class ACBlockProtectionListener {
         return false;
     }
 
-    // ── no_interact ───────────────────────────────────────────────────────────
+    // -- no_interact -----------------------------------------------------------
 
     /** Returns true if the right-click block should be cancelled. */
     public boolean checkRightClickBlock(ServerPlayer player, ServerLevel level, BlockPos pos) {
@@ -86,7 +81,7 @@ public class ACBlockProtectionListener {
         return false;
     }
 
-    // ── no_fly + no_hunger ────────────────────────────────────────────────────
+    // -- no_fly + no_hunger ----------------------------------------------------
 
     /** Called every server-side player tick by NeoForgeEventListeners. */
     public void onPlayerTick(ServerPlayer player) {
@@ -114,7 +109,7 @@ public class ACBlockProtectionListener {
         }
     }
 
-    // ── no_friendlyfire ───────────────────────────────────────────────────────
+    // -- no_friendlyfire -------------------------------------------------------
 
     /** Returns true if the player-vs-player attack should be cancelled. */
     public boolean checkAttackPlayer(ServerPlayer attacker) {
@@ -128,7 +123,7 @@ public class ACBlockProtectionListener {
         return false;
     }
 
-    // ── no_tp ─────────────────────────────────────────────────────────────────
+    // -- no_tp -----------------------------------------------------------------
 
     /** Returns true if the teleport should be cancelled (ender pearl, chorus fruit, others). */
     public boolean checkTeleport(ServerPlayer player) {
@@ -156,7 +151,7 @@ public class ACBlockProtectionListener {
         return false;
     }
 
-    // ── no_mobspawning ────────────────────────────────────────────────────────
+    // -- no_mobspawning --------------------------------------------------------
 
     /** Returns true if the mob spawn should be cancelled. */
     public boolean checkMobSpawn(ServerLevel level, BlockPos pos, MobCategory category) {
@@ -174,7 +169,7 @@ public class ACBlockProtectionListener {
         return false;
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    // -- Helpers ---------------------------------------------------------------
 
     private boolean isExempt(ServerPlayer player) {
         return player.hasPermissions(2);

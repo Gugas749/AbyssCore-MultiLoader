@@ -8,14 +8,8 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * Value ⇄ NBT with a Codec, used for the sync packet and by Forge's storage.
- *
- * The value is wrapped as {"v": <encoded>} because a codec can produce ANY tag type
- * (Codec.INT gives an IntTag, a record codec a CompoundTag...) and a packet / the persistent
- * data want one consistent shape. Same format as the forge-1.20.1 branch, so old Forge saves load.
- *
- * resultOrPartial(...) is used instead of getOrThrow(...) because getOrThrow has different
- * parameters in 1.20.1's and 1.21.1's DataFixerUpper; resultOrPartial is the same in both.
+ * Value <-> NBT with a Codec, used for the sync packet and by Forge's storage.
+ * Wrapped as {"v": <encoded>} so every codec gives the same tag shape.
  */
 public final class AttachmentNbt {
 

@@ -89,7 +89,7 @@ public class ACGodCommands {
         return 1;
     }
 
-    // ── Damage cancel ─────────────────────────────────────────────────────────
+    // -- Damage cancel ---------------------------------------------------------
 
     /** Returns true if damage should be cancelled (called by NeoForgeEventListeners). */
     public boolean onIncomingDamage(LivingEntity entity) {
@@ -109,7 +109,7 @@ public class ACGodCommands {
         ).forEach(mob -> mob.setTarget(null));
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    // -- Helpers ---------------------------------------------------------------
 
     public static boolean hasGodMode(UUID uuid) {
         return godModePlayers.contains(uuid);

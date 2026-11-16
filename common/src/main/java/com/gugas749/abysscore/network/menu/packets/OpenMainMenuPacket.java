@@ -13,7 +13,7 @@ public record OpenMainMenuPacket(
         List<DimEntry>      dims,
         List<HelpEntry>     helpRequests,
         List<BulkEntry>     bulkCommands,
-        Map<Integer, String> bindSlots,    // slot (1-9) → bulk command name
+        Map<Integer, String> bindSlots,    // slot (1-9) -> bulk command name
         boolean             teamVisibility, // vanish team visibility state
         VanishInfo          vanish          // the VIEWER's own vanish options + exceptions
 ) {

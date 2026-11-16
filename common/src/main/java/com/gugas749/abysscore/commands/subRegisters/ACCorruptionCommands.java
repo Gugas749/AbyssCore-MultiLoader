@@ -15,12 +15,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * ABY-16 — /abysscore corruption check|set|add|reset <player> [value]   (ADMIN)
- *
- * Note where .requires() is: on the "corruption" node, NOT on "abysscore". Brigadier merges
- * every dispatcher.register(literal("abysscore")...) into ONE node, and that node keeps the
- * requirement from the FIRST registration (ACModCommands -> MODERATOR). A .requires() on the
- * root here would be silently ignored.
+ * ABY-16 - /abysscore corruption check|set|add|reset <player> [value]   (ADMIN)
+ * .requires() is on the "corruption" node: Brigadier keeps only the first root requirement.
  */
 public class ACCorruptionCommands {
 

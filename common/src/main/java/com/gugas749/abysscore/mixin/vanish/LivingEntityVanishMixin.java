@@ -10,12 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * NO_COLLISION. Two directions:
- *   isPushable() = false → mobs walking into you don't push you.
- *   pushEntities() skipped → you don't push mobs (a mob sliding away from "nothing" is a giveaway).
- *
- * Targets LivingEntity, not ServerPlayer: ServerPlayer.pushEntities() only exists in newer
- * versions and calls super anyway, so hooking LivingEntity works on 1.20.1 and 1.21.1.
+ * NO_COLLISION.
  */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityVanishMixin {

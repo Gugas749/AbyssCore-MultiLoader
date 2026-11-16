@@ -33,7 +33,7 @@ public class ACRegionCommands {
 
                 .then(Commands.literal("region")
 
-                    // ── add via WorldEdit selection ───────────────────────────
+                    // -- add via WorldEdit selection ---------------------------
                     .then(Commands.literal("add")
                         .then(Commands.argument("name", StringArgumentType.word())
                             .executes(ACRegionCommands::executeAddFromWorldEdit)
@@ -45,7 +45,7 @@ public class ACRegionCommands {
                         )
                     )
 
-                    // ── tp to region ──────────────────────────────────────────
+                    // -- tp to region ------------------------------------------
                     .then(Commands.literal("tp")
                         .then(Commands.argument("name", StringArgumentType.word())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
@@ -55,7 +55,7 @@ public class ACRegionCommands {
                         )
                     )
 
-                    // ── open region manager screen ────────────────────────────
+                    // -- open region manager screen ----------------------------
                     .then(Commands.literal("screen")
                         .executes(ACRegionCommands::executeScreen)
                     )
@@ -65,7 +65,7 @@ public class ACRegionCommands {
         Constants.LOG.info("[AbyssCore] Registered: /abysscore region <add|tp|screen>");
     }
 
-    // ── screen ────────────────────────────────────────────────────────────────
+    // -- screen ----------------------------------------------------------------
 
     private static int executeScreen(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -91,7 +91,7 @@ public class ACRegionCommands {
         return 1;
     }
 
-    // ── tp ────────────────────────────────────────────────────────────────────
+    // -- tp --------------------------------------------------------------------
 
     private static int executeTp(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -133,7 +133,7 @@ public class ACRegionCommands {
         return 1;
     }
 
-    // ── add ───────────────────────────────────────────────────────────────────
+    // -- add -------------------------------------------------------------------
 
     private static int executeAddFromWorldEdit(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -194,7 +194,7 @@ public class ACRegionCommands {
         return 1;
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    // -- Helpers ---------------------------------------------------------------
 
     private static List<String> getRegionNames(ServerLevel level) {
         return ACRegionSavedData.get(level).regions().stream()

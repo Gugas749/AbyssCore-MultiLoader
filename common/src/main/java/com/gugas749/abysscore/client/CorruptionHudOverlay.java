@@ -1,6 +1,7 @@
 package com.gugas749.abysscore.client;
 
 import com.gugas749.abysscore.Constants;
+import com.gugas749.abysscore.api.cinematic.client.AbyssCinematicsClient;
 import com.gugas749.abysscore.api.corruption.AbyssCorruption;
 import com.gugas749.abysscore.api.corruption.CorruptionData;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -13,12 +14,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * CLIENT. ABY-16 — corruption bar, left of the hotbar. Hidden while the player has no
- * corruption at all. /corruptionhud toggles it (a CLIENT command: works on any server).
- *
- * Moved to common (was NeoForge-only): everything here exists in 1.20.1 and 1.21.1.
- * The loaders call render() from their RenderGuiEvent.Post listener and registerCommand()
- * through ClientCommands.
+ * CLIENT. ABY-16 - corruption bar (violet ribbons twisting around each other), left of the hotbar. Hidden while the player has no
+ * corruption and during cinematics that hide the HUD.
+ * /corruptionhud toggles it.
  */
 public final class CorruptionHudOverlay {
 
@@ -26,12 +24,16 @@ public final class CorruptionHudOverlay {
 
     private static final ResourceLocation TEXTURE = Constants.asResource("textures/gui/corruption_bar.png");
 
-    // The texture is 1176x212: the empty bar on top (106 px), the full bar below it
-    private static final int BAR_WIDTH  = 1176;
-    private static final int BAR_HEIGHT = 106;
-    private static final int TEX_WIDTH  = 1176;
-    private static final int TEX_HEIGHT = 212;
-    private static final float SCALE    = 0.15f;
+    // The texture is 384x96: the empty ribbon bar on top (48 px), the full (glowing) one below it
+    private static final int BAR_WIDTH  = 384;
+    private static final int BAR_HEIGHT = 48;
+    private static final int TEX_WIDTH  = 384;
+    private static final int TEX_HEIGHT = 96;
+    private static final float SCALE    = 1f / 3f;
+    /** The ribbons' span inside the texture: the fill runs from FILL_START (0%) to FILL_END (100%). */
+    private static final int FILL_START = 6, FILL_END = 378;
+    /** Texture pixels over which the end of the fill fades out (no hard cut). */
+    private static final int FILL_SOFT = 10;
 
     private CorruptionHudOverlay() {}
 
@@ -47,46 +49,54 @@ public final class CorruptionHudOverlay {
     public static void render(GuiGraphics gfx) {
         if (!showBar) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) return;
+        if (mc.player == null || mc.options.hideGui || AbyssCinematicsClient.hudHidden()) return;
 
         CorruptionData data = AbyssCorruption.data(mc.player);   // client copy, synced by the server
         if (data.level() == 0 && data.progress() == 0) return;
         int corruption = data.level();
 
-        int scaledWidth  = (int) (BAR_WIDTH  * SCALE);
-        int scaledHeight = (int) (BAR_HEIGHT * SCALE);
         int hotbarLeft = (gfx.guiWidth() - 182) / 2;   // the hotbar is 182 px wide, centred
+        float scale = Math.min(SCALE, Math.max(1, hotbarLeft - 5) / (float) BAR_WIDTH);   // shrink on narrow windows
+        int scaledWidth  = (int) (BAR_WIDTH  * scale);
+        int scaledHeight = (int) (BAR_HEIGHT * scale);
         int barX = hotbarLeft - scaledWidth - 3;
-        int barY = gfx.guiHeight() - 17;
+        int barY = gfx.guiHeight() - scaledHeight - 2;
 
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
 
         gfx.pose().pushPose();
         gfx.pose().translate(barX, barY, 0);
-        gfx.pose().scale(SCALE, SCALE, 1.0f);
+        gfx.pose().scale(scale, scale, 1.0f);
         gfx.blit(TEXTURE, 0, 0, 0, 0, BAR_WIDTH, BAR_HEIGHT, TEX_WIDTH, TEX_HEIGHT);           // empty bar
-        int fillWidth = (int) Math.ceil((corruption / (double) AbyssCorruption.MAX) * BAR_WIDTH);
+        int fillWidth = corruption <= 0 ? 0
+                : FILL_START + (int) Math.ceil((corruption / (double) AbyssCorruption.MAX) * (FILL_END - FILL_START));
+        if (corruption >= AbyssCorruption.MAX) fillWidth = BAR_WIDTH;
         if (fillWidth > 0) {
-            gfx.blit(TEXTURE, 0, 0, 0, BAR_HEIGHT, fillWidth, BAR_HEIGHT, TEX_WIDTH, TEX_HEIGHT); // filled part
+            int solid = fillWidth >= BAR_WIDTH ? BAR_WIDTH : Math.max(0, fillWidth - FILL_SOFT);
+            if (solid > 0) gfx.blit(TEXTURE, 0, 0, 0, BAR_HEIGHT, solid, BAR_HEIGHT, TEX_WIDTH, TEX_HEIGHT); // filled part
+            for (int x = solid; x < Math.min(fillWidth, BAR_WIDTH); x++) {                       // soft edge
+                RenderSystem.setShaderColor(1f, 1f, 1f, 1f - (x - solid + 0.5f) / (fillWidth - solid));
+                gfx.blit(TEXTURE, x, 0, x, BAR_HEIGHT, 1, BAR_HEIGHT, TEX_WIDTH, TEX_HEIGHT);
+            }
+            RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         }
         gfx.pose().popPose();
 
         String text = corruption + "%";
         int textX = barX + scaledWidth / 2 - mc.font.width(text) / 2;
         int textY = barY + scaledHeight / 2 - 4;
-        gfx.drawString(mc.font, text, textX + 1, textY + 1, 0x44000000, false);   // shadow
-        gfx.drawString(mc.font, text, textX, textY, textColor(corruption), false);
+        gfx.drawString(mc.font, text, textX, textY, textColor(corruption), true);   // shadow: readable over the ribbons
 
         RenderSystem.disableBlend();
     }
 
-    /** white -> light purple -> purple -> dark purple -> dark red at 100%. */
+    /** white -> lavender -> violet -> magenta -> red at 100% (light shades: the ribbons behind are dark). */
     private static int textColor(int corruption) {
-        if (corruption >= 100) return 0xFF4B0000;
-        if (corruption >= 75)  return 0xFF6A006A;
-        if (corruption >= 50)  return 0xFFAA00AA;
-        if (corruption >= 25)  return 0xFFCC88FF;
+        if (corruption >= 100) return 0xFFFF4060;
+        if (corruption >= 75)  return 0xFFFF7AE0;
+        if (corruption >= 50)  return 0xFFD58CFF;
+        if (corruption >= 25)  return 0xFFE0C8FF;
         return 0xFFFFFFFF;
     }
 }

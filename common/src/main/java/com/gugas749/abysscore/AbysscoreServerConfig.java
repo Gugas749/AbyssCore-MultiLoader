@@ -16,20 +16,20 @@ public class AbysscoreServerConfig {
     private static final Path CONFIG_FILE =
             Services.PLATFORM.getConfigDir().resolve("abysscore/abysscore-server.json");
 
-    // ── Values with defaults ──────────────────────────────────────────────────
+    // -- Values with defaults --------------------------------------------------
     private static boolean chatLockEnabled    = true;
     private static boolean helpWebhookEnabled = false;
     private static String  helpWebhookUrl     = "";
     // Who can see vanished players: PLAYER, MODERATOR or ADMIN (ADMIN = op level 2)
     private static AbyssPermissionLevel vanishSeeLevel = AbyssPermissionLevel.ADMIN;
 
-    // ── Getters ───────────────────────────────────────────────────────────────
+    // -- Getters ---------------------------------------------------------------
     public static boolean isChatLockEnabled()    { return chatLockEnabled; }
     public static boolean isHelpWebhookEnabled() { return helpWebhookEnabled; }
     public static String  getHelpWebhookUrl()    { return helpWebhookUrl; }
     public static AbyssPermissionLevel getVanishSeeLevel() { return vanishSeeLevel; }
 
-    // ── Load / Save ───────────────────────────────────────────────────────────
+    // -- Load / Save -----------------------------------------------------------
 
     public static void load() {
         try {

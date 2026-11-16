@@ -10,8 +10,8 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 
 /**
- * A line of text as a widget — so it can go into a layout next to buttons.
- * Too long for its width → cut with "…". Not clickable.
+ * A line of text as a widget - so it can go into a layout next to buttons.
+ * Too long for its width -> cut with "…". Not clickable.
  *
  *   AbyssLabel status = ctx.add(new AbyssLabel(0, 0, 150, Component.literal("Ready")));
  *   status.setText(Component.literal("Saved!"));

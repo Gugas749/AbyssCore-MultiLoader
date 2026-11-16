@@ -11,7 +11,7 @@ import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 
 /**
- * Slider. Internally always 0.0 – 1.0; convert in your two functions:
+ * Slider. Internally always 0.0 - 1.0; convert in your two functions:
  *
  *   new AbyssSlider(x, y, 150, radius / 128.0,
  *       v -> Component.literal("Radius: " + (int) (v * 128)),   // label on the slider
@@ -29,7 +29,7 @@ public class AbyssSlider extends AbstractSliderButton {
         super(x, y, width, 20, Component.empty(), initial);
         this.label = label;
         this.onChange = onChange;
-        updateMessage();   // super() ran before our fields existed → build the label now
+        updateMessage();   // super() ran before our fields existed -> build the label now
     }
 
     public double getValue() {

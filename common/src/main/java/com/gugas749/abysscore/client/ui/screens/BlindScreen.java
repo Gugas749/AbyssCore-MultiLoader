@@ -6,11 +6,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
 /**
- * Renders a full opaque black overlay when the player is blinded.
- *
- * Rendered in BOTH Pre and Post events to cover everything —
- * including chat message backgrounds which are transparent in Post only.
- * Event wiring (NeoForge) lives in NeoForgeClientEventListeners; only plain methods here.
+ * Full opaque black overlay when the player is blinded.
+ * Rendered in both Pre and Post to also cover chat backgrounds.
  */
 public class BlindScreen {
 
@@ -27,7 +24,7 @@ public class BlindScreen {
         if (!blinded) return;
         if (Minecraft.getInstance().player == null) return;
         Minecraft mc = Minecraft.getInstance();
-        // 0xFF000000 — alpha MUST be FF (fully opaque), 0x000000 alone is transparent
+        // Alpha MUST be FF
         g.fill(0, 0,
             mc.getWindow().getGuiScaledWidth(),
             mc.getWindow().getGuiScaledHeight(),

@@ -11,13 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * NO_PICKUP for XP orbs. Two parts:
- *
- *   1. Following: once a second an orb runs scanForEntities() and stores the player it will
- *      fly to in followingPlayer. Orbs flying towards "nothing" give a vanished player away,
- *      so if the chosen player is a vanished one we pick the nearest player that ISN'T
- *      (or nobody, and the orb just stays on the ground).
- *   2. Touching: playerTouch() is where the XP goes into the player; we skip it.
+ * NO_PICKUP for XP orbs.
  */
 @Mixin(ExperienceOrb.class)
 public abstract class ExperienceOrbVanishMixin {

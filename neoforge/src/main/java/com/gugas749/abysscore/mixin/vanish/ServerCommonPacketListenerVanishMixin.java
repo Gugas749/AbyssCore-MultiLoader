@@ -14,11 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import javax.annotation.Nullable;
 
 /**
- * Every packet the server sends to a player goes through send(packet, listener).
- * We let VanishHooks.filterOutgoing look at it first (it only changes tab-list packets).
- *
- * NeoForge 1.21.1 only (it's in the neoforge module): ServerCommonPacketListenerImpl was
- * added in 1.20.2. The Forge 1.20.1 version is forge/.../ServerGamePacketListenerSendVanishMixin.
+ * Every packet sent to a player goes through send(packet, listener); VanishHooks.filterOutgoing
+ * filters tab-list packets. Forge 1.20.1 version: ServerGamePacketListenerSendVanishMixin.
  */
 @Mixin(ServerCommonPacketListenerImpl.class)
 public abstract class ServerCommonPacketListenerVanishMixin {
@@ -33,7 +30,7 @@ public abstract class ServerCommonPacketListenerVanishMixin {
         if (!((Object) this instanceof ServerGamePacketListenerImpl game)) return;
 
         Packet<?> filtered = VanishHooks.filterOutgoing(game.player, packet);
-        if (filtered == packet) return;          // untouched → vanilla continues
+        if (filtered == packet) return;          // untouched -> vanilla continues
 
         ci.cancel();                             // drop the original...
         if (filtered != null) {

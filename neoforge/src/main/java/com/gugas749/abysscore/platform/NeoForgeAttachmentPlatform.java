@@ -17,14 +17,8 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 /**
- * NeoForge 1.21.1: an AbyssSyncedAttachment is saved as a NeoForge DATA ATTACHMENT
- * (AttachmentType + serialize(codec) → NeoForge saves it with the player).
- * Registered via neoforge/src/main/resources/META-INF/services/...IAttachmentPlatform.
- *
- * Attachment types are registry entries, so they need a DeferredRegister for their namespace,
- * registered on THAT mod's event bus. We make one per namespace the first time it's used
- * (abysscore:corruption → abysscore's, mymod:mana → mymod's). The ids are the same as before
- * (abysscore:corruption), so data saved by the old NeoForge-only version still loads.
+ * NeoForge 1.21.1: an AbyssSyncedAttachment is saved as a data attachment.
+ * One DeferredRegister per namespace, on that mod's event bus.
  */
 public class NeoForgeAttachmentPlatform implements IAttachmentPlatform {
 

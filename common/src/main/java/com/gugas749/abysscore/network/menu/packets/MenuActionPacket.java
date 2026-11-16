@@ -27,7 +27,7 @@ public record MenuActionPacket(
         VANISH_CLEAR,     // stringArg1 = vanished player UUID str
         // Dimen actions
         DIMEN_TP,         // stringArg1 = dim key
-        DIMEN_CREATE,     // opens create screen — handled client-side
+        DIMEN_CREATE,     // opens create screen - handled client-side
         // Help actions
         HELP_ACCEPT,      // targetUUID = requester UUID
         // Bulk actions

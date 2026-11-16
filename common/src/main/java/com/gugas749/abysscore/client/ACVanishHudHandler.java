@@ -1,16 +1,13 @@
 package com.gugas749.abysscore.client;
 
+import com.gugas749.abysscore.api.cinematic.client.AbyssCinematicsClient;
 import com.gugas749.abysscore.api.network.AbyssPacketContext;
 import com.gugas749.abysscore.network.vanish.VanishStateSyncPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
-/**
- * CLIENT: renders the vanish HUD warning and handles VanishStateSyncPacket.
- * The loader calls render() after the HUD is drawn (NeoForge/Forge: RenderGuiEvent.Post,
- * wired in each Abysscore.java). Only plain methods here.
- */
+/** CLIENT: renders the vanish HUD warning and handles VanishStateSyncPacket. */
 public class ACVanishHudHandler {
 
     private static boolean isVanished = false;
@@ -32,7 +29,7 @@ public class ACVanishHudHandler {
     public void render(GuiGraphics graphics, Minecraft mc) {
         if (!isVanished || !showHud) return;
         if (mc.player == null || mc.options.hideGui) return;
-        if (mc.screen != null) return;
+        if (mc.screen != null || AbyssCinematicsClient.hudHidden()) return;
 
         int screenWidth  = mc.getWindow().getGuiScaledWidth();
         int screenHeight = mc.getWindow().getGuiScaledHeight();

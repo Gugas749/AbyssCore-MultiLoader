@@ -10,11 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * "X has made the advancement [...]" → only staff, see VanishMessages.
- *
- * The handlers take ONLY the CallbackInfoReturnable (Mixin allows leaving out the target's
- * parameters). award() takes an AdvancementHolder in 1.21.1 but an Advancement in 1.20.1,
- * so not naming the parameters makes this mixin work on both.
+ * "X has made the advancement [...]" -> only staff, see VanishMessages.
  */
 @Mixin(PlayerAdvancements.class)
 public abstract class PlayerAdvancementsVanishMixin {

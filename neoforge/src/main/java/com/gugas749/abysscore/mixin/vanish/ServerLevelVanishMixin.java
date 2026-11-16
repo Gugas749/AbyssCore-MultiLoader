@@ -12,12 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * NO_TRIGGERS (part 2). Every "game event" (step, block placed, item used, container opened...)
- * goes through ServerLevel.gameEvent(). Sculk sensors, shriekers, wardens and allays listen to
- * them. Dropping the ones caused by a vanished player makes them all ignore you.
- *
- * NeoForge 1.21.1 only (it's in the neoforge module): the event is a Holder<GameEvent> here.
- * The Forge 1.20.1 copy (forge module) takes a plain GameEvent.
+ * NO_TRIGGERS. Drops game events caused by a vanished player, so sculk sensors, shriekers,
+ * wardens and allays ignore them.
  */
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelVanishMixin {

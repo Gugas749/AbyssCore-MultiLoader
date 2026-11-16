@@ -21,15 +21,6 @@ import java.util.function.Function;
 @Mixin(PlayerList.class)
 public abstract class PlayerListVanishMixin {
 
-    // ── Join message: the joining player is the "subject" while placeNewPlayer runs ──
-    //
-    // placeNewPlayer's parameters differ between versions (1.21.1 has an extra
-    // CommonListenerCookie, 1.20.1 doesn't), and an @Inject handler must list ALL of them.
-    // So we grab the player with @ModifyVariable instead: argsOnly = true + the type
-    // ServerPlayer finds "the ServerPlayer parameter" in both versions. We return it
-    // unchanged; we only wanted to see it. The RETURN handler takes only CallbackInfo
-    // (allowed when you list no parameters at all).
-
     @ModifyVariable(method = "placeNewPlayer", at = @At("HEAD"), argsOnly = true)
     private ServerPlayer abysscore$joinStart(ServerPlayer player) {
         VanishMessages.push(player);
@@ -40,9 +31,6 @@ public abstract class PlayerListVanishMixin {
     private void abysscore$joinEnd(CallbackInfo ci) {
         VanishMessages.pop();
     }
-
-    // ── Every system broadcast (join/leave/death/advancement) passes here ──
-    // The 2-argument broadcastSystemMessage(Component, boolean) calls this one, so one hook covers both.
 
     @Inject(method = "broadcastSystemMessage(Lnet/minecraft/network/chat/Component;Ljava/util/function/Function;Z)V",
             at = @At("HEAD"), cancellable = true)
@@ -66,8 +54,6 @@ public abstract class PlayerListVanishMixin {
             ci.cancel();
         }
     }
-
-    // ── Sounds and block effects caused by a player (steps, breaking, placing, eating...) ──
 
     @Inject(method = "broadcast", at = @At("HEAD"), cancellable = true)
     private void abysscore$silentSounds(@Nullable Player except, double x, double y, double z, double radius,

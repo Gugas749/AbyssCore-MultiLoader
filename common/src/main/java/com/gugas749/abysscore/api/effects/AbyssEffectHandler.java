@@ -12,26 +12,20 @@ import java.util.*;
  *
  *   AbyssEffectHandler.registerContinuousEffect(player.getUUID(),
  *           new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, false, false));
- *   AbyssEffectHandler.unregisterContinuousEffect(player.getUUID(), MobEffects.NIGHT_VISION instance);
  *
- * Server side. Not saved: register again after a restart (e.g. on login).
- * Cleanup is automatic: players on logout, other entities when they die or are removed for good.
- * The loader listeners call the instance methods at the bottom; only plain methods here.
+ * Server side. Not saved: register again after a restart.
  */
 public class AbyssEffectHandler {
 
-    // UUID → effects to keep active on this entity (at most one per effect type)
+    // UUID -> effects to keep active on this entity (at most one per effect type)
     private static final Map<UUID, List<MobEffectInstance>> continuousEffects = new HashMap<>();
 
     /** Re-apply when fewer than this many ticks are left (or half the duration, if shorter). */
     private static final int REFRESH_THRESHOLD = 200;
 
-    // ── API ───────────────────────────────────────────────────────────────────
+    // -- API -------------------------------------------------------------------
 
-    /**
-     * Keeps these effects on the entity. Registering an effect type that is already registered
-     * for this entity REPLACES the old instance (e.g. to change its amplifier).
-     */
+    /** Keeps these effects on the entity. An effect type already registered is replaced. */
     public static void registerContinuousEffect(UUID target, List<MobEffectInstance> effects) {
         List<MobEffectInstance> list = continuousEffects.computeIfAbsent(target, k -> new ArrayList<>());
         for (MobEffectInstance effect : effects) {
@@ -44,10 +38,7 @@ public class AbyssEffectHandler {
         registerContinuousEffect(target, List.of(effect));
     }
 
-    /**
-     * Stops refreshing every effect of this entity. The effects already on the entity are NOT
-     * removed — they run out on their own (call entity.removeEffect(...) to end them now).
-     */
+    /** Stops refreshing every effect of this entity. Effects already on it run out on their own. */
     public static void unregisterEveryContinuousEffect(UUID target) {
         continuousEffects.remove(target);
     }
@@ -75,7 +66,7 @@ public class AbyssEffectHandler {
         return effects == null ? List.of() : List.copyOf(effects);
     }
 
-    // ── Events (called from the loader listeners) ─────────────────────────────
+    // -- Events (called from the loader listeners) -----------------------------
 
     /** Every living-entity tick. Server only: the client gets the effects from the server. */
     public void onEntityTick(LivingEntity entity) {
@@ -83,7 +74,7 @@ public class AbyssEffectHandler {
         List<MobEffectInstance> effects = continuousEffects.get(entity.getUUID());
         if (effects == null) return;
 
-        // A dying mob won't come back: forget it. (Players keep theirs: they respawn with the same UUID.)
+        // A dying mob won't come back: forget it.
         if (!(entity instanceof Player) && entity.isDeadOrDying()) {
             continuousEffects.remove(entity.getUUID());
             return;
@@ -97,7 +88,7 @@ public class AbyssEffectHandler {
             }
             if (current.isInfiniteDuration()) continue;   // nothing to refresh (was re-applied every tick)
 
-            // Short effects (e.g. 100 ticks) refresh at half their duration instead of EVERY tick.
+            // Short effects refresh at half their duration.
             int threshold = ce.isInfiniteDuration() ? REFRESH_THRESHOLD
                     : Math.min(REFRESH_THRESHOLD, Math.max(1, ce.getDuration() / 2));
             if (current.getDuration() < threshold) {
@@ -111,11 +102,7 @@ public class AbyssEffectHandler {
         continuousEffects.remove(player.getUUID());
     }
 
-    /**
-     * An entity left a level. Only forget non-players removed FOR GOOD (killed, discarded):
-     * an entity in an unloaded chunk comes back later with the same UUID, and a player changing
-     * dimension also "leaves" a level.
-     */
+    /** An entity left a level. Only forget non-players removed for good. */
     public void onEntityLeaveLevel(Entity entity) {
         if (entity.level().isClientSide() || entity instanceof Player) return;
         Entity.RemovalReason reason = entity.getRemovalReason();

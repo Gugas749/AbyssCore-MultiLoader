@@ -32,7 +32,7 @@ public class KeyPressHandler {
             Optional<BulkCommandData> bulk = BulkCommandManager.get(binding);
 
             if (bulk.isPresent()) {
-                // It's a bulk command — check its permission level
+                // It's a bulk command - check its permission level
                 BulkCommandData data = bulk.get();
                 if (!player.hasPermissions(data.permLevel)) {
                     player.sendSystemMessage(
@@ -53,7 +53,7 @@ public class KeyPressHandler {
                     }
                 }
             } else {
-                // It's a raw command — execute directly
+                // It's a raw command - execute directly
                 try {
                     player.getServer().getCommands().getDispatcher().execute(binding, source);
                 } catch (Exception e) {

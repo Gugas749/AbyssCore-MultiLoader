@@ -21,13 +21,8 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Forge 1.20.1 implementation of the AbyssCore network API (moved from the forge-1.20.1
- * branch's AbyssNetworkChannel + AbyssPacketHandler).
- * Registered via forge/src/main/resources/META-INF/services/...INetworkPlatform.
- *
- * One SimpleChannel per AbyssChannel, named modid:channelName (usually modid:main). Packets are identified by an INDEX
- * (0, 1, 2...) given in registration order — that's why the order in PacketHandler matters
- * and the packet names are ignored here.
+ * Forge 1.20.1 implementation of the AbyssCore network API.
+ * One SimpleChannel per AbyssChannel; packets are identified by registration index.
  */
 public class ForgeNetworkPlatform implements INetworkPlatform {
 
@@ -56,9 +51,7 @@ public class ForgeNetworkPlatform implements INetworkPlatform {
         @Override
         public <T> void s2c(String name, Class<T> type, AbyssPacketCodec<T> codec,
                             Supplier<BiConsumer<T, AbyssPacketContext>> clientHandler) {
-            // On a dedicated server the client handler classes don't exist, so we never call
-            // clientHandler.get() there. The packet is still registered (its index must exist
-            // on both sides), it just gets a do-nothing handler that is never used.
+            // Dedicated server: client handler classes don't exist, so use a do-nothing handler.
             BiConsumer<T, AbyssPacketContext> handler = FMLEnvironment.dist == Dist.CLIENT
                     ? clientHandler.get()
                     : (pkt, ctx) -> {};
@@ -74,19 +67,18 @@ public class ForgeNetworkPlatform implements INetworkPlatform {
         private <T> void register(Class<T> type, AbyssPacketCodec<T> codec,
                                   BiConsumer<T, AbyssPacketContext> handler, NetworkDirection direction) {
             channel.messageBuilder(type, nextId++, direction)
-                    // Forge's encoder is (packet, buf); our codec is (buf, packet) — swap here
+                    // Forge's encoder is (packet, buf); our codec is (buf, packet) - swap here
                     .encoder((pkt, buf) -> codec.encoder().accept(buf, pkt))
                     .decoder(buf -> codec.decoder().apply(buf))
                     .consumerNetworkThread((pkt, ctxSupplier) -> {
                         NetworkEvent.Context ctx = ctxSupplier.get();
-                        // Handlers call ctx.enqueueWork(...) themselves, exactly like on NeoForge
                         handler.accept(pkt, new ForgePacketContext(ctx));
                         ctx.setPacketHandled(true);
                     })
                     .add();
         }
 
-        // ── Sending ───────────────────────────────────────────────────────────
+        // -- Sending -----------------------------------------------------------
 
         @Override
         public void sendToPlayer(ServerPlayer player, Object packet) {

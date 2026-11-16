@@ -24,7 +24,7 @@ public record ACRegion(
         if (entryFilterTag == null) entryFilterTag = "";
     }
 
-    // ── Constructors ──────────────────────────────────────────────────────────
+    // -- Constructors ----------------------------------------------------------
 
     public static ACRegion fromCorners(String name, String dimension, BlockPos first, BlockPos second) {
         return new ACRegion(
@@ -40,7 +40,7 @@ public record ACRegion(
         );
     }
 
-    // ── NBT ───────────────────────────────────────────────────────────────────
+    // -- NBT -------------------------------------------------------------------
 
     public static ACRegion load(CompoundTag tag) {
         Set<String> tags = new LinkedHashSet<>();
@@ -74,7 +74,7 @@ public record ACRegion(
         return tag;
     }
 
-    // ── Queries ───────────────────────────────────────────────────────────────
+    // -- Queries ---------------------------------------------------------------
 
     public boolean contains(String dimension, BlockPos pos) {
         return this.dimension.equals(dimension)

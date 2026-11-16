@@ -6,8 +6,8 @@ import java.util.List;
 /**
  * Represents a stored bulk command definition.
  *
- * name — For: /abysscore run <name>
- * permLevel — required permission level (0 = everyone, 2 = OP)
+ * name - For: /abysscore run <name>
+ * permLevel - required permission level (0 = everyone, 2 = OP)
  * commands - list of commands to be executed in order
  */
 public class BulkCommandData {

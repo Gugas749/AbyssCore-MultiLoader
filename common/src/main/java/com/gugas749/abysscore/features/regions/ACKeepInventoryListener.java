@@ -12,24 +12,14 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * "keep_inventory" region tag: players who die inside one of these regions keep
- * their inventory and XP, regardless of the world's keepInventory gamerule.
- *
- * How it works (three events, in the order Minecraft fires them):
- *  1. onDeath — save inventory to NBT and clear it (nothing left to drop).
- *  2. onExperienceDrop — return true to cancel XP orb drops.
- *  3. onClone — restore saved inventory and XP to the newly-created player object.
- *
- * Event wiring (NeoForge, LOWEST priority) lives in NeoForgeEventListeners.
+ * "keep_inventory" region tag: players who die inside keep their inventory and XP.
+ * onDeath -> onExperienceDrop -> onClone.
  */
 public class ACKeepInventoryListener {
 
     private static final Map<UUID, ListTag> PENDING = new HashMap<>();
 
-    /**
-     * Called when a player dies. Should run at LOWEST priority so other mods
-     * that cancel death (e.g. PlayerRevive) run first.
-     */
+    /** Player death. Runs at LOWEST priority. */
     public void onDeath(ServerPlayer player) {
         if (!(player.level() instanceof ServerLevel level)) return;
 
@@ -42,7 +32,7 @@ public class ACKeepInventoryListener {
         PENDING.put(player.getUUID(), player.getInventory().save(new ListTag()));
         player.getInventory().clearContent();
 
-        Constants.LOG.debug("[AbyssCore] {} died in a keep_inventory region — inventory kept.",
+        Constants.LOG.debug("[AbyssCore] {} died in a keep_inventory region - inventory kept.",
                 player.getName().getString());
     }
 

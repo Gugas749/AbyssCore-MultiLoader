@@ -4,12 +4,7 @@ import com.gugas749.abysscore.api.network.AbyssPacketContext;
 
 /**
  * CLIENT: this player's own permission level, as last told by the server.
- *
- *   if (AbyssClientPermission.has(AbyssPermissionLevel.MODERATOR)) { show staff button }
- *
- * For the USER EXPERIENCE only (hide buttons, refuse to open staff screens). A modified client
- * can fake this value, so the server must still check AbyssPermissionHandler on every action.
- * Event wiring (NeoForge) lives in NeoForgeClientEventListeners; only plain methods here.
+ * For the UI only: the server must still check on every action.
  */
 public final class AbyssClientPermission {
 

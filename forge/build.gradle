@@ -37,7 +37,7 @@ minecraft {
 
     // reobf stays ON (the default): Forge 1.20.1 still uses SRG names at runtime, so the jar
     // is remapped from Mojang names to SRG by the reobfJar task. (The template turned it off
-    // because Forge 1.20.6+ uses Mojang names at runtime — not true for 1.20.1.)
+    // because Forge 1.20.6+ uses Mojang names at runtime - not true for 1.20.1.)
 
     // Automatically enable forge AccessTransformers if the file exists
     // This location is hardcoded in Forge and can not be changed.
@@ -97,7 +97,7 @@ dependencies {
     implementation fg.deobf("software.bernie.geckolib:geckolib-forge-1.20.1:${for_geckolib_version}")
 }
 
-// The reobfJar task remaps the jar IN PLACE (Mojang names → SRG). It must run after EVERY jar build,
+// The reobfJar task remaps the jar IN PLACE (Mojang names -> SRG). It must run after EVERY jar build,
 // otherwise a later "jar" (e.g. from publishToMavenLocal) overwrites it with a Mojang-named jar that
 // crashes on a real Forge 1.20.1 install. Same as Forge's own MDK: jar is finalized by reobfJar,
 // and publishing waits for it so Maven also gets the SRG jar.

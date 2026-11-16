@@ -14,12 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import javax.annotation.Nullable;
 
 /**
- * Forge 1.20.1 copy of neoforge/.../ServerCommonPacketListenerVanishMixin: every packet sent
- * to a player passes through send(packet, listener), and VanishHooks.filterOutgoing removes
- * hidden players from tab-list packets.
- *
- * Why a copy: on 1.20.1 send() is declared in ServerGamePacketListenerImpl; 1.20.2 moved it
- * to the new parent class ServerCommonPacketListenerImpl, which doesn't exist here.
+ * Forge 1.20.1 copy of ServerCommonPacketListenerVanishMixin: filters tab-list packets
+ * through VanishHooks.filterOutgoing.
  */
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerSendVanishMixin {
@@ -33,7 +29,7 @@ public abstract class ServerGamePacketListenerSendVanishMixin {
             at = @At("HEAD"), cancellable = true)
     private void abysscore$filterVanished(Packet<?> packet, @Nullable PacketSendListener listener, CallbackInfo ci) {
         Packet<?> filtered = VanishHooks.filterOutgoing(this.player, packet);
-        if (filtered == packet) return;          // untouched → vanilla continues
+        if (filtered == packet) return;          // untouched -> vanilla continues
 
         ci.cancel();                             // drop the original...
         if (filtered != null) {

@@ -11,5 +11,5 @@
 <br>
 
 <p>Core utility mod for modpacks.</p>
-<p>AbyssCore adds player restriction tags, saved regions, vanish, reusable bulk commands, command key binds, and an API for damages, effects and others.</p>
+<p>AbyssCore adds player restriction tags, saved regions, vanish, reusable bulk commands, command key binds, custom sky colours (with a staff panel), and an API for damages, effects, 3D VFX, cinematics and others.</p>
 

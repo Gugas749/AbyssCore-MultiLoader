@@ -13,25 +13,15 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Per-player data that is saved with the player AND synced to that player's client.
- * Same API on NeoForge 1.21.1 and Forge 1.20.1 (before, each branch had its own version).
+ * Per-player data saved with the player and synced to that player's client.
  *
- *   // in your mod, as a static field (so it's created while mods are being constructed):
  *   public static final AbyssSyncedAttachment<Integer> MANA =
  *           AbyssSyncedAttachment.register("mymod", "mana", 0, Codec.INT);
  *
- *   MANA.get(player);            // server: the saved value — client: the last value the server synced
+ *   MANA.get(player);            // server: the saved value - client: the last synced value
  *   MANA.set(serverPlayer, 50);  // server: save + send to that player's client
  *
- * How it works:
- *   - Saving is the loader's job (AttachmentStorage, from IAttachmentPlatform).
- *   - Syncing is ours: set() sends a SyncAttachmentPacket; the client keeps the value in
- *     {@link #clientValue}. The client never reads the loader storage (it isn't synced there).
- *   - Copied to the new player object on respawn / End return, and re-sent on login, respawn and
- *     dimension change — the loader listeners call the on...() methods below.
- *
- * Values must be IMMUTABLE (records, Integer, String...): changing an object in place would skip set()
- * and the client would never hear about it.
+ * Values must be IMMUTABLE: changing an object in place skips set() and the client never hears about it.
  */
 public final class AbyssSyncedAttachment<T> {
 
@@ -53,7 +43,7 @@ public final class AbyssSyncedAttachment<T> {
         this.clientValue = defaultValue;
     }
 
-    // ── Registration ──────────────────────────────────────────────────────────
+    // -- Registration ----------------------------------------------------------
 
     /** Registers under YOUR mod's namespace (modId:name). Call while your mod is being constructed. */
     public static <T> AbyssSyncedAttachment<T> register(String modId, String name, T defaultValue, Codec<T> codec) {
@@ -88,25 +78,20 @@ public final class AbyssSyncedAttachment<T> {
         return defaultValue;
     }
 
-    // ── Read ──────────────────────────────────────────────────────────────────
+    // -- Read ------------------------------------------------------------------
 
     /**
-     * Server player → the saved value. Client player → the last value the server synced
-     * (only YOUR own player's values are synced, other players' read as the default).
+     * Server player -> the saved value. Client player -> the last synced value
+     * (only your own player's values are synced; other players read as the default).
      */
     public T get(Player player) {
         if (player.level().isClientSide()) {
-            // isLocalPlayer(): true only for the client's own LocalPlayer (vanilla, both versions).
-            // Without this check, another player's entity on the client returned OUR value.
             return player.isLocalPlayer() ? clientValue : defaultValue;
         }
         return storage.get(player);
     }
 
-    /**
-     * Same as get(Player). Kept because the old versions had get(ServerPlayer): mods compiled
-     * against them call exactly this method, and without it they'd crash (NoSuchMethodError).
-     */
+    /** Same as get(Player). Kept for binary compatibility with mods compiled against get(ServerPlayer). */
     public T get(ServerPlayer player) {
         return get((Player) player);
     }
@@ -116,7 +101,7 @@ public final class AbyssSyncedAttachment<T> {
         return clientValue;
     }
 
-    // ── Write (server) ────────────────────────────────────────────────────────
+    // -- Write (server) --------------------------------------------------------
 
     /** Saves the value and sends it to that player's client. */
     public void set(ServerPlayer player, T value) {
@@ -124,10 +109,7 @@ public final class AbyssSyncedAttachment<T> {
         sync(player);
     }
 
-    /**
-     * Saves WITHOUT telling the client — for values that change every tick when the client only
-     * needs some of the updates. Call sync(player) when it matters.
-     */
+    /** Saves without telling the client. Call sync(player) when it matters. */
     public void setSilently(ServerPlayer player, T value) {
         storage.set(player, value);
     }
@@ -141,7 +123,7 @@ public final class AbyssSyncedAttachment<T> {
         for (AbyssSyncedAttachment<?> attachment : REGISTRY.values()) attachment.sync(player);
     }
 
-    // ── Client side ───────────────────────────────────────────────────────────
+    // -- Client side -----------------------------------------------------------
 
     /** Called by SyncAttachmentClientHandler with the packet's data. */
     void applyClientValue(net.minecraft.nbt.CompoundTag data) {
@@ -152,10 +134,7 @@ public final class AbyssSyncedAttachment<T> {
     //                         EVENTS (called from the loader listeners)
     //-----------------------------------------------------------------------------------
 
-    /**
-     * Respawn and End return create a NEW player object (PlayerEvent.Clone): copy every value
-     * from the old object, so nothing is lost on death.
-     */
+    /** Respawn and End return create a new player object: copy every value. */
     public static void onPlayerClone(ServerPlayer original, ServerPlayer clone) {
         for (AbyssSyncedAttachment<?> attachment : REGISTRY.values()) attachment.copy(original, clone);
     }
@@ -164,11 +143,7 @@ public final class AbyssSyncedAttachment<T> {
         storage.set(clone, storage.get(original));
     }
 
-    /**
-     * Login: the client still holds whatever the LAST server sent (or the default).
-     * Respawn / dimension change: the data was just copied to a new player object.
-     * In all three cases, send everything again.
-     */
+    /** Login, respawn, dimension change: send everything again. */
     public static void onLogin(ServerPlayer player)           { syncAll(player); }
     public static void onRespawn(ServerPlayer player)         { syncAll(player); }
     public static void onChangeDimension(ServerPlayer player) { syncAll(player); }

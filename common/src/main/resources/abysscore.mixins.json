@@ -4,6 +4,7 @@
   "package": "com.gugas749.abysscore.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "ServerLevelLightningMixin",
     "vanish.AbstractArrowVanishMixin",
     "vanish.ContainerOpenersCounterVanishMixin",
     "vanish.EntitySelectorVanishMixin",
@@ -19,7 +20,11 @@
     "vanish.ServerPlayerVanishMixin",
     "vanish.ShulkerBoxBlockEntityVanishMixin"
   ],
-  "client": [],
+  "client": [
+    "client.CameraCinematicMixin",
+    "client.ClientLevelSkyMixin",
+    "client.LevelRendererWeatherMixin"
+  ],
   "server": [],
   "injectors": {
     "defaultRequire": 1

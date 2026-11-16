@@ -23,10 +23,10 @@ public class BindManager {
     private static final Path BINDS_DIR =
             Services.PLATFORM.getConfigDir().resolve("abysscore_binds");
 
-    // Cache: uuid → (slot → command/bulk name)
+    // Cache: uuid -> (slot -> command/bulk name)
     private static final Map<UUID, Map<String, String>> cache = new HashMap<>();
 
-    // ── Public API ───────────────────────────────────────────────────────────
+    // -- Public API -----------------------------------------------------------
 
     /** Returns the binding for a slot, or null if not set. */
     public static String getBinding(UUID uuid, int slot) {
@@ -58,7 +58,7 @@ public class BindManager {
         cache.remove(uuid);
     }
 
-    // ── Internal ─────────────────────────────────────────────────────────────
+    // -- Internal -------------------------------------------------------------
 
     private static Map<String, String> getOrLoad(UUID uuid) {
         return cache.computeIfAbsent(uuid, BindManager::load);

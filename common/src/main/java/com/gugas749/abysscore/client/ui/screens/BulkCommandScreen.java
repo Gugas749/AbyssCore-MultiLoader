@@ -17,13 +17,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Create a bulk command: a name, who may run it, and up to 10 commands.
- *
- * All state lives in fields (name, permission, the command texts, the scroll position),
- * so adding/removing/scrolling rows just rebuilds the widgets from that state. The old
- * version had to copy every EditBox value out and back in on each rebuild.
- */
+/** Create a bulk command: a name, who may run it, and up to 10 commands. */
 public class BulkCommandScreen extends AbyssPanelScreen {
 
     private static final int MAX_COMMANDS = 10;

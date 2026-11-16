@@ -27,14 +27,13 @@ public class ACBlindManager {
         return blindedPlayers.contains(uuid);
     }
 
-    /** Called on player join — re-syncs their blind state. */
+    /** Called on player join - re-syncs their blind state. */
     public static void onPlayerJoin(ServerPlayer player) {
         AbyssNetwork.sendToPlayer(player,
             new BlindSyncPacket(blindedPlayers.contains(player.getUUID())));
     }
 
-    /** Called on player leave — keep state so it persists on reconnect. */
-    // We intentionally do NOT remove on leave so the blind persists.
+    // Not removed on leave, so the blind persists on reconnect.
 
     public static Set<UUID> getBlindedPlayers() {
         return Collections.unmodifiableSet(blindedPlayers);

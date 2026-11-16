@@ -16,10 +16,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The logic behind the vanish mixins. Each mixin is one line that calls a method here, so
- * all decisions stay readable in one place (same idea as "loader listeners only forward").
- */
+/** The logic behind the vanish mixins. */
 public final class VanishHooks {
 
     private VanishHooks() {}
@@ -29,11 +26,8 @@ public final class VanishHooks {
     //-----------------------------------------------------------------------------------
 
     /**
-     * Called for EVERY packet sent to {@code receiver}.
-     * Returns the same packet (send it), a new packet (send that instead) or null (send nothing).
-     *
-     * Only player-info packets are touched: they put players in the tab list and are sent
-     * on join, every 30s (ping), on game mode / display name changes...
+     * Called for every packet sent to {@code receiver}.
+     * Returns the same packet, a new packet or null (send nothing).
      */
     @Nullable
     public static Packet<?> filterOutgoing(ServerPlayer receiver, Packet<?> packet) {
@@ -54,7 +48,6 @@ public final class VanishHooks {
         if (!removedSomeone) return packet;
         if (keep.isEmpty()) return null;
         // The entries' fields are private, so rebuild the packet from the players that stay.
-        // Same tick, same players → the same data vanilla would have sent.
         return new ClientboundPlayerInfoUpdatePacket(info.actions(), keep);
     }
 
@@ -63,10 +56,8 @@ public final class VanishHooks {
     //-----------------------------------------------------------------------------------
 
     /**
-     * PlayerList.broadcast(except, x, y, z, radius, dimension, packet) sends sounds and
-     * level events (block break particles...) caused by {@code except} to everyone near.
-     * If {@code except} is a vanished player, we send it only to who can see them.
-     * True = we handled it, cancel vanilla.
+     * Sounds and level events caused by a vanished {@code except} go only to who can see them.
+     * True = cancel vanilla.
      */
     public static boolean broadcastNear(PlayerList list, @Nullable Player except, double x, double y, double z,
                                         double radius, ResourceKey<Level> dimension, Packet<?> packet) {
@@ -111,8 +102,7 @@ public final class VanishHooks {
     //-----------------------------------------------------------------------------------
 
     /**
-     * When a PLAYER runs a command, vanished players they can't see are left out of the
-     * selector result, so "/msg Name hi" or "/tp @a" doesn't give the vanished player away.
+     * Leaves vanished players the command source can't see out of selector results.
      * Console, command blocks and staff are not affected. Null = unchanged.
      */
     @Nullable

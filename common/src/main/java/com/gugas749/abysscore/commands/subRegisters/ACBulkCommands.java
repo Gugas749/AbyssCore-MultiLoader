@@ -17,10 +17,10 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.Optional;
 
 /**
- * /abysscore bulk add → opens the creation GUI on the OP's client
- * /abysscore bulk remove <name>  → deletes a saved bulk command
- * /abysscore bulk list → lists all saved bulk commands
- * /abysscore run <name> → executes a saved bulk command
+ * /abysscore bulk add -> opens the creation GUI on the OP's client
+ * /abysscore bulk remove <name>  -> deletes a saved bulk command
+ * /abysscore bulk list -> lists all saved bulk commands
+ * /abysscore run <name> -> executes a saved bulk command
  */
 public class ACBulkCommands {
 
@@ -49,7 +49,7 @@ public class ACBulkCommands {
                 )
         );
 
-        // /abysscore run <name> — usable by anyone depending on the command's permLevel
+        // /abysscore run <name> - usable by anyone depending on the command's permLevel
         dispatcher.register(
             Commands.literal("abysscore")
                 .then(Commands.literal("run")
@@ -65,7 +65,7 @@ public class ACBulkCommands {
         Constants.LOG.info("[AbyssCore] Registered: /abysscore bulk & /abysscore run");
     }
 
-    // ── /abysscore bulk remove ───────────────────────────────────────────────
+    // -- /abysscore bulk remove -----------------------------------------------
 
     private static int executeBulkRemove(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -83,7 +83,7 @@ public class ACBulkCommands {
         }
     }
 
-    // ── /abysscore bulk list ─────────────────────────────────────────────────
+    // -- /abysscore bulk list -------------------------------------------------
 
     private static int executeBulkList(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -106,7 +106,7 @@ public class ACBulkCommands {
             String permStr = cmd.permLevel == 0 ? "everyone" : "OP";
             source.sendSuccess(
                 () -> Component.literal(
-                    "  §e" + cmd.name + "§7 [perm: " + permStr + "] — " + cmd.commands.size() + " command(s)"
+                    "  §e" + cmd.name + "§7 [perm: " + permStr + "] - " + cmd.commands.size() + " command(s)"
                 ),
                 false
             );
@@ -115,7 +115,7 @@ public class ACBulkCommands {
         return all.size();
     }
 
-    // ── /abysscore run <name> ────────────────────────────────────────────────
+    // -- /abysscore run <name> ------------------------------------------------
 
     private static int executeRun(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();

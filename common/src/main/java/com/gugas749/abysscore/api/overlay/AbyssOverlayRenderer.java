@@ -13,13 +13,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-/**
- * CLIENT: draws every active overlay (ABY-15). You never call this directly —
- * use AbyssScreenOverlay on the server / in common code.
- *
- * Register this renderer as a GUI layer via NeoForgeClientEventListeners on RegisterGuiLayersEvent.
- * Call onLoggingOut() from the logout event to clear active overlays.
- */
+/** CLIENT: draws every active overlay (ABY-15). Use AbyssScreenOverlay instead of calling this. */
 public final class AbyssOverlayRenderer {
 
     public static final ResourceLocation LAYER_ID = Constants.asResource("screen_overlay");
@@ -46,7 +40,7 @@ public final class AbyssOverlayRenderer {
 
     private AbyssOverlayRenderer() {}
 
-    // ── Packet handler ────────────────────────────────────────────────────────
+    // -- Packet handler --------------------------------------------------------
 
     public static void handle(ScreenOverlayPacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
@@ -67,8 +61,7 @@ public final class AbyssOverlayRenderer {
         TIMED.clear();
     }
 
-    // ── Render (called by the loader's client listener after the HUD) ─────────
-    // No DeltaTracker parameter (it only exists in 1.21): the fades use real time (Util.getMillis).
+    // -- Render (called by the loader's client listener after the HUD) ---------
 
     public static void render(GuiGraphics g) {
         var player = Minecraft.getInstance().player;
@@ -90,7 +83,6 @@ public final class AbyssOverlayRenderer {
         var bindings = AbyssScreenOverlay.effectOverlays();
         if (bindings.isEmpty()) return;
         for (MobEffectInstance inst : player.getActiveEffects()) {
-            // getEffect() is a Holder on 1.21.1 and a MobEffect on 1.20.1 → the loader gives us the id
             ResourceLocation effectId = Services.PLATFORM.getEffectId(inst);
             if (effectId == null) continue;
             AbyssOverlaySpec spec = bindings.get(effectId);

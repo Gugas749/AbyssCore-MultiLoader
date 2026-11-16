@@ -1,8 +1,11 @@
 package com.gugas749.abysscore;
 
+import com.gugas749.abysscore.api.cinematic.AbyssCinematics;
 import com.gugas749.abysscore.api.effects.AbyssEffectHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionSync;
+import com.gugas749.abysscore.api.sky.AbyssSky;
+import com.gugas749.abysscore.api.weather.AbyssWeather;
 import com.gugas749.abysscore.commands.subRegisters.ACGodCommands;
 import com.gugas749.abysscore.features.blind.ACBlindManager;
 import com.gugas749.abysscore.features.chat.ACChatLockListener;
@@ -49,9 +52,7 @@ public class NeoForgeEventListeners {
     private final ACChatLockListener chatLock            = new ACChatLockListener();
     private final AbyssEffectHandler effectHandler       = new AbyssEffectHandler();
 
-    // ── Player tick ──────────────────────────────────────────────────────────
-    // NeoForge 21.x splits tick into Pre/Post classes instead of a phase field.
-    // PlayerTickEvent.Post fires once per tick after vanilla logic completes.
+    // -- Player tick ----------------------------------------------------------
 
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent.Post event) {
@@ -64,14 +65,16 @@ public class NeoForgeEventListeners {
         noEntry.onPlayerTick(player);
     }
 
-    // ── Server tick ──────────────────────────────────────────────────────────
+    // -- Server tick ----------------------------------------------------------
 
     @SubscribeEvent
     public void onServerTick(ServerTickEvent.Post event) {
         AbyssPermissionSync.onServerTick(event.getServer());
+        AbyssCinematics.onServerTick(event.getServer());
+        AbyssWeather.onServerTick(event.getServer());
     }
 
-    // ── Entity tick ──────────────────────────────────────────────────────────
+    // -- Entity tick ----------------------------------------------------------
 
     @SubscribeEvent
     public void onEntityTick(EntityTickEvent.Post event) {
@@ -86,7 +89,7 @@ public class NeoForgeEventListeners {
         effectHandler.onEntityLeaveLevel(event.getEntity());
     }
 
-    // ── God mode — cancel incoming damage ────────────────────────────────────
+    // -- God mode - cancel incoming damage ------------------------------------
 
     @SubscribeEvent
     public void onIncomingDamage(LivingIncomingDamageEvent event) {
@@ -95,7 +98,7 @@ public class NeoForgeEventListeners {
         }
     }
 
-    // ── Block protection ─────────────────────────────────────────────────────
+    // -- Block protection -----------------------------------------------------
 
     @SubscribeEvent
     public void onBlockBreak(BlockEvent.BreakEvent event) {
@@ -106,7 +109,7 @@ public class NeoForgeEventListeners {
         }
     }
 
-    // no_build also blocks PLACING (before only breaking was blocked)
+    // no_build also blocks placing
     @SubscribeEvent
     public void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
@@ -168,8 +171,8 @@ public class NeoForgeEventListeners {
         }
     }
 
-    // ── Screen overlays bound to a damage type (AbyssScreenOverlay.bindDamageType) ──
-    // Post = after armor / resistance, only fires if damage actually went through.
+    // -- Screen overlays bound to a damage type (AbyssScreenOverlay.bindDamageType) --
+    // Post = after armor / resistance, only if damage went through.
     @SubscribeEvent
     public void onDamage(LivingDamageEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player) {
@@ -177,7 +180,7 @@ public class NeoForgeEventListeners {
         }
     }
 
-    // ── Keep inventory ───────────────────────────────────────────────────────
+    // -- Keep inventory -------------------------------------------------------
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onPlayerDeath(LivingDeathEvent event) {
@@ -201,7 +204,7 @@ public class NeoForgeEventListeners {
         AbyssSyncedAttachment.onPlayerClone(original, newPlayer);   // corruption etc. survive death
     }
 
-    // ── Chat lock ────────────────────────────────────────────────────────────
+    // -- Chat lock ------------------------------------------------------------
 
     @SubscribeEvent
     public void onServerChat(ServerChatEvent event) {
@@ -220,7 +223,7 @@ public class NeoForgeEventListeners {
         }
     }
 
-    // ── Player login / logout ────────────────────────────────────────────────
+    // -- Player login / logout ------------------------------------------------
 
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
@@ -230,16 +233,22 @@ public class NeoForgeEventListeners {
         AbyssPermissionSync.onLogin(player);
         vanishState.onPlayerJoin(player);
         AbyssSyncedAttachment.onLogin(player);
+        AbyssSky.sync(player);
+        AbyssWeather.sync(player);
     }
 
     @SubscribeEvent
     public void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) AbyssSyncedAttachment.onRespawn(player);
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        AbyssSyncedAttachment.onRespawn(player);
+        AbyssSky.sync(player);
     }
 
     @SubscribeEvent
     public void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) AbyssSyncedAttachment.onChangeDimension(player);
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        AbyssSyncedAttachment.onChangeDimension(player);
+        AbyssSky.sync(player);
     }
 
     @SubscribeEvent
@@ -252,6 +261,7 @@ public class NeoForgeEventListeners {
         ACNoEntryListener.onPlayerLeave(player.getUUID());
         if (player instanceof ServerPlayer sp) {
             vanishState.onPlayerLeave(sp);
+            AbyssSky.onLogout(sp);
         }
     }
 }

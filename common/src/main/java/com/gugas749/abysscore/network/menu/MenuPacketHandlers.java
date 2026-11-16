@@ -26,7 +26,7 @@ import java.util.*;
 
 public class MenuPacketHandlers {
 
-    // ── Build packet ──────────────────────────────────────────────────────────
+    // -- Build packet ----------------------------------------------------------
 
     public static OpenMainMenuPacket buildMenuPacket(ServerPlayer viewer) {
         var server = viewer.getServer();
@@ -46,7 +46,7 @@ public class MenuPacketHandlers {
                         t.id, t.name, t.titleText, t.subtitleText, t.fadeIn, t.stay, t.fadeOut))
                 .toList();
 
-        // Dims — all managed + all loaded non-vanilla
+        // Dims - all managed + all loaded non-vanilla
         List<OpenMainMenuPacket.DimEntry> dims = new ArrayList<>();
         ACDimensionManager.getAll().forEach(d ->
                 dims.add(new OpenMainMenuPacket.DimEntry(
@@ -86,11 +86,11 @@ public class MenuPacketHandlers {
                 ACVanishExtras.isTeamVisibilityEnabled(), vanish);
     }
 
-    // ── Handle action ─────────────────────────────────────────────────────────
+    // -- Handle action ---------------------------------------------------------
 
     /**
-     * Which level each menu action needs. Mirrors the matching /abysscore command:
-     * vanish, dimensions → ADMIN; everything else the menu does → MODERATOR.
+     * Which level each menu action needs.
+     * vanish, dimensions -> ADMIN; everything else the menu does -> MODERATOR.
      */
     static AbyssPermissionLevel requiredLevel(MenuActionPacket.Action action) {
         return switch (action) {
@@ -108,7 +108,7 @@ public class MenuPacketHandlers {
             var server = op.getServer();
 
             switch (packet.action()) {
-                // ── Player toggles ────────────────────────────────────────────
+                // -- Player toggles --------------------------------------------
                 case TOGGLE_VANISH -> toggleVanish(server, packet.targetUUID());
                 case TOGGLE_GOD -> {
                     UUID uid = packet.targetUUID();
@@ -120,7 +120,7 @@ public class MenuPacketHandlers {
                     if (ACBlindManager.isBlinded(t.getUUID())) ACBlindManager.unblind(t);
                     else ACBlindManager.blind(t);
                 }
-                // ── Title actions ─────────────────────────────────────────────
+                // -- Title actions ---------------------------------------------
                 case DELETE_TITLE -> ACTitleManager.delete(packet.stringArg1());
                 case SEND_TITLE_ALL -> ACTitleManager.get(packet.stringArg1())
                         .ifPresent(t -> ACTitleManager.sendToAll(t, server));
@@ -133,7 +133,7 @@ public class MenuPacketHandlers {
                     ACTitleManager.get(packet.stringArg1())
                             .ifPresent(title -> ACTitleManager.sendTo(title, List.of(t)));
                 }
-                // ── Vanish ────────────────────────────────────────────────────
+                // -- Vanish ----------------------------------------------------
                 case TOGGLE_TEAM_VISIBILITY -> ACVanishExtras.toggleTeamVisibility(server);
                 case VANISH_SHOW_TO -> {
                     UUID vanished = UUID.fromString(packet.stringArg1());
@@ -152,7 +152,7 @@ public class MenuPacketHandlers {
                     VanishOption option = VanishOption.byId(packet.stringArg1());
                     if (option != null) VanishManager.setOption(op, option, packet.intArg() != 0);
                 }
-                // ── Dimen ─────────────────────────────────────────────────────
+                // -- Dimen -----------------------------------------------------
                 case DIMEN_TP -> {
                     String dimKey = packet.stringArg1();
                     for (ServerLevel level : server.getAllLevels()) {
@@ -165,9 +165,9 @@ public class MenuPacketHandlers {
                         }
                     }
                 }
-                // ── Help ──────────────────────────────────────────────────────
+                // -- Help ------------------------------------------------------
                 case HELP_ACCEPT -> ACHelpManager.accept(op, packet.targetUUID());
-                // ── Bulk ──────────────────────────────────────────────────────
+                // -- Bulk ------------------------------------------------------
                 case BULK_RUN -> BulkCommandManager.get(packet.stringArg1()).ifPresent(bulk -> {
                     // Same rule as /abysscore run: the bulk command's own permLevel applies
                     if (!op.hasPermissions(bulk.permLevel)) {
@@ -188,7 +188,7 @@ public class MenuPacketHandlers {
         });
     }
 
-    // ── Handle save title ─────────────────────────────────────────────────────
+    // -- Handle save title -----------------------------------------------------
 
     public static void handleSaveTitle(SaveTitlePacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
@@ -202,7 +202,7 @@ public class MenuPacketHandlers {
         });
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    // -- Helpers ---------------------------------------------------------------
 
     private static ServerPlayer getPlayer(MinecraftServer server, UUID uuid) {
         return uuid != null ? server.getPlayerList().getPlayer(uuid) : null;

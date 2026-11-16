@@ -10,12 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Forge 1.20.1 copy of neoforge/.../ServerLevelVanishMixin (NO_TRIGGERS, part 2): drop game
- * events caused by a vanished player, so sculk sensors, shriekers, wardens and allays ignore
- * them. Only difference: on 1.20.1 the first parameter is a plain GameEvent, on 1.21.1 a
- * Holder<GameEvent>.
- */
+/** Forge 1.20.1 copy of neoforge's ServerLevelVanishMixin (NO_TRIGGERS). */
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelVanishMixin {
 

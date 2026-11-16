@@ -21,11 +21,10 @@ import java.util.function.Predicate;
  *
  *   ctx.open(AbyssDialog.alert(screen, title, message));
  *   ctx.open(AbyssDialog.confirm(screen, title, message, () -> save()));
- *   ctx.open(AbyssDialog.confirmDanger(screen, title, message, () -> deleteRegion()));   // red button
+ *   ctx.open(AbyssDialog.confirmDanger(screen, title, message, () -> deleteRegion()));
  *   ctx.open(AbyssDialog.input(screen, title, message, "default", name -> !name.isBlank(), name -> rename(name)));
  *
- * Closing (button, Esc) goes back to the parent screen; the callback runs AFTER that, so a
- * callback may open yet another screen/dialog. Enter = confirm.
+ * The callback runs after returning to the parent. Enter = confirm.
  */
 public class AbyssDialog extends Screen {
 
@@ -64,7 +63,7 @@ public class AbyssDialog extends Screen {
         this.inputValue = initialInput;
     }
 
-    // ── Factories ──────────────────────────────────────────────────────────────
+    // -- Factories --------------------------------------------------------------
 
     public static AbyssDialog alert(Screen parent, Component title, Component message) {
         return new AbyssDialog(parent, Kind.ALERT, title, message, false, null, null, s -> true, "");
@@ -74,7 +73,7 @@ public class AbyssDialog extends Screen {
         return new AbyssDialog(parent, Kind.CONFIRM, title, message, false, onConfirm, null, s -> true, "");
     }
 
-    /** Same as confirm, with a red DANGER confirm button — for delete/reset/ban. */
+    /** Same as confirm, with a red DANGER confirm button - for delete/reset/ban. */
     public static AbyssDialog confirmDanger(Screen parent, Component title, Component message, Runnable onConfirm) {
         return new AbyssDialog(parent, Kind.CONFIRM, title, message, true, onConfirm, null, s -> true, "");
     }
@@ -85,7 +84,7 @@ public class AbyssDialog extends Screen {
         return new AbyssDialog(parent, Kind.INPUT, title, message, false, null, onSubmit, validator, initial);
     }
 
-    // ── Setup ──────────────────────────────────────────────────────────────────
+    // -- Setup ------------------------------------------------------------------
 
     @Override
     protected void init() {
@@ -146,9 +145,9 @@ public class AbyssDialog extends Screen {
         this.minecraft.setScreen(parent);
     }
 
-    // ── Rendering ──────────────────────────────────────────────────────────────
+    // -- Rendering --------------------------------------------------------------
 
-    /** Dark overlay + the dialog box — everything UNDER the buttons, inside the raised layer. */
+    /** Dark overlay + the dialog box - everything UNDER the buttons, inside the raised layer. */
     protected void renderDialog(GuiGraphics g) {
         g.fill(0, 0, this.width, this.height, AbyssTheme.DIM_OVERLAY);
 
@@ -176,10 +175,7 @@ public class AbyssDialog extends Screen {
         g.pose().popPose();
     }
 
-    /**
-     * No @Override: on 1.21.1 it replaces vanilla's blurred background (super.render() calls
-     * it) with nothing, because render() already drew our box. On 1.20.1 nothing calls it.
-     */
+    /** No @Override: replaces vanilla's blur on 1.21.1. */
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     }
 

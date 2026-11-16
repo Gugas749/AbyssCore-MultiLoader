@@ -6,36 +6,36 @@ import net.minecraft.client.gui.GuiGraphics;
 /**
  * Shared design language for all AbyssCore screens.
  *
- * Aesthetic: deep ocean abyss — near-black backgrounds, dark blue panels,
+ * Aesthetic: deep ocean abyss - near-black backgrounds, dark blue panels,
  * sharp corners, thin cyan-blue borders with subtle glow on active elements.
  */
 public final class AbyssUI {
 
     private AbyssUI() {}
 
-    // ── Color palette ─────────────────────────────────────────────────────────
+    // -- Color palette ---------------------------------------------------------
 
-    /** Full-screen background — near void black */
+    /** Full-screen background - near void black */
     public static final int BG              = 0xF0050810;
     /** Panel / card background */
     public static final int PANEL           = 0xEE0A1628;
-    /** Panel background — slightly lighter, for nested elements */
+    /** Panel background - slightly lighter, for nested elements */
     public static final int PANEL_LIGHT     = 0xEE0D1F3C;
-    /** Sidebar background — darkest panel */
+    /** Sidebar background - darkest panel */
     public static final int SIDEBAR         = 0xF0060E1E;
 
-    /** Default border — dark teal */
+    /** Default border - dark teal */
     public static final int BORDER          = 0xFF1A3A5C;
-    /** Active / selected border — bright cyan */
+    /** Active / selected border - bright cyan */
     public static final int BORDER_ACTIVE   = 0xFF2B7FBF;
     /** Hover border */
     public static final int BORDER_HOVER    = 0xFF1F5A8A;
 
-    /** Primary text — cold white */
+    /** Primary text - cold white */
     public static final int TEXT            = 0xFFC8E8F5;
     /** Secondary / muted text */
     public static final int TEXT_MUTED      = 0xFF5A8BA8;
-    /** Accent text — aqua highlight */
+    /** Accent text - aqua highlight */
     public static final int TEXT_ACCENT     = 0xFF4DB8E8;
     /** Disabled text */
     public static final int TEXT_DISABLED   = 0xFF2A4A5E;
@@ -45,25 +45,25 @@ public final class AbyssUI {
     /** Row selected tint */
     public static final int ROW_SELECTED    = 0x3A1A4B7A;
 
-    /** Button — default */
+    /** Button - default */
     public static final int BTN             = 0xFF0D1F3C;
-    /** Button — hover */
+    /** Button - hover */
     public static final int BTN_HOVER       = 0xFF1A3A5C;
-    /** Button — active/pressed */
+    /** Button - active/pressed */
     public static final int BTN_ACTIVE      = 0xFF1F5A8A;
-    /** Button — danger (delete, red tint) */
+    /** Button - danger (delete, red tint) */
     public static final int BTN_DANGER      = 0xFF2A0808;
-    /** Button — danger border */
+    /** Button - danger border */
     public static final int BTN_DANGER_BDR  = 0xFF8B1A1A;
 
-    /** ON state — green tint */
+    /** ON state - green tint */
     public static final int STATE_ON        = 0xFF0A2A0A;
     public static final int STATE_ON_BDR    = 0xFF1A7A1A;
-    /** OFF state — dark */
+    /** OFF state - dark */
     public static final int STATE_OFF       = 0xFF1A1A1A;
     public static final int STATE_OFF_BDR   = 0xFF3A3A3A;
 
-    // ── Layout constants ──────────────────────────────────────────────────────
+    // -- Layout constants ------------------------------------------------------
 
     public static final int PAD         = 8;
     public static final int ROW_H       = 20;
@@ -74,10 +74,10 @@ public final class AbyssUI {
     public static final int BTN_W_MD    = 60;
     public static final int BTN_W_LG    = 90;
 
-    // ── Draw helpers ──────────────────────────────────────────────────────────
+    // -- Draw helpers ----------------------------------------------------------
 
     /**
-     * Draws a panel with the Abyss style — dark fill + thin border.
+     * Draws a panel with the Abyss style - dark fill + thin border.
      */
     public static void drawPanel(GuiGraphics g, int x, int y, int w, int h) {
         g.fill(x, y, x + w, y + h, PANEL);
@@ -90,13 +90,13 @@ public final class AbyssUI {
     public static void drawActivePanel(GuiGraphics g, int x, int y, int w, int h) {
         g.fill(x, y, x + w, y + h, PANEL_LIGHT);
         drawBorder(g, x, y, w, h, BORDER_ACTIVE);
-        // Inner glow — one pixel inside the border, semi-transparent accent
+        // Inner glow - one pixel inside the border, semi-transparent accent
         g.fill(x + 1, y + 1, x + w - 1, y + 2, 0x222B7FBF);
         g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, 0x222B7FBF);
     }
 
     /**
-     * Draws the sidebar background — slightly darker than panels.
+     * Draws the sidebar background - slightly darker than panels.
      */
     public static void drawSidebar(GuiGraphics g, int x, int y, int w, int h) {
         g.fill(x, y, x + w, y + h, SIDEBAR);
@@ -114,7 +114,7 @@ public final class AbyssUI {
     }
 
     /**
-     * Draws a header bar inside a panel — title text + bottom divider.
+     * Draws a header bar inside a panel - title text + bottom divider.
      */
     public static void drawHeader(GuiGraphics g, Font font, int x, int y, int w, String title) {
         g.fill(x, y, x + w, y + HEADER_H, 0xFF060E1E);
@@ -123,7 +123,7 @@ public final class AbyssUI {
     }
 
     /**
-     * Draws a sidebar category row — highlighted if selected.
+     * Draws a sidebar category row - highlighted if selected.
      */
     public static void drawCategoryRow(GuiGraphics g, Font font,
             int x, int y, int w, String label, boolean selected, boolean hovered) {
@@ -141,7 +141,7 @@ public final class AbyssUI {
     }
 
     /**
-     * Draws a data row — zebra-striped with hover highlight.
+     * Draws a data row - zebra-striped with hover highlight.
      */
     public static void drawRow(GuiGraphics g, int x, int y, int w,
             boolean hovered, boolean even) {
@@ -151,7 +151,7 @@ public final class AbyssUI {
     }
 
     /**
-     * Draws an inline button — sharp corners, bordered.
+     * Draws an inline button - sharp corners, bordered.
      */
     public static void drawButton(GuiGraphics g, Font font,
             int x, int y, int w, int h, String label, boolean hovered, boolean danger) {
@@ -163,7 +163,7 @@ public final class AbyssUI {
     }
 
     /**
-     * Draws a toggle indicator — ON (green) or OFF (dark).
+     * Draws a toggle indicator - ON (green) or OFF (dark).
      */
     public static void drawToggle(GuiGraphics g, Font font,
             int x, int y, int w, int h, boolean on) {
@@ -176,15 +176,15 @@ public final class AbyssUI {
     }
 
     /**
-     * Draws the full-screen background gradient — top dark blue to near-black at bottom.
+     * Draws the full-screen background gradient - top dark blue to near-black at bottom.
      */
     public static void drawBackground(GuiGraphics g, int screenW, int screenH) {
-        // Vertical gradient: dark navy top → near void bottom
+        // Vertical gradient: dark navy top -> near void bottom
         g.fillGradient(0, 0, screenW, screenH, 0xFF080D1A, 0xFF020508);
     }
 
     /**
-     * Clips rendering to a rectangle — call g.disableScissor() after.
+     * Clips rendering to a rectangle - call g.disableScissor() after.
      */
     public static void scissor(GuiGraphics g, int x, int y, int w, int h) {
         g.enableScissor(x, y, x + w, y + h);

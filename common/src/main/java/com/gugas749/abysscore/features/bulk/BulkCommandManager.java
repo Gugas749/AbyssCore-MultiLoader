@@ -24,10 +24,10 @@ public class BulkCommandManager {
     private static final Path SAVE_PATH =
         Services.PLATFORM.getConfigDir().resolve("abysscore/abysscore_bulk_commands.json");
 
-    // name → BulkCommandData
+    // name -> BulkCommandData
     private static final Map<String, BulkCommandData> commands = new LinkedHashMap<>();
 
-    // ── Load / Save ──────────────────────────────────────────────────────────
+    // -- Load / Save ----------------------------------------------------------
 
     public static void load() {
         commands.clear();
@@ -65,7 +65,7 @@ public class BulkCommandManager {
         }
     }
 
-    // ── CRUD ─────────────────────────────────────────────────────────────────
+    // -- CRUD -----------------------------------------------------------------
 
     public static boolean add(BulkCommandData data) {
         if (commands.containsKey(data.name.toLowerCase())) return false;

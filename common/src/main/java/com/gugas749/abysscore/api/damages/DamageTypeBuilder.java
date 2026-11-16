@@ -84,12 +84,7 @@ public class DamageTypeBuilder {
         return new DamageType(msgId, scaling, exhaustion, effects, deathMessageType);
     }
 
-    /**
-     * Registers the built type. In datagen pass the bootstrap context's register method:
-     *   builder.register(ctx::register);
-     * (Taking a BiConsumer instead of BootstrapContext keeps this class version-neutral:
-     *  the context class is BootstapContext on 1.20.1 and BootstrapContext on 1.21.1.)
-     */
+    /** Registers the built type. In datagen: builder.register(ctx::register). */
     public DamageType register(java.util.function.BiConsumer<ResourceKey<DamageType>, DamageType> registerer) {
         DamageType type = build();
         registerer.accept(key, type);

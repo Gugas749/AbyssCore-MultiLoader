@@ -45,8 +45,7 @@ public abstract class AbyssGeoItem extends Item implements AbyssGeoBase, GeoItem
 
     public AbyssGeoItem(Properties properties) {
         super(properties);
-        // GeckoLib 4 on 1.20.1: the static method lives on SingletonGeoAnimatable.
-        // Static interface methods are NOT inherited in Java, so GeoItem.registerSyncedAnimatable won't compile.
+        // Static interface methods aren't inherited: call it on SingletonGeoAnimatable.
         SingletonGeoAnimatable.registerSyncedAnimatable(this);
     }
 

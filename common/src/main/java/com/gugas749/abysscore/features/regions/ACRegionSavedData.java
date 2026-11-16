@@ -22,7 +22,6 @@ public class ACRegionSavedData extends SavedData {
     private final Map<String, ACRegion> regions = new LinkedHashMap<>();
 
     public static ACRegionSavedData get(ServerLevel level) {
-        // "Get or create" is different on 1.20.1 and 1.21.1 → the loader does it (IPlatformHelper)
         return Services.PLATFORM.getSavedData(level, DATA_NAME, ACRegionSavedData::new, ACRegionSavedData::load);
     }
 
@@ -38,12 +37,7 @@ public class ACRegionSavedData extends SavedData {
         return data;
     }
 
-    /*
-     * SavedData's abstract save() is save(CompoundTag) on 1.20.1 and
-     * save(CompoundTag, HolderLookup.Provider) on 1.21.1. We write BOTH, without @Override:
-     * on each version one of them implements the real method and the other is just an extra
-     * method nobody calls. That's how this class compiles for both versions.
-     */
+    // save() differs between 1.20.1 and 1.21.1: both written, no @Override.
 
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
         return save(tag);
@@ -60,7 +54,7 @@ public class ACRegionSavedData extends SavedData {
         return tag;
     }
 
-    // ── Region CRUD ───────────────────────────────────────────────────────────
+    // -- Region CRUD -----------------------------------------------------------
 
     public boolean addRegion(String name, String dimension, BlockPos first, BlockPos second) {
         if (regions.containsKey(name)) return false;
@@ -79,14 +73,13 @@ public class ACRegionSavedData extends SavedData {
         return Optional.ofNullable(regions.get(name));
     }
 
-    // ── Tag management ────────────────────────────────────────────────────────
+    // -- Tag management --------------------------------------------------------
 
     public boolean addTagToRegion(String regionName, String tag) {
         ACRegion region = regions.get(regionName);
         if (region == null) return false;
         if (region.hasTag(tag)) return false;
 
-        // Records are immutable — replace with a new instance that has the tag
         regions.put(regionName, region.withTag(tag));
         setDirty();
         return true;
@@ -102,7 +95,7 @@ public class ACRegionSavedData extends SavedData {
         return true;
     }
 
-    // ── Protection queries ────────────────────────────────────────────────────
+    // -- Protection queries ----------------------------------------------------
 
     public boolean isRestrictedAt(String dimension, BlockPos pos, String tag) {
         for (ACRegion region : regions.values()) {
@@ -113,10 +106,7 @@ public class ACRegionSavedData extends SavedData {
         return false;
     }
 
-    /**
-     * Legacy method — kept for backward compatibility.
-     * Returns true if the position is inside ANY region (regardless of tags).
-     */
+    /** Legacy: true if the position is inside ANY region. */
     public boolean isProtected(String dimension, BlockPos pos) {
         for (ACRegion region : regions.values()) {
             if (region.contains(dimension, pos)) return true;

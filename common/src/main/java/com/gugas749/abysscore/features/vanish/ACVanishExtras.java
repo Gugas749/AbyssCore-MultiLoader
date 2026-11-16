@@ -9,27 +9,22 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Visibility exceptions and team visibility. VanishManager.canSee() reads them.
- *
- *   showTo(A, B)  → vanished A is visible to B, even without permission
- *   hideTo(A, B)  → vanished A is hidden from B, even if B is staff or a teammate
- *
- * Exceptions live in memory only and are cleared when either player leaves.
- * Team visibility is saved with the rest of the vanish data.
+ * Exceptions live in memory only; team visibility is saved with the vanish data.
  */
 public class ACVanishExtras {
 
-    // volatile + concurrent: read by Simple Voice Chat's thread too (see VanishManager)
+    // Read by Simple Voice Chat's thread too
     private static volatile boolean teamVisibilityEnabled = true;
     private static final Map<UUID, Set<UUID>> explicitlyShownTo = new ConcurrentHashMap<>();
     private static final Map<UUID, Set<UUID>> explicitlyHiddenFrom = new ConcurrentHashMap<>();
 
-    // ── Team visibility ───────────────────────────────────────────────────────
+    // -- Team visibility -------------------------------------------------------
 
     public static boolean isTeamVisibilityEnabled() {
         return teamVisibilityEnabled;
     }
 
-    /** Only for VanishManager.load() — no save, no refresh. */
+    /** Only for VanishManager.load() - no save, no refresh. */
     static void setTeamVisibility(boolean enabled) {
         teamVisibilityEnabled = enabled;
     }
@@ -42,7 +37,7 @@ public class ACVanishExtras {
         return teamVisibilityEnabled;
     }
 
-    // ── Explicit show / hide ──────────────────────────────────────────────────
+    // -- Explicit show / hide --------------------------------------------------
 
     public static void showTo(UUID vanishedPlayer, UUID viewer, MinecraftServer server) {
         explicitlyShownTo.computeIfAbsent(vanishedPlayer, k -> ConcurrentHashMap.newKeySet()).add(viewer);
@@ -71,7 +66,6 @@ public class ACVanishExtras {
         explicitlyHiddenFrom.values().forEach(set -> set.remove(uuid));
     }
 
-    /** Applies the change now (before: reflection into Vanishmod; now: our own refresh). */
     private static void refresh(UUID vanishedPlayer, MinecraftServer server) {
         if (server == null) return;
         ServerPlayer player = server.getPlayerList().getPlayer(vanishedPlayer);
@@ -80,12 +74,9 @@ public class ACVanishExtras {
         }
     }
 
-    // ── Queries ───────────────────────────────────────────────────────────────
+    // -- Queries ---------------------------------------------------------------
 
-    /**
-     * TRUE = forced visible, FALSE = forced hidden, null = no exception (normal rules).
-     * Team visibility is NOT handled here anymore; it's a step in VanishManager.canSee().
-     */
+    /** TRUE = forced visible, FALSE = forced hidden, null = no exception. */
     public static Boolean checkException(UUID vanishedPlayer, UUID viewer) {
         Set<UUID> hiddenFrom = explicitlyHiddenFrom.get(vanishedPlayer);
         if (hiddenFrom != null && hiddenFrom.contains(viewer)) return Boolean.FALSE;

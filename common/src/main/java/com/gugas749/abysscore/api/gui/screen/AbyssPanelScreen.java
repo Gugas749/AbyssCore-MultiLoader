@@ -21,29 +21,7 @@ import java.util.Map;
 
 /**
  * Base class for Abyss staff screens: panel + header + sidebar tabs + content area.
- *
- *   public class RegionScreen extends AbyssPanelScreen {
- *       public RegionScreen() { super(Component.literal("Regions")); }
- *
- *       @Override protected void addTabs(List<AbyssTab> tabs) {
- *           tabs.add(new RegionListTab());
- *           tabs.add(AbyssTab.of(Component.literal("Settings"), ctx -> { ... }));
- *       }
- *   }
- *   // open it:  Minecraft.getInstance().setScreen(new RegionScreen());
- *
- *   ┌─ TITLE ─────────────────────── STAFF ✕ ┐
- *   │ [Tab 1] │                              │
- *   │  Tab 2  │   content area (TabContext)  │
- *   │  Tab 3  │                              │
- *   └─────────┴──────────────────────────────┘
- *
- * With only ONE tab there is no sidebar and the content uses the full width.
- *
- * PERMISSIONS: by default only MODERATOR and ADMIN can use these screens (override
- * requiredLevel()). This client-side check is for the user experience only — a modified
- * client can skip it — so the SERVER must still check the permission on every packet
- * the screen sends.
+ * One tab = no sidebar. The permission check here is client-side only: the server must check too.
  */
 public abstract class AbyssPanelScreen extends Screen {
 
@@ -76,7 +54,7 @@ public abstract class AbyssPanelScreen extends Screen {
         this.parent = parent;
     }
 
-    // ── What subclasses define ─────────────────────────────────────────────────
+    // -- What subclasses define -------------------------------------------------
 
     /** Add the tabs, in sidebar order. Called once, the first time the screen opens. */
     protected abstract void addTabs(List<AbyssTab> tabs);
@@ -88,9 +66,12 @@ public abstract class AbyssPanelScreen extends Screen {
     /** Who may use this screen. */
     protected AbyssPermissionLevel requiredLevel() { return AbyssPermissionLevel.MODERATOR; }
 
-    // ── Setup ──────────────────────────────────────────────────────────────────
+    /** ARGB drawn over the world behind the panel. Lower the alpha to keep the world visible (e.g. a live preview). */
+    protected int backgroundDim() { return 0x90000000; }
 
-    /** Runs on open AND on every window resize — so all positions are computed here. */
+    // -- Setup ------------------------------------------------------------------
+
+    /** Runs on open AND on every window resize - so all positions are computed here. */
     @Override
     protected void init() {
         panelW = Math.min(panelWidth(), this.width - 10);
@@ -160,11 +141,11 @@ public abstract class AbyssPanelScreen extends Screen {
         if (!denied && context != null) tabs.get(selectedTab).tick(context);
     }
 
-    // ── Rendering ──────────────────────────────────────────────────────────────
+    // -- Rendering --------------------------------------------------------------
 
     /** Everything UNDER the widgets: dim, panel, stars, header, sidebar, the tab's own drawing. */
     protected void renderPanel(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, this.width, this.height, 0x90000000);   // dim the world (no blur, on both versions)
+        g.fill(0, 0, this.width, this.height, backgroundDim());   // dim the world (no blur, on both versions)
 
         AbyssDraw.nineSlice(g, AbyssTheme.PANEL, AbyssTheme.PANEL_BORDER, panelX, panelY, panelW, panelH);
         AbyssDraw.stars(g, panelX + 6, panelY + HEADER_H, panelW - 12, panelH - HEADER_H - 6, (long) panelW * 31 + panelH);
@@ -187,21 +168,15 @@ public abstract class AbyssPanelScreen extends Screen {
         if (context != null) tabs.get(selectedTab).render(g, context, mouseX, mouseY, partialTick);
     }
 
-    /*
-     * Our panel IS the background. We draw it ourselves in render(), then super.render()
-     * draws the widgets on top. Same result on both versions:
-     *   - 1.20.1: Screen.render() only draws the widgets.
-     *   - 1.21.1: Screen.render() first calls renderBackground(4 args), whose vanilla version
-     *     BLURS the world (and 1.21 allows only one blur per frame — a dialog drawing this
-     *     panel behind it would crash). Our empty renderBackground below replaces it.
-     */
+    // Our panel is the background: draw it, then super.render() draws the widgets on top.
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderPanel(g, mouseX, mouseY, partialTick);
         super.render(g, mouseX, mouseY, partialTick);
+        if (!denied && context != null && !tabs.isEmpty()) tabs.get(selectedTab).renderAfter(g, context, mouseX, mouseY, partialTick);
     }
 
-    /** No @Override: overrides vanilla's on 1.21.1; on 1.20.1 nothing calls it. See render(). */
+    /** No @Override: replaces vanilla's blur on 1.21.1. */
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     }
 

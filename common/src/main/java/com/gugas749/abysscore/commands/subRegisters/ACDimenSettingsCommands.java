@@ -88,7 +88,7 @@ public class ACDimenSettingsCommands {
         Constants.LOG.info("[AbyssCore] Registered: /abysscore dimen settings <dim> <list|set>");
     }
 
-    // ── list ──────────────────────────────────────────────────────────────────
+    // -- list ------------------------------------------------------------------
 
     private static int executeList(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -123,7 +123,7 @@ public class ACDimenSettingsCommands {
         return 1;
     }
 
-    // ── set bool ──────────────────────────────────────────────────────────────
+    // -- set bool --------------------------------------------------------------
 
     private static int executeSetBool(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -169,7 +169,7 @@ public class ACDimenSettingsCommands {
         return 1;
     }
 
-    // ── set int ───────────────────────────────────────────────────────────────
+    // -- set int ---------------------------------------------------------------
 
     private static int executeSetInt(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -214,7 +214,7 @@ public class ACDimenSettingsCommands {
         return 1;
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    // -- Helpers ---------------------------------------------------------------
 
     private static ServerLevel findLevel(MinecraftServer server, String dimArg) {
         for (ServerLevel level : server.getAllLevels()) {

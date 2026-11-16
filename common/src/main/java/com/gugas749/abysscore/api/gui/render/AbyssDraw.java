@@ -12,12 +12,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.util.Random;
 
-/**
- * Drawing helpers for the Abyss sheet (and, with the texture overloads, for your own textures).
- *
- * Why not GuiGraphics.blitNineSliced()? Its 1.20.1 version assumes 256 × 256 textures and
- * its 1.21.1 version expects a sprite atlas — these helpers behave the same on both.
- */
+/** Drawing helpers for the Abyss sheet (and, with the texture overloads, for your own textures). */
 public final class AbyssDraw {
 
     private AbyssDraw() {}
@@ -27,26 +22,13 @@ public final class AbyssDraw {
         sprite(g, AbyssTheme.SHEET, AbyssTheme.SHEET_SIZE, AbyssTheme.SHEET_SIZE, s, x, y);
     }
 
-    /**
-     * Sprite from YOUR texture at its own size. {@code s} gives the (u, v, width, height) inside it.
-     *   AbyssDraw.sprite(g, MyMod.id("textures/gui/icons.png"), 64, 64, new AbyssTheme.Sprite(0, 0, 16, 16), x, y);
-     */
+    /** Sprite from YOUR texture at its own size. {@code s} gives the (u, v, width, height) inside it. */
     public static void sprite(GuiGraphics g, ResourceLocation texture, int texWidth, int texHeight,
                               AbyssTheme.Sprite s, int x, int y) {
         region(g, texture, texWidth, texHeight, s.u(), s.v(), s.width(), s.height(), x, y);
     }
 
-    /**
-     * Nine-slice: corners copied once, edges + middle REPEATED to fill w × h.
-     *
-     *   ┌──┬────────┬──┐
-     *   │1 │   2    │3 │   1,3,7,9  copied once
-     *   ├──┼────────┼──┤   2,8      tiled horizontally
-     *   │4 │   5    │6 │   4,6      tiled vertically
-     *   ├──┼────────┼──┤   5        tiled both ways
-     *   │7 │   8    │9 │
-     *   └──┴────────┴──┘
-     */
+    /** Nine-slice: corners copied once, edges + middle repeated to fill w x h. */
     public static void nineSlice(GuiGraphics g, AbyssTheme.Sprite s, int border, int x, int y, int w, int h) {
         nineSlice(g, AbyssTheme.SHEET, AbyssTheme.SHEET_SIZE, AbyssTheme.SHEET_SIZE, s, border, x, y, w, h);
     }
@@ -79,11 +61,7 @@ public final class AbyssDraw {
         g.fill(x + w - 1, y, x + w, y + h, argb);
     }
 
-    /**
-     * Faint stars scattered over an area — the "void" feel of the panels.
-     * Drawn by code, not baked into the texture: a tiled texture would repeat the same
-     * star pattern every few pixels. A fixed seed puts them in the same place every frame.
-     */
+    /** Faint stars scattered over an area. A fixed seed keeps them in place. */
     public static void stars(GuiGraphics g, int x, int y, int w, int h, long seed) {
         Random random = new Random(seed);
         int count = Math.max(1, w * h / 450);
@@ -96,12 +74,43 @@ public final class AbyssDraw {
         }
     }
 
+    /** Horizontal gradient (left colour -> right colour), ARGB. */
+    public static void gradientH(GuiGraphics g, int x0, int y0, int x1, int y1, int left, int right) {
+        int w = x1 - x0;
+        if (w <= 0) return;
+        int steps = Math.min(w, 24);
+        for (int i = 0; i < steps; i++) {
+            int sx = x0 + w * i / steps, ex = x0 + w * (i + 1) / steps;
+            g.fill(sx, y0, ex, y1, mix(left, right, (i + 0.5f) / steps));
+        }
+    }
+
+    /** Screen edges darkened towards {@code rgb} over {@code depth} pixels; strength 0..1. */
+    public static void vignette(GuiGraphics g, int w, int h, int rgb, int depth, float strength) {
+        int a = (int) (200 * Math.max(0f, Math.min(1f, strength)));
+        if (a <= 0 || depth <= 0) return;
+        int solid = (a << 24) | (rgb & 0xFFFFFF), clear = rgb & 0xFFFFFF;
+        g.fillGradient(0, 0, w, depth, solid, clear);
+        g.fillGradient(0, h - depth, w, h, clear, solid);
+        gradientH(g, 0, 0, depth, h, solid, clear);
+        gradientH(g, w - depth, 0, w, h, clear, solid);
+    }
+
+    /** Mixes two ARGB colours (t = 0 -> a, 1 -> b). */
+    public static int mix(int a, int b, float t) {
+        t = Math.max(0f, Math.min(1f, t));
+        int aa = (a >>> 24) & 0xFF, ar = (a >> 16) & 0xFF, ag = (a >> 8) & 0xFF, ab = a & 0xFF;
+        int ba = (b >>> 24) & 0xFF, br = (b >> 16) & 0xFF, bg = (b >> 8) & 0xFF, bb = b & 0xFF;
+        return ((int) (aa + (ba - aa) * t) << 24) | ((int) (ar + (br - ar) * t) << 16)
+                | ((int) (ag + (bg - ag) * t) << 8) | (int) (ab + (bb - ab) * t);
+    }
+
     /** Section heading in the accent color, e.g. "BUTTONS". */
     public static void sectionTitle(GuiGraphics g, Font font, Component text, int x, int y) {
         g.drawString(font, text, x, y, AbyssTheme.TITLE, true);
     }
 
-    /** Text cut to maxWidth with "…" — keeps colors/styles (works on FormattedText, not String). */
+    /** Text cut to maxWidth with "…" - keeps colors/styles (works on FormattedText, not String). */
     public static FormattedCharSequence trimmed(Font font, Component text, int maxWidth) {
         if (font.width(text) <= maxWidth) return text.getVisualOrderText();
         FormattedText cut = font.substrByWidth(text, Math.max(0, maxWidth - font.width("…")));

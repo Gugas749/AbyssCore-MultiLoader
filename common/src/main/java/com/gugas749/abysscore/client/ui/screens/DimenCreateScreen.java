@@ -17,15 +17,12 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Create a new dimension. Opened from the menu's Dimensions tab (or by the server).
- * One tab → no sidebar, the form uses the whole panel.
- */
+/** Create a new dimension. Opened from the menu's Dimensions tab (or by the server). */
 public class DimenCreateScreen extends AbyssPanelScreen {
 
     private static final String[] STYLES = {"NORMAL", "SUPERFLAT", "VOID"};
 
-    // Form state — fields, so resizing the window keeps what was typed
+    // Form state - fields, so resizing the window keeps what was typed
     private String name = "", displayName = "", seed = "0";
     private int style = 0;
 
@@ -63,7 +60,7 @@ public class DimenCreateScreen extends AbyssPanelScreen {
             displayField.setValue(displayName);
             displayField.setResponder(v -> displayName = v);
 
-            // Style: one button that cycles NORMAL → SUPERFLAT → VOID
+            // Style: one button that cycles NORMAL -> SUPERFLAT -> VOID
             ctx.add(new AbyssButton(ctx.x, ctx.y + 74, w, styleLabel(), b -> {
                 style = (style + 1) % STYLES.length;
                 ctx.rebuild();   // the seed row only exists for NORMAL
@@ -101,7 +98,7 @@ public class DimenCreateScreen extends AbyssPanelScreen {
         public void render(GuiGraphics g, TabContext ctx, int mouseX, int mouseY, float partialTick) {
             var font = ctx.font();
             g.drawString(font, "Internal name", ctx.x, ctx.y + 1, AbyssTheme.TEXT_DIM, false);
-            // Show what the id will really be (lowercase, a–z 0–9 _)
+            // Show what the id will really be (lowercase, a-z 0-9 _)
             String id = sanitized();
             if (!id.isEmpty() && !id.equals(name)) {
                 String preview = "\u2192 " + id;
@@ -114,7 +111,7 @@ public class DimenCreateScreen extends AbyssPanelScreen {
         }
     }
 
-    /** Dimension ids may only contain a–z, 0–9 and _ . */
+    /** Dimension ids may only contain a-z, 0-9 and _ . */
     private String sanitized() {
         return name.trim().toLowerCase().replaceAll("[^a-z0-9_]", "_");
     }

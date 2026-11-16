@@ -30,7 +30,7 @@ public class ACDimenCommands {
 
                 .then(Commands.literal("dimen")
 
-                    // ── tp ────────────────────────────────────────────────────
+                    // -- tp ----------------------------------------------------
                     .then(Commands.literal("tp")
                         .then(Commands.argument("dimension", ResourceLocationArgument.id())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
@@ -40,17 +40,17 @@ public class ACDimenCommands {
                         )
                     )
 
-                    // ── list ──────────────────────────────────────────────────
+                    // -- list --------------------------------------------------
                     .then(Commands.literal("list")
                         .executes(ACDimenCommands::executeList)
                     )
 
-                    // ── create ────────────────────────────────────────────────
+                    // -- create ------------------------------------------------
                     .then(Commands.literal("create")
                         .executes(ACDimenCommands::executeCreate)
                     )
 
-                    // ── unload ────────────────────────────────────────────────
+                    // -- unload ------------------------------------------------
                     .then(Commands.literal("unload")
                         .then(Commands.argument("dimension", ResourceLocationArgument.id())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
@@ -60,7 +60,7 @@ public class ACDimenCommands {
                         )
                     )
 
-                    // ── load ──────────────────────────────────────────────────
+                    // -- load --------------------------------------------------
                     .then(Commands.literal("load")
                         .then(Commands.argument("dimension", ResourceLocationArgument.id())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
@@ -70,7 +70,7 @@ public class ACDimenCommands {
                         )
                     )
 
-                    // ── remove ────────────────────────────────────────────────
+                    // -- remove ------------------------------------------------
                     .then(Commands.literal("remove")
                         .then(Commands.argument("dimension", ResourceLocationArgument.id())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
@@ -85,7 +85,7 @@ public class ACDimenCommands {
         Constants.LOG.info("[AbyssCore] Registered: /abysscore dimen <tp|list|create|unload|load|remove>");
     }
 
-    // ── /abysscore dimen tp <dimension> ──────────────────────────────────────
+    // -- /abysscore dimen tp <dimension> --------------------------------------
 
     private static int executeTp(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -98,8 +98,7 @@ public class ACDimenCommands {
 
         MinecraftServer server = source.getServer();
 
-        // Try to find the dimension — accept short names like "the_nether" or full
-        // "minecraft:the_nether" or AbyssCore-managed "my_world" → "abysscore:my_world"
+        // Accepts "the_nether", "minecraft:the_nether" or "my_world" -> "abysscore:my_world"
         ServerLevel target = findLevel(server, dimArg);
 
         if (target == null) {
@@ -126,7 +125,7 @@ public class ACDimenCommands {
         return 1;
     }
 
-    // ── /abysscore dimen list ─────────────────────────────────────────────────
+    // -- /abysscore dimen list -------------------------------------------------
 
     private static int executeList(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -137,7 +136,7 @@ public class ACDimenCommands {
             false
         );
 
-        // All loaded levels — vanilla + modded + AbyssCore
+        // All loaded levels - vanilla + modded + AbyssCore
         server.getAllLevels().forEach(level -> {
             String key = level.dimension().location().toString();
             String stateTag = "";
@@ -169,7 +168,7 @@ public class ACDimenCommands {
         return 1;
     }
 
-    // ── /abysscore dimen create ───────────────────────────────────────────────
+    // -- /abysscore dimen create -----------------------------------------------
 
     private static int executeCreate(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -184,7 +183,7 @@ public class ACDimenCommands {
         return 1;
     }
 
-    // ── /abysscore dimen unload <dimension> ──────────────────────────────────
+    // -- /abysscore dimen unload <dimension> ----------------------------------
 
     private static int executeUnload(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -212,7 +211,7 @@ public class ACDimenCommands {
         return 0;
     }
 
-    // ── /abysscore dimen load <dimension> ────────────────────────────────────
+    // -- /abysscore dimen load <dimension> ------------------------------------
 
     private static int executeLoad(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -232,7 +231,7 @@ public class ACDimenCommands {
         return 1;
     }
 
-    // ── /abysscore dimen remove <dimension> ──────────────────────────────────
+    // -- /abysscore dimen remove <dimension> ----------------------------------
 
     private static int executeRemove(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -276,7 +275,7 @@ public class ACDimenCommands {
         return 1;
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
+    // -- Helpers ---------------------------------------------------------------
 
     private static ServerLevel findLevel(MinecraftServer server, String dimArg) {
         for (ServerLevel level : server.getAllLevels()) {

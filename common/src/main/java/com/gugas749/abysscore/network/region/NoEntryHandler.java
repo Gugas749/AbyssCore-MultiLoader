@@ -5,10 +5,7 @@ import com.gugas749.abysscore.network.AbyssNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
-/**
- * CLIENT: renders the black fade-out when ejected from a no_entry region.
- * Event wiring (NeoForge) lives in NeoForgeClientEventListeners; only plain methods here.
- */
+/** CLIENT: renders the black fade-out when ejected from a no_entry region. */
 public class NoEntryHandler {
 
     private static long effectStartMs = -1;

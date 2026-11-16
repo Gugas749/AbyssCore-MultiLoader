@@ -12,10 +12,10 @@ import java.util.*;
 
 public class ACHelpManager {
 
-    // playerUUID → active request
+    // playerUUID -> active request
     private static final Map<UUID, ACHelpRequest> activeRequests = new LinkedHashMap<>();
 
-    // ── Submit ────────────────────────────────────────────────────────────────
+    // -- Submit ----------------------------------------------------------------
 
     public static boolean submit(ServerPlayer player, String reason, MinecraftServer server) {
         if (activeRequests.containsKey(player.getUUID())) return false;
@@ -47,7 +47,7 @@ public class ACHelpManager {
         return activeRequests.containsKey(playerUUID);
     }
 
-    // ── Accept ────────────────────────────────────────────────────────────────
+    // -- Accept ----------------------------------------------------------------
 
     public static boolean accept(ServerPlayer staff, UUID targetUUID) {
         ACHelpRequest request = activeRequests.get(targetUUID);
@@ -92,7 +92,7 @@ public class ACHelpManager {
         return true;
     }
 
-    // ── Staff notification ────────────────────────────────────────────────────
+    // -- Staff notification ----------------------------------------------------
 
     private static void notifyStaff(ACHelpRequest request, MinecraftServer server) {
         List<ServerPlayer> staffOnline = server.getPlayerList().getPlayers().stream()
@@ -108,7 +108,7 @@ public class ACHelpManager {
             request.reason
         );
 
-        // [TP] button — clicking runs /abysscore helpaccept <playerName>
+        // [TP] button - clicking runs /abysscore helpaccept <playerName>
         MutableComponent tpButton = Component.translatable("message.abysscore.help.tp_button")
             .withStyle(Style.EMPTY
                 .withColor(ChatFormatting.GREEN)

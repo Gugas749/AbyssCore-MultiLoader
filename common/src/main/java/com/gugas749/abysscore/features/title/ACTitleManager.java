@@ -25,10 +25,10 @@ public class ACTitleManager {
     private static final Path CONFIG_FILE =
         Services.PLATFORM.getConfigDir().resolve("abysscore/abysscore_titles.json");
 
-    // id → title
+    // id -> title
     private static final Map<String, ACTitle> titles = new LinkedHashMap<>();
 
-    // ── Load / Save ───────────────────────────────────────────────────────────
+    // -- Load / Save -----------------------------------------------------------
 
     public static void load() {
         titles.clear();
@@ -62,7 +62,7 @@ public class ACTitleManager {
         }
     }
 
-    // ── CRUD ──────────────────────────────────────────────────────────────────
+    // -- CRUD ------------------------------------------------------------------
 
     public static Collection<ACTitle> getAll() {
         return Collections.unmodifiableCollection(titles.values());
@@ -86,11 +86,9 @@ public class ACTitleManager {
         return true;
     }
 
-    // ── Send ──────────────────────────────────────────────────────────────────
+    // -- Send ------------------------------------------------------------------
 
-    /**
-     * Sends a title to a list of players.
-     */
+    /** Sends a title to a list of players. */
     public static void sendTo(ACTitle title, List<ServerPlayer> targets) {
         Component titleComponent    = Component.literal(applyColors(title.titleText));
         Component subtitleComponent = title.subtitleText != null && !title.subtitleText.isBlank()
@@ -107,16 +105,12 @@ public class ACTitleManager {
         }
     }
 
-    /**
-     * Sends to all online players.
-     */
+    /** Sends to all online players. */
     public static void sendToAll(ACTitle title, MinecraftServer server) {
         sendTo(title, server.getPlayerList().getPlayers());
     }
 
-    /**
-     * Sends to all players with a specific scoreboard tag.
-     */
+    /** Sends to all players with a specific scoreboard tag. */
     public static void sendToTag(ACTitle title, String tag, MinecraftServer server) {
         List<ServerPlayer> targets = server.getPlayerList().getPlayers().stream()
             .filter(p -> p.getTags().contains(tag))
@@ -124,9 +118,7 @@ public class ACTitleManager {
         sendTo(title, targets);
     }
 
-    /**
-     * Sends to all players in a specific scoreboard team.
-     */
+    /** Sends to all players in a specific scoreboard team. */
     public static void sendToTeam(ACTitle title, String teamName, MinecraftServer server) {
         List<ServerPlayer> targets = server.getPlayerList().getPlayers().stream()
             .filter(p -> p.getTeam() != null && p.getTeam().getName().equals(teamName))
@@ -134,7 +126,7 @@ public class ACTitleManager {
         sendTo(title, targets);
     }
 
-    // ── Color helper ──────────────────────────────────────────────────────────
+    // -- Color helper ----------------------------------------------------------
 
     /** Converts & color codes to § so they render in titles. */
     private static String applyColors(String text) {

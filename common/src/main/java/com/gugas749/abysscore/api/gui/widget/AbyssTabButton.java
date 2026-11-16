@@ -10,10 +10,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.function.BooleanSupplier;
 
-/**
- * A sidebar tab (used by AbyssPanelScreen). 18 tall, any width.
- * Asks "am I selected?" every frame, so the screen is the only owner of that state.
- */
+/** A sidebar tab (used by AbyssPanelScreen). 18 tall, any width. */
 public class AbyssTabButton extends AbstractButton {
 
     public static final int HEIGHT = 18;

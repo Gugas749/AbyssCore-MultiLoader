@@ -1,8 +1,11 @@
 package com.gugas749.abysscore;
 
 import com.gugas749.abysscore.AbysscoreServerConfig;
+import com.gugas749.abysscore.api.cinematic.AbyssCinematics;
 import com.gugas749.abysscore.api.corruption.AbyssCorruption;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
+import com.gugas749.abysscore.api.sky.AbyssSky;
+import com.gugas749.abysscore.api.weather.AbyssWeather;
 import com.gugas749.abysscore.client.KeyBindings;
 import com.gugas749.abysscore.commands.ACModCommands;
 import com.gugas749.abysscore.features.bulk.BulkCommandManager;
@@ -16,6 +19,7 @@ import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
@@ -27,32 +31,27 @@ public class Abysscore {
     public Abysscore() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
-        // ── Network ──────────────────────────────────────────────────────────
-        // Creates the SimpleChannel and registers every packet (must happen during construction)
+        // -- Network ----------------------------------------------------------
         PacketHandler.init();
 
-        // ── Synced attachments + corruption ─────────────────────────────────
-        // Attachments must be registered while mods are constructed; init() loads AbyssCorruption,
-        // whose static field registers abysscore:corruption.
+        // -- Synced attachments + corruption ---------------------------------
         AbyssCorruption.init();
 
-        // ── Event bridge ─────────────────────────────────────────────────────
-        // ForgeEventListeners holds instances of every common listener and
-        // bridges Forge events (LivingAttackEvent, TickEvent, etc.) to their
-        // plain methods. See ForgeEventListeners.java for details.
+        // -- Event bridge -----------------------------------------------------
         MinecraftForge.EVENT_BUS.register(new ForgeEventListeners());
 
-        // ── Client only ──────────────────────────────────────────────────────
+        // -- Client only ------------------------------------------------------
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
             modEventBus.addListener((RegisterKeyMappingsEvent event) -> {
                 for (KeyMapping key : KeyBindings.getAll()) event.register(key);
             });
-            // Client tick + HUD rendering; forwards to the common client classes
+            modEventBus.addListener(ForgeClientEventListeners::onRegisterShaders);
             MinecraftForge.EVENT_BUS.register(new ForgeClientEventListeners());
         });
 
-        // ── Server / common events ───────────────────────────────────────────
+        // -- Server / common events -------------------------------------------
         MinecraftForge.EVENT_BUS.addListener(this::onServerStarting);
+        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> AbyssCinematics.onServerStopped());
         MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
 
         Constants.LOG.info("Hello Forge world!");
@@ -68,6 +67,8 @@ public class Abysscore {
         ACTitleManager.load();
         AbyssPermissionHandler.load();
         VanishManager.load();
+        AbyssSky.load();
+        AbyssWeather.load();
     }
 
     private void onRegisterCommands(RegisterCommandsEvent event) {

@@ -16,10 +16,7 @@ import net.minecraft.network.chat.Component;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Shows every part of the AbyssCore GUI API. Open with /abyssgui (staff only).
- * Also a reference: each tab demonstrates one way of building a tab.
- */
+/** Shows every part of the AbyssCore GUI API. Open with /abyssgui (staff only). */
 public class AbyssGuiDemoScreen extends AbyssPanelScreen {
 
     public AbyssGuiDemoScreen() {
@@ -34,7 +31,7 @@ public class AbyssGuiDemoScreen extends AbyssPanelScreen {
         tabs.add(AbyssTab.of(Component.literal("Grid"), GridTab::build));   // a tab without its own class
     }
 
-    // ── Widgets: buttons, toggle, slider, text field. State lives in FIELDS (see AbyssTab). ──
+    // -- Widgets: buttons, toggle, slider, text field. State lives in FIELDS (see AbyssTab). --
     private static class WidgetsTab implements AbyssTab {
         private boolean vanish = true;
         private double radius = 0.5;
@@ -74,7 +71,7 @@ public class AbyssGuiDemoScreen extends AbyssPanelScreen {
         }
     }
 
-    // ── Players: AbyssScrollList with a custom row renderer + selection ──
+    // -- Players: AbyssScrollList with a custom row renderer + selection --
     private static class PlayersTab implements AbyssTab {
         private String selected;
         private AbyssLabel info;
@@ -107,7 +104,7 @@ public class AbyssGuiDemoScreen extends AbyssPanelScreen {
         }
     }
 
-    // ── Dialogs: every kind ──
+    // -- Dialogs: every kind --
     private static class DialogsTab implements AbyssTab {
         private String lastResult = "-";
 
@@ -137,7 +134,7 @@ public class AbyssGuiDemoScreen extends AbyssPanelScreen {
         }
     }
 
-    // ── Grid layout ──
+    // -- Grid layout --
     private static class GridTab {
         static void build(TabContext ctx) {
             var grid = AbyssLayout.grid(ctx.x, ctx.y, 3, 64, 20, 4, 4);

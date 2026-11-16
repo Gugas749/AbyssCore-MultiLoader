@@ -25,8 +25,7 @@ public class AbyssHelpWebhook {
             return;
         }
 
-        // A background thread so the HTTP call never freezes the server.
-        // (Was Thread.ofVirtual(): Java 21 only, and Forge 1.20.1 runs on Java 17.)
+        // Background thread so the HTTP call never freezes the server.
         Thread thread = new Thread(() -> {
             try {
                 // Build JSON safely with Gson

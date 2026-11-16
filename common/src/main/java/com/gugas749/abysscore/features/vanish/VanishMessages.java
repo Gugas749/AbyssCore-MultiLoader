@@ -11,25 +11,9 @@ import java.util.Deque;
 import java.util.function.Function;
 
 /**
- * Hides "X joined / left / died / made the advancement" messages of vanished players
- * (option SILENT_MESSAGES). Staff who can see them still get the message, with " (vanished)".
- *
- * The problem: vanilla builds these messages in different places, but they all end up in
- * PlayerList.broadcastSystemMessage(...), which doesn't know WHICH player the message is about.
- *
- * The trick, a "subject":
- *   1. Mixins on the methods that send those messages (placeNewPlayer, removePlayerFromWorld,
- *      ServerPlayer.die, PlayerAdvancements.award) call push(player) at HEAD and pop() at RETURN.
- *   2. A mixin at HEAD of broadcastSystemMessage calls handleBroadcast(). If the current subject
- *      is vanished, we send the message only to who can see them and cancel the vanilla broadcast.
- *
- * Why a stack and not one field? These methods can run INSIDE each other (an advancement
- * granted while placeNewPlayer runs). With one field the inner pop() would wipe the outer
- * subject; with a stack the outer one comes back.
- *
- * Minecraft's server logic runs on ONE thread, so no locking is needed.
- * If one of those methods throws, RETURN never runs: ACVanishStateListener.onPlayerTick
- * calls reset() as a safety net.
+ * Hides join / leave / death / advancement messages of vanished players (SILENT_MESSAGES).
+ * Mixins push(player) the "subject" around the methods that send them; handleBroadcast()
+ * then sends the message only to who can see them.
  */
 public final class VanishMessages {
 
@@ -64,10 +48,7 @@ public final class VanishMessages {
         return true;
     }
 
-    /**
-     * HEAD of broadcastSystemToTeam / broadcastSystemToAllExceptTeam (death messages when the
-     * team's "deathMessageVisibility" rule is set). Here vanilla tells us the player directly.
-     */
+    /** HEAD of broadcastSystemToTeam / broadcastSystemToAllExceptTeam. */
     public static boolean handleTeamBroadcast(PlayerList list, Player who, Component message, boolean onlyTeam) {
         if (!VanishManager.isActive(who, VanishOption.SILENT_MESSAGES)) return false;
 

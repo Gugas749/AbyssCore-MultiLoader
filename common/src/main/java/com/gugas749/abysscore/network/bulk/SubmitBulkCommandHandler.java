@@ -9,10 +9,7 @@ import com.gugas749.abysscore.features.bulk.BulkCommandManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/**
- * Handles SubmitBulkCommandPacket on the SERVER side.
- * Validates the sender is MODERATOR+ (same as /abysscore bulk), then saves the new bulk command.
- */
+/** Handles SubmitBulkCommandPacket on the SERVER side. MODERATOR+ only. */
 public class SubmitBulkCommandHandler {
 
     public static void handle(SubmitBulkCommandPacket packet, AbyssPacketContext ctx) {

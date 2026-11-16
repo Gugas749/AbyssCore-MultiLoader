@@ -5,24 +5,11 @@ import net.minecraft.client.gui.components.AbstractWidget;
 /**
  * Positions widgets so you don't compute coordinates by hand.
  *
- *   // Stack vertically, 4px apart
  *   var col = AbyssLayout.column(x, y, 4);
- *   col.add(new AbyssButton(0, 0, 100, text("Save"), b -> save()));      // x/y are overwritten
- *   col.add(new AbyssToggle(0, 0, text("Vanish"), false, v -> {}));
- *   col.space(8);                                                          // extra gap
- *   col.add(...);
+ *   col.add(new AbyssButton(0, 0, 100, text("Save"), b -> save()));   // x/y are overwritten
+ *   col.space(8);
  *
- *   // Side by side
- *   var row = AbyssLayout.row(x, y, 4);
- *   row.add(okButton); row.add(cancelButton);
- *
- *   // Grid: 3 columns of 60 × 20 cells (widgets are resized to the cell width)
- *   var grid = AbyssLayout.grid(x, y, 3, 60, 20, 4, 4);
- *   for (...) grid.add(new AbyssButton(0, 0, 0, name, b -> ...));
- *
- * Widgets are positioned immediately when added — there is no "arrange later" step.
- * Our own helper instead of vanilla's LinearLayout/GridLayout, because vanilla's layouts were
- * rewritten in 1.20.2 and behave differently between our Forge and NeoForge versions.
+ *   var grid = AbyssLayout.grid(x, y, 3, 60, 20, 4, 4);   // 3 columns of 60 x 20 cells
  */
 public final class AbyssLayout {
 
@@ -71,7 +58,7 @@ public final class AbyssLayout {
             return this;
         }
 
-        /** Where the next widget would go — handy to draw a label there first. */
+        /** Where the next widget would go - handy to draw a label there first. */
         public int x() { return cursorX; }
         public int y() { return cursorY; }
 

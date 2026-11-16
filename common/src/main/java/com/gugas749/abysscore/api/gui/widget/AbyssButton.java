@@ -13,9 +13,6 @@ import net.minecraft.util.Mth;
  *
  *   new AbyssButton(x, y, 80, Component.literal("Save"), b -> save());
  *   new AbyssButton(x, y, 80, Component.literal("Delete"), AbyssButton.Style.DANGER, b -> delete());
- *
- * Style.DANGER is red — use it for destructive staff actions (delete, reset, ban) so they
- * never look like an ordinary button. Pair it with AbyssDialog.confirmDanger(...).
  */
 public class AbyssButton extends Button {
 
@@ -50,7 +47,7 @@ public class AbyssButton extends Button {
             color = hovered ? AbyssTheme.TEXT_BRIGHT : AbyssTheme.TEXT;
         }
         AbyssDraw.nineSlice(g, sprite, AbyssTheme.BUTTON_BORDER, getX(), getY(), getWidth(), getHeight());
-        // renderString centers the label and SCROLLS it if it doesn't fit (long translations)
+        // renderString scrolls the label if it doesn't fit
         this.renderString(g, Minecraft.getInstance().font, (color & 0xFFFFFF) | Mth.ceil(this.alpha * 255.0F) << 24);
     }
 }

@@ -1,16 +1,16 @@
 package com.gugas749.abysscore.api.overlay;
 
 /**
- * WHAT an overlay looks like. Immutable — the "with..." methods return a copy.
+ * What an overlay looks like. Immutable.
  *
- *   AbyssOverlaySpec.tint(0xAA0000, 0.25f)                 // flat red tint, 25% opacity
- *   AbyssOverlaySpec.vignette(0x5A0080, 0.6f).fade(10, 20) // purple edges, fade in/out
+ *   AbyssOverlaySpec.tint(0xAA0000, 0.25f)
+ *   AbyssOverlaySpec.vignette(0x5A0080, 0.6f).fade(10, 20)
  *
  * @param color              RGB, no alpha (0xRRGGBB)
- * @param maxAlpha           opacity at full strength, 0.0–1.0
+ * @param maxAlpha           opacity at full strength, 0.0-1.0
  * @param style              TINT = whole screen, VIGNETTE = darkened edges only
- * @param fadeInTicks        ticks to go from 0 to maxAlpha (20 ticks = 1 second)
- * @param fadeOutTicks       ticks to go from maxAlpha back to 0 at the end
+ * @param fadeInTicks        ticks to go from 0 to maxAlpha
+ * @param fadeOutTicks       ticks to go from maxAlpha back to 0
  * @param ampScaling         effect overlays only: level I = 25%, II = 50%, III = 75%, IV+ = 100%
  */
 public record AbyssOverlaySpec(int color, float maxAlpha, Style style,
@@ -37,11 +37,7 @@ public record AbyssOverlaySpec(int color, float maxAlpha, Style style,
         return new AbyssOverlaySpec(color, maxAlpha, style, inTicks, outTicks, ampScaling);
     }
 
-    /**
-     * Turns on ampScaling. (It can't be named the same as the record component: a record
-     * auto-creates scaleWithAmplifier() returning the boolean, so a second method with that
-     * name returning AbyssOverlaySpec is a compile error.)
-     */
+    /** Turns on ampScaling. */
     public AbyssOverlaySpec scaleWithAmplifier() {
         return new AbyssOverlaySpec(color, maxAlpha, style, fadeInTicks, fadeOutTicks, true);
     }

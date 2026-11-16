@@ -16,16 +16,12 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * A scrollable list of ANY kind of item. You decide how a row looks:
+ * A scrollable list of any kind of item. You decide how a row looks:
  *
  *   AbyssScrollList<String> list = new AbyssScrollList<>(x, y, 200, 120, 12,
  *       (g, name, rx, ry, rw, rh, hovered, selected) ->
  *           g.drawString(font, name, rx, ry + 2, AbyssTheme.TEXT, true));
  *   list.setItems(playerNames);
- *   list.onSelect(name -> selectedLabel.setText(Component.literal(name)));
- *
- * Hover + selection highlights, mouse wheel, draggable scrollbar and the "empty" text
- * are handled here; the row renderer only draws the row's content.
  */
 public class AbyssScrollList<T> extends AbstractWidget {
 
@@ -54,7 +50,7 @@ public class AbyssScrollList<T> extends AbstractWidget {
         this.renderer = renderer;
     }
 
-    // ── API ────────────────────────────────────────────────────────────────────
+    // -- API --------------------------------------------------------------------
 
     /** Replaces the items. The selection is kept if that item is still in the new list. */
     public AbyssScrollList<T> setItems(List<? extends T> newItems) {
@@ -77,7 +73,7 @@ public class AbyssScrollList<T> extends AbstractWidget {
 
     public AbyssScrollList<T> emptyText(Component text) { this.emptyText = text; return this; }
 
-    // ── Geometry ───────────────────────────────────────────────────────────────
+    // -- Geometry ---------------------------------------------------------------
 
     private int visibleRows() { return Math.max(1, getHeight() / rowHeight); }
     private int maxScroll()   { return Math.max(0, items.size() - visibleRows()); }
@@ -93,7 +89,7 @@ public class AbyssScrollList<T> extends AbstractWidget {
         return row < visibleRows() && index < items.size() ? index : -1;
     }
 
-    // ── Render ─────────────────────────────────────────────────────────────────
+    // -- Render -----------------------------------------------------------------
 
     @Override
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
@@ -136,7 +132,7 @@ public class AbyssScrollList<T> extends AbstractWidget {
                 scrollbarX(), handleY, AbyssTheme.SCROLL_WIDTH, handleH);
     }
 
-    // ── Input ──────────────────────────────────────────────────────────────────
+    // -- Input ------------------------------------------------------------------
 
     /** Shared by both versions' mouseScrolled (their signatures differ). */
     protected boolean scrollBy(double amount) {
@@ -144,11 +140,7 @@ public class AbyssScrollList<T> extends AbstractWidget {
         return true;
     }
 
-    /*
-     * mouseScrolled has 4 parameters on 1.21.1 (horizontal + vertical) and 3 on 1.20.1
-     * (vertical only). We write both WITHOUT @Override: on each version one of them overrides
-     * the real method, the other is an extra method nobody calls.
-     */
+    // No @Override: 4 params on 1.21.1, 3 on 1.20.1. One of the two overrides on each version.
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         return scrollBy(scrollY);
     }

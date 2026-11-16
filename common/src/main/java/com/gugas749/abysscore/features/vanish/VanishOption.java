@@ -3,12 +3,8 @@ package com.gugas749.abysscore.features.vanish;
 import java.util.Locale;
 
 /**
- * Every per-player vanish setting. Each staff member picks their own.
- *
- * To add a new option: add a constant here (at the END, so saved bitmasks stay valid),
- * add its two lang keys, and check it where it matters with
- * VanishManager.isActive(player, VanishOption.YOUR_OPTION).
- * The GUI and the /abysscore vanish option command pick it up automatically.
+ * Every per-player vanish setting.
+ * New options go at the END so saved bitmasks stay valid.
  */
 public enum VanishOption {
     HUD_WARNING      (true),   // "You are vanished" text on your screen
@@ -36,7 +32,7 @@ public enum VanishOption {
         return 1 << ordinal();
     }
 
-    /** "silent_messages" — used in commands, the JSON save file and lang keys. */
+    /** "silent_messages" - used in commands, the JSON save file and lang keys. */
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }

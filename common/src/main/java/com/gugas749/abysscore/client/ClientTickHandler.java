@@ -4,10 +4,7 @@ import com.gugas749.abysscore.network.AbyssNetwork;
 import com.gugas749.abysscore.network.binds.KeyPressPacket;
 import net.minecraft.client.Minecraft;
 
-/**
- * Fires key bindings every client tick.
- * Event wiring (NeoForge) lives in NeoForgeClientEventListeners; only plain logic here.
- */
+/** Fires key bindings every client tick. */
 public class ClientTickHandler {
 
     /** Called by NeoForgeClientEventListeners on ClientTickEvent.Post. */

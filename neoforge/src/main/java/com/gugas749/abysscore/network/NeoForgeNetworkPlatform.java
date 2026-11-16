@@ -30,15 +30,7 @@ import java.util.function.Supplier;
 
 /**
  * NeoForge 1.21.1 implementation of the AbyssCore network API.
- * Registered via neoforge/src/main/resources/META-INF/services/...INetworkPlatform.
- *
- * NeoForge wants every packet to be a CustomPacketPayload with a Type (an id). Our packets
- * are plain records (so Forge 1.20.1 can use them too), so each one is put inside a
- * {@link Wrapped} payload that carries the record and its Type.
- *
- * NeoForge registers payloads in RegisterPayloadHandlersEvent (mod event bus), which fires
- * AFTER mod construction. So createChannel() only REMEMBERS the packets, and registers
- * them when that event fires.
+ * Each record is carried in a {@link Wrapped} payload; packets are registered in RegisterPayloadHandlersEvent.
  */
 public class NeoForgeNetworkPlatform implements INetworkPlatform {
 
@@ -48,11 +40,9 @@ public class NeoForgeNetworkPlatform implements INetworkPlatform {
     @Override
     public AbyssChannel createChannel(String modId, String channelName, String version,
                                       Consumer<AbyssPacketRegistrar> register) {
-        // channelName isn't needed here: NeoForge identifies each packet by modid:packetName
         Channel channel = new Channel(modId, version);
         register.accept(channel);   // collect the packets now
 
-        // The mod's own event bus. ModList knows every mod container while mods are constructed.
         IEventBus modBus = ModList.get().getModContainerById(modId)
                 .map(ModContainer::getEventBus)
                 .orElseThrow(() -> new IllegalStateException("createChannel(\"" + modId + "\") called for a mod that isn't loaded"));
@@ -72,7 +62,7 @@ public class NeoForgeNetworkPlatform implements INetworkPlatform {
             this.version = version;
         }
 
-        // ── Registration ──────────────────────────────────────────────────────
+        // -- Registration ------------------------------------------------------
 
         @Override
         public <T> void s2c(String name, Class<T> type, AbyssPacketCodec<T> codec,
@@ -104,7 +94,7 @@ public class NeoForgeNetworkPlatform implements INetworkPlatform {
             return payloadType;
         }
 
-        /** AbyssPacketCodec (works on any FriendlyByteBuf) → the StreamCodec NeoForge wants. */
+        /** AbyssPacketCodec (works on any FriendlyByteBuf) -> the StreamCodec NeoForge wants. */
         private static <T> StreamCodec<RegistryFriendlyByteBuf, Wrapped<T>> streamCodec(CustomPacketPayload.Type<Wrapped<T>> type,
                                                                                          AbyssPacketCodec<T> codec) {
             return StreamCodec.of(
@@ -117,7 +107,7 @@ public class NeoForgeNetworkPlatform implements INetworkPlatform {
             registrations.forEach(r -> r.accept(registrar));
         }
 
-        // ── Sending ───────────────────────────────────────────────────────────
+        // -- Sending -----------------------------------------------------------
 
         @SuppressWarnings({"unchecked", "rawtypes"})
         private CustomPacketPayload wrap(Object packet) {

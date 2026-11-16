@@ -13,6 +13,8 @@ import com.gugas749.abysscore.api.gui.widget.*;
 import com.gugas749.abysscore.client.ui.screens.BulkCommandScreen;
 import com.gugas749.abysscore.client.ui.screens.DimenCreateScreen;
 import com.gugas749.abysscore.client.ui.screens.RegionManagerScreen;
+import com.gugas749.abysscore.client.ui.screens.VoicesTab;
+import com.gugas749.abysscore.client.ui.screens.WeatherTab;
 import com.gugas749.abysscore.features.vanish.VanishOption;
 import com.gugas749.abysscore.network.AbyssNetwork;
 import com.gugas749.abysscore.network.menu.packets.MenuActionPacket;
@@ -31,21 +33,14 @@ import java.util.*;
 
 /**
  * The AbyssCore staff menu (/abysscore). One tab per category.
- *
- * Every tab follows the same pattern: a list, you SELECT a row, and the buttons below the
- * list act on the selection. (The old screen drew fake buttons inside every row and matched
- * clicks against hand-written pixel boxes — now every button is a real widget.)
- *
- * The data comes from OpenMainMenuPacket. Tabs are inner classes so they can use the screen's
- * lists directly, and each keeps its own state (selection, edit mode, drafts) in FIELDS, so
- * switching tabs, resizing or closing a dialog never loses it.
+ * Data comes from OpenMainMenuPacket; each tab keeps its state in fields.
  */
 public class AbyssCoreMenuScreen extends AbyssPanelScreen {
 
     private static final int ROW_H = 14;
     private static final int BTN_GAP = 4;
 
-    // ── Data from the server ──────────────────────────────────────────────────
+    // -- Data from the server --------------------------------------------------
     private final List<OpenMainMenuPacket.PlayerState> players;
     private final List<OpenMainMenuPacket.TitleEntry>  titles;
     private final List<OpenMainMenuPacket.DimEntry>    dims;
@@ -77,14 +72,16 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
 
     @Override
     protected void addTabs(List<AbyssTab> tabs) {
-        // The menu opens for MODERATOR+. Vanish, regions and dimensions are ADMIN-only on the
-        // server (ABY-63), so a moderator doesn't get tabs whose every button would be refused.
+        // Vanish, regions and dimensions are ADMIN-only on the server (ABY-63)
         boolean admin = AbyssClientPermission.has(AbyssPermissionLevel.ADMIN);
         tabs.add(new PlayersTab());
         tabs.add(new TitlesTab());
         if (admin) tabs.add(new VanishTab());
         if (admin) tabs.add(new RegionsTab());
         if (admin) tabs.add(new DimensionsTab());
+        if (admin) tabs.add(new WeatherTab());   // weather rules + the sky panel
+        if (admin) tabs.add(new VoicesTab(() -> players.stream()
+                .map(p -> new VoicesTab.Target(p.uuid(), p.name())).toList()));
         tabs.add(new HelpTab());
         tabs.add(new BulkTab());
     }
@@ -140,7 +137,7 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
             list.setSelected(find(selected));
             list.onSelect(p -> { selected = p.uuid(); ctx.rebuild(); });
 
-            // Toggles for the selected player (instead of three tiny ON/OFF boxes per row)
+            // Toggles for the selected player
             OpenMainMenuPacket.PlayerState p = find(selected);
             var row = bottomRow(ctx);
             if (p == null) {
@@ -193,13 +190,13 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
     //                                     TITLES
     //-----------------------------------------------------------------------------------
 
-    /** Saved titles: list → edit / send views, all inside this one tab. */
+    /** Saved titles: list -> edit / send views, all inside this one tab. */
     private class TitlesTab implements AbyssTab {
         private enum Mode { LIST, EDIT, SEND }
 
         private Mode mode = Mode.LIST;
         @Nullable private String selectedId;
-        // Editor draft (kept in fields so it survives tab switches and resizes)
+        // Editor draft
         @Nullable private String editingId;          // null = new title
         private String draftName = "", draftText = "", draftSub = "";
         private String draftIn = "10", draftStay = "70", draftOut = "20";
@@ -217,7 +214,7 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
             }
         }
 
-        // ── List ──
+        // -- List --
         private void initList(TabContext ctx) {
             Font font = ctx.font();
             var list = ctx.add(new AbyssScrollList<OpenMainMenuPacket.TitleEntry>(
@@ -259,13 +256,12 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
             ctx.rebuild();
         }
 
-        // ── Editor ──
+        // -- Editor --
         private AbyssButton saveButton;
 
         private void initEditor(TabContext ctx) {
             int w = ctx.width;
             int third = (w - 8) / 3;
-            // Labels are drawn in render(); every field sits 10px under its label
             field(ctx, ctx.x, ctx.y + 22, w, "Name", draftName, v -> draftName = v);
             field(ctx, ctx.x, ctx.y + 54, w, "Title text  (&a green, &c red, &e yellow...)", draftText, v -> draftText = v);
             field(ctx, ctx.x, ctx.y + 86, w, "Subtitle (optional)", draftSub, v -> draftSub = v);
@@ -303,12 +299,11 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
             AbyssNetwork.sendToServer(new SaveTitlePacket(
                     editingId == null ? "" : editingId, draftName.trim(), draftText.trim(), draftSub.trim(),
                     parse(draftIn, 10), parse(draftStay, 70), parse(draftOut, 20)));
-            // The server assigns ids to new titles, so our list can't show the result yet:
-            // close like before — reopen the menu to see the saved title.
+            // The server assigns ids to new titles: reopen the menu to see the saved title.
             onClose();
         }
 
-        // ── Send ──
+        // -- Send --
         private void initSend(TabContext ctx) {
             var t = selected();
             if (t == null) { mode = Mode.LIST; initList(ctx); return; }
@@ -374,10 +369,8 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
     //-----------------------------------------------------------------------------------
 
     /**
-     * Two pages:
-     *   OPTIONS    → your own vanish settings (one toggle per VanishOption, tooltip = description)
-     *   VISIBILITY → per-player exceptions: force yourself visible / hidden for one player
-     * The top row (your vanish + team visibility) is on both pages.
+     * Two pages: OPTIONS (your own vanish settings) and VISIBILITY (per-player exceptions).
+     * The top row is on both pages.
      */
     private class VanishTab implements AbyssTab {
         private enum Page { OPTIONS, VISIBILITY }
@@ -392,7 +385,7 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
             UUID me = myUuid();
             var self = players.stream().filter(p -> p.uuid().equals(me)).findFirst().orElse(null);
 
-            // ── Top row ──
+            // -- Top row --
             var top = AbyssLayout.row(ctx.x, ctx.y, 8);
             top.add(ctx.add(new AbyssToggle(0, 0, Component.translatable("gui.abysscore.vanish.self"),
                     self != null && self.vanished(), on -> {
@@ -417,7 +410,7 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
             else initVisibility(ctx, me);
         }
 
-        // ── Page: options ──
+        // -- Page: options --
         private void initOptions(TabContext ctx) {
             int colW = (ctx.width - 8) / 2;
             var grid = AbyssLayout.grid(ctx.x, ctx.y + 44, 2, colW, 20, 8, 2);
@@ -431,7 +424,7 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
             }
         }
 
-        // ── Page: visibility exceptions ──
+        // -- Page: visibility exceptions --
         private void initVisibility(TabContext ctx, UUID me) {
             Font font = ctx.font();
             var others = players.stream().filter(p -> !p.uuid().equals(me)).toList();
@@ -611,7 +604,6 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
         @Override
         public void init(TabContext ctx) {
             Font font = ctx.font();
-            // Two button rows at the bottom: slots, then actions → the list gets 26px less
             var list = ctx.add(new AbyssScrollList<OpenMainMenuPacket.BulkEntry>(
                     ctx.x, ctx.y, ctx.width, listHeight(ctx, AbyssButton.HEIGHT + 16), ROW_H,
                     (g, b, x, y, w, h, hover, sel) -> {
@@ -626,7 +618,7 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
             list.setSelected(current);
             list.onSelect(b -> { selected = b.name(); ctx.rebuild(); });
 
-            // Quick-bind slots 1–9 for the selected command
+            // Quick-bind slots 1-9 for the selected command
             int slotsY = ctx.y + ctx.height - AbyssButton.HEIGHT * 2 - 6;
             var slots = AbyssLayout.row(ctx.x + 60, slotsY, 2);
             for (int slot = 1; slot <= 9; slot++) {

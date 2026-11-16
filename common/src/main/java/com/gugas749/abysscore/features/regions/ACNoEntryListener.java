@@ -14,7 +14,7 @@ import java.util.UUID;
 
 public class ACNoEntryListener {
 
-    // Pending teleports: UUID → exit position + yaw, waiting for client ready signal
+    // Pending teleports: UUID -> exit position + yaw, waiting for client ready signal
     private record PendingTeleport(double x, double y, double z, float yaw, ServerLevel level) {}
     private static final Map<UUID, PendingTeleport> pendingTeleports = new HashMap<>();
 
@@ -22,7 +22,7 @@ public class ACNoEntryListener {
     private static final Map<UUID, Long> ejectCooldowns = new HashMap<>();
     private static final long COOLDOWN_MS = 3000;
 
-    // ── Server tick — detect entry ────────────────────────────────────────────
+    // -- Server tick - detect entry --------------------------------------------
 
     /** Called on every server-side player tick by NeoForgeEventListeners. */
     public void onPlayerTick(ServerPlayer player) {
@@ -46,16 +46,16 @@ public class ACNoEntryListener {
             if (!region.contains(dimension, pos)) continue;
             if (!region.hasTag(ACBlockProtectionListener.NO_ENTRY_TAG)) continue;
 
-            // Check filter tag — if set, players WITH this tag are allowed in
+            // Check filter tag - if set, players WITH this tag are allowed in
             String filterTag = region.entryFilterTag();
             if (filterTag != null && !filterTag.isBlank()) {
                 if (player.getTags().contains(filterTag)) {
-                    // Player has the whitelist tag — allowed to enter
+                    // Player has the whitelist tag - allowed to enter
                     continue;
                 }
             }
 
-            // Player should not be here — calculate exit and send blackscreen
+            // Player should not be here - calculate exit and send blackscreen
             double[] exit = calculateExitPosition(player, region);
             float exitYaw = player.getYRot() + 180.0f;
 
@@ -72,7 +72,7 @@ public class ACNoEntryListener {
         }
     }
 
-    // ── C2S: client at peak black — execute teleport now ─────────────────────
+    // -- C2S: client at peak black - execute teleport now ---------------------
 
     public static void handleReadyToTeleport(ReadyToTeleportPacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
@@ -81,7 +81,7 @@ public class ACNoEntryListener {
             PendingTeleport pending = pendingTeleports.remove(player.getUUID());
             if (pending == null) return;
 
-            // Teleport now — client is fully black, they won't see the world change
+            // Client is fully black: teleport now
             player.teleportTo(
                 pending.level(),
                 pending.x(), pending.y(), pending.z(),
@@ -90,7 +90,7 @@ public class ACNoEntryListener {
         });
     }
 
-    // ── Exit position calculation ─────────────────────────────────────────────
+    // -- Exit position calculation ---------------------------------------------
 
     private static double[] calculateExitPosition(ServerPlayer player, ACRegion region) {
         double px = player.getX();
@@ -115,7 +115,7 @@ public class ACNoEntryListener {
         return new double[]{exitX, exitY, exitZ};
     }
 
-    // ── Cleanup ───────────────────────────────────────────────────────────────
+    // -- Cleanup ---------------------------------------------------------------
 
     public static void onPlayerLeave(UUID uuid) {
         pendingTeleports.remove(uuid);

@@ -64,7 +64,7 @@ public class ACBindCommands {
         Constants.LOG.info("[AbyssCore] Registered: /abysscore bind <set|clear|list>");
     }
 
-    // ── /abysscore bind set <slot> <value> ───────────────────────────────────
+    // -- /abysscore bind set <slot> <value> -----------------------------------
 
     private static int executeSet(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -99,7 +99,7 @@ public class ACBindCommands {
         return 1;
     }
 
-    // ── /abysscore bind clear <slot> ─────────────────────────────────────────
+    // -- /abysscore bind clear <slot> -----------------------------------------
 
     private static int executeClear(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -128,7 +128,7 @@ public class ACBindCommands {
         return 1;
     }
 
-    // ── /abysscore bind list ──────────────────────────────────────────────────
+    // -- /abysscore bind list --------------------------------------------------
 
     private static int executeList(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();

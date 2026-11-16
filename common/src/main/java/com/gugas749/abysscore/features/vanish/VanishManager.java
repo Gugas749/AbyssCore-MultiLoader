@@ -31,19 +31,8 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * AbyssCore's own vanish. Holds who is vanished, each player's options, and the ONE rule
- * that decides who can see whom: {@link #canSee}.
- *
- * How hiding works (every piece asks canSee):
- *   - body        → ServerPlayerVanishMixin: vanilla asks broadcastToPlayer() before it sends
- *                   an entity to a client; we answer false.
- *   - tab list    → ServerCommonPacketListenerVanishMixin: player-info packets are filtered
- *                   per receiver.
- *   - messages    → VanishMessages + mixins (join/leave/death/advancement).
- *   - the rest    → small mixins, each behind a VanishOption (pickup, mobs, sounds, ...).
- *
- * Saved in config/abysscore/abysscore_vanish.json so vanish survives relogs and restarts.
- * Everything here runs on the server thread.
+ * AbyssCore's own vanish: who is vanished, each player's options, and {@link #canSee}.
+ * Saved in config/abysscore/abysscore_vanish.json.
  */
 public final class VanishManager {
 
@@ -51,11 +40,7 @@ public final class VanishManager {
     private static final Path SAVE_PATH =
             Services.PLATFORM.getConfigDir().resolve("abysscore/abysscore_vanish.json");
 
-    /*
-     * Concurrent collections because Simple Voice Chat calls canSee() from ITS OWN thread
-     * (VanishVoiceChatPlugin) while the server thread may be changing these. A plain
-     * HashSet read during a write can throw or give garbage; these can't.
-     */
+    // Concurrent: Simple Voice Chat calls canSee() from its own thread.
 
     /** Players who are vanished (online or not). */
     private static final Set<UUID> vanished = ConcurrentHashMap.newKeySet();
@@ -63,11 +48,7 @@ public final class VanishManager {
     /** Each player's options. Missing player or missing option = the option's default. */
     private static final Map<UUID, EnumSet<VanishOption>> options = new ConcurrentHashMap<>();
 
-    /**
-     * For each online vanished player: which viewers we last told "you can see them".
-     * The tick check compares this with canSee() so a change (op/deop, team change,
-     * new player) is applied within a second, without spamming packets every tick.
-     */
+    /** For each online vanished player: which viewers we last told "you can see them". */
     private static final Map<UUID, Set<UUID>> lastVisibleTo = new HashMap<>();
 
     private VanishManager() {}
@@ -109,24 +90,14 @@ public final class VanishManager {
         return bits;
     }
 
-    /**
-     * The check most mixins use: is this entity a vanished player WITH this option on?
-     * e.g. isActive(this, VanishOption.NO_PICKUP) in the item pickup mixin.
-     */
+    /** Is this entity a vanished player with this option on? */
     public static boolean isActive(@Nullable Entity entity, VanishOption option) {
         return isVanished(entity) && getOption(entity.getUUID(), option);
     }
 
     /**
-     * THE visibility rule. Can {@code viewer} see {@code target}?
-     *
-     * In order:
-     *   1. target not vanished          → yes
-     *   2. viewer is the target         → yes (you always see yourself)
-     *   3. per-player exception         → whatever /abysscore vanish show|hide said
-     *   4. viewer has the "see" level   → yes (config: vanish_see_level, default ADMIN)
-     *   5. team visibility ON + same team → yes
-     *   6. otherwise                    → no
+     * Can {@code viewer} see {@code target}?
+     * Order: not vanished, self, per-player exception, see level, team visibility.
      */
     public static boolean canSee(@Nullable Entity viewer, Entity target) {
         if (!isVanished(target)) return true;
@@ -220,12 +191,8 @@ public final class VanishManager {
     //-----------------------------------------------------------------------------------
 
     /**
-     * Makes every client match canSee() for {@code target} RIGHT NOW. Call after anything
-     * that changes visibility (toggle, show/hide exception, team visibility).
-     *
-     * Order matters: a client can only spawn a player entity it has in its tab list
-     * (player info). So: 1) add info for whoever can see, 2) re-run entity tracking,
-     * 3) remove info for whoever can't (after the entity is already gone).
+     * Makes every client match canSee() for {@code target} now.
+     * Order matters: add tab info, re-run entity tracking, then remove tab info.
      */
     public static void refresh(ServerPlayer target) {
         MinecraftServer server = target.getServer();
@@ -238,14 +205,13 @@ public final class VanishManager {
             (canSee(viewer, target) ? canSeeList : cannotSeeList).add(viewer);
         }
 
-        // 1. tab list entry for the ones who can see (a client ignores a duplicate add)
+        // 1. tab list entry for the ones who can see
         if (!canSeeList.isEmpty()) {
             var addInfo = ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(target));
             for (ServerPlayer viewer : canSeeList) viewer.connection.send(addInfo);
         }
 
-        // 2. entity tracking: ChunkMap.move() re-asks broadcastToPlayer() for every player
-        //    (our mixin answers it) and spawns / despawns the body to match.
+        // 2. entity tracking: re-asks broadcastToPlayer() and spawns / despawns the body
         target.serverLevel().getChunkSource().move(target);
 
         // 3. tab list entry gone for the ones who can't see
@@ -302,8 +268,6 @@ public final class VanishManager {
         syncClient(player);
         if (!isVanished(player)) return;
 
-        // The tab list / body of the joiner are already hidden by the packet filter and
-        // broadcastToPlayer, because the vanished set was loaded at server start.
         applyNightVision(player);
         if (getOption(player.getUUID(), VanishOption.CHAT_NOTICE)) {
             player.sendSystemMessage(Component.translatable("message.abysscore.vanish.still_vanished"));
@@ -312,7 +276,6 @@ public final class VanishManager {
 
     static void onLeave(ServerPlayer player) {
         lastVisibleTo.remove(player.getUUID());
-        // A viewer who left may be in someone's lastVisibleTo; the tick check fixes that.
     }
 
     /** Once per second per vanished player: re-apply night vision, fix visibility drift. */
@@ -383,7 +346,7 @@ public final class VanishManager {
             }
             Constants.LOG.info("[AbyssCore] Vanish loaded: {} vanished player(s).", vanished.size());
         } catch (IOException | RuntimeException e) {
-            // RuntimeException: bad JSON or bad UUID — keep the server running
+            // RuntimeException: bad JSON or bad UUID - keep the server running
             Constants.LOG.error("[AbyssCore] Failed to load vanish data: {}", e.getMessage());
         }
     }
