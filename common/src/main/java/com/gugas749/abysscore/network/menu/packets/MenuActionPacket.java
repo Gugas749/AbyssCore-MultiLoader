@@ -36,6 +36,11 @@ public record MenuActionPacket(
         BULK_UNBIND,      // intArg = slot
         // Vanish options (added at the END so the ordinals above keep their numbers)
         VANISH_SET_OPTION, // stringArg1 = VanishOption id, intArg = 1 (on) / 0 (off); always the sender's own
+        // Player movement settings (Players tab), targetUUID = the player
+        SET_MAY_FLY,       // intArg = 1 (can fly) / 0
+        SET_FLY_SPEED,     // intArg = percent of the default fly speed (100 = normal)
+        SET_WALK_SPEED,    // intArg = percent of the default walk speed (100 = normal)
+        RESET_MOVEMENT,    // fly speed, walk speed and flight back to the defaults
     }
 
     public static MenuActionPacket of(Action action) {

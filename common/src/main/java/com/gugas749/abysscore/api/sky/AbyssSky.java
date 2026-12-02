@@ -190,6 +190,15 @@ public final class AbyssSky {
 
     // -- Load / save ----------------------------------------------------------
 
+    /**
+     * Loader hook: server stopped. Personal skies only live while the server runs: in singleplayer the same game
+     * hosts every world, so without this a sky from the last world (or its end tick, measured against the old
+     * server's tick counter) would follow the player into the next one. A new world starts with the vanilla sky.
+     */
+    public static void onServerStopped() {
+        PERSONAL.clear();
+    }
+
     public static void load() {
         PRESETS.clear();
         DIMENSIONS.clear();

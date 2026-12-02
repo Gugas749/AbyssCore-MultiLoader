@@ -23,6 +23,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ComputeFovModifierEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
@@ -47,6 +48,12 @@ public class NeoForgeClientEventListeners {
         AbyssCinematicsClient.tick();
         AbyssSkyClient.tick();
         AbyssVoicesClient.tick();
+    }
+
+    // Cinematics that freeze the player: no movement input, no knockback
+    @SubscribeEvent
+    public void onMovementInput(MovementInputUpdateEvent event) {
+        AbyssCinematicsClient.freezeInput(event.getEntity(), event.getInput());
     }
 
     @SubscribeEvent

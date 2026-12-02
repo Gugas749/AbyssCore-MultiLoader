@@ -113,7 +113,10 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
     //                                     PLAYERS
     //-----------------------------------------------------------------------------------
 
-    /** Online players with their vanish / god / blind state. */
+    /** Speed slider stops, in percent of the default. 100 is a stop so "normal" is easy to hit. */
+    private static final int[] SPEED_STEPS = {10, 25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 750, 1000};
+
+    /** Online players with their vanish / god / blind state and movement settings. */
     private class PlayersTab implements AbyssTab {
         @Nullable private UUID selected;
         private AbyssScrollList<OpenMainMenuPacket.PlayerState> list;
@@ -123,8 +126,11 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
         @Override
         public void init(TabContext ctx) {
             Font font = ctx.font();
+            OpenMainMenuPacket.PlayerState current = find(selected);
+            // With a player selected, the speed row sits between the list and the toggles
+            int speedRowH = current == null ? 0 : AbyssButton.HEIGHT + 4;
             list = ctx.add(new AbyssScrollList<OpenMainMenuPacket.PlayerState>(
-                    ctx.x, ctx.y, ctx.width, listHeight(ctx, 0), ROW_H,
+                    ctx.x, ctx.y, ctx.width, listHeight(ctx, speedRowH), ROW_H,
                     (g, p, x, y, w, h, hover, sel) -> {
                         g.drawString(font, p.name(), x, y + 3, sel ? AbyssTheme.TEXT_BRIGHT : AbyssTheme.TEXT, false);
                         // state badges on the right: V G B, lit when ON
@@ -134,24 +140,90 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
                     }));
             list.emptyText(Component.literal("No players online."));
             list.setItems(players);
-            list.setSelected(find(selected));
+            list.setSelected(current);
             list.onSelect(p -> { selected = p.uuid(); ctx.rebuild(); });
 
             // Toggles for the selected player
-            OpenMainMenuPacket.PlayerState p = find(selected);
             var row = bottomRow(ctx);
-            if (p == null) {
+            if (current == null) {
                 ctx.add(new AbyssLabel(ctx.x, ctx.y + ctx.height - 14, ctx.width,
                         Component.literal("Select a player to change their state.")).color(AbyssTheme.TEXT_DIM));
                 return;
             }
             if (AbyssClientPermission.has(AbyssPermissionLevel.ADMIN)) {   // vanish is ADMIN-only
-                row.add(ctx.add(new AbyssToggle(0, 0, Component.literal("Vanish"), p.vanished(), on -> toggle(p.uuid(), 0))));
+                row.add(ctx.add(new AbyssToggle(0, 0, Component.literal("Vanish"), current.vanished(), on -> toggle(current.uuid(), 0))));
                 row.space(8);
             }
-            row.add(ctx.add(new AbyssToggle(0, 0, Component.literal("God"), p.godMode(), on -> toggle(p.uuid(), 1))));
+            row.add(ctx.add(new AbyssToggle(0, 0, Component.literal("God"), current.godMode(), on -> toggle(current.uuid(), 1))));
             row.space(8);
-            row.add(ctx.add(new AbyssToggle(0, 0, Component.literal("Blind"), p.blinded(), on -> toggle(p.uuid(), 2))));
+            row.add(ctx.add(new AbyssToggle(0, 0, Component.literal("Blind"), current.blinded(), on -> toggle(current.uuid(), 2))));
+            row.space(8);
+            AbyssToggle flight = row.add(ctx.add(new AbyssToggle(0, 0, Component.translatable("gui.abysscore.players.flight"),
+                    current.mayFly(), on -> {
+                        send(new MenuActionPacket(MenuActionPacket.Action.SET_MAY_FLY, current.uuid(), "", "", on ? 1 : 0));
+                        update(current.uuid(), s -> s.withMovement(on, s.flySpeed(), s.walkSpeed()));
+                    })));
+            flight.setTooltip(Tooltip.create(Component.translatable("gui.abysscore.players.flight.desc")));
+            flight.active = !current.flightFromGameMode();   // creative / spectator always fly
+
+            initSpeedRow(ctx, current);
+        }
+
+        /** Fly speed slider, walk speed slider and Reset, right above the toggles. */
+        private void initSpeedRow(TabContext ctx, OpenMainMenuPacket.PlayerState p) {
+            int y = ctx.y + ctx.height - AbyssButton.HEIGHT * 2 - 4;
+            int resetW = 56;
+            int sliderW = (ctx.width - resetW - 8) / 2;
+            ctx.add(speedSlider(ctx.x, y, sliderW, p.flySpeed(), "gui.abysscore.players.fly_speed", pct -> {
+                send(new MenuActionPacket(MenuActionPacket.Action.SET_FLY_SPEED, p.uuid(), "", "", pct));
+                update(p.uuid(), s -> s.withMovement(s.mayFly(), pct, s.walkSpeed()));
+            }));
+            ctx.add(speedSlider(ctx.x + sliderW + 4, y, sliderW, p.walkSpeed(), "gui.abysscore.players.walk_speed", pct -> {
+                send(new MenuActionPacket(MenuActionPacket.Action.SET_WALK_SPEED, p.uuid(), "", "", pct));
+                update(p.uuid(), s -> s.withMovement(s.mayFly(), s.flySpeed(), pct));
+            }));
+            AbyssButton reset = ctx.add(new AbyssButton(ctx.x + ctx.width - resetW, y, resetW,
+                    Component.translatable("gui.abysscore.players.reset_movement"), b -> {
+                        send(MenuActionPacket.playerAction(MenuActionPacket.Action.RESET_MOVEMENT, p.uuid()));
+                        update(p.uuid(), s -> s.withMovement(s.flightFromGameMode(), 100, 100));
+                        ctx.rebuild();   // move the sliders and the toggle back
+                    }));
+            reset.setTooltip(Tooltip.create(Component.translatable("gui.abysscore.players.reset_movement.desc")));
+        }
+
+        /** A slider over SPEED_STEPS. Sends only when it lands on a different step, not on every pixel. */
+        private AbyssSlider speedSlider(int x, int y, int w, int currentPct, String labelKey,
+                                        java.util.function.IntConsumer onStep) {
+            int last = SPEED_STEPS.length - 1;
+            int[] sent = {stepIndex(currentPct)};
+            return new AbyssSlider(x, y, w, (double) sent[0] / last,
+                    v -> Component.translatable(labelKey, SPEED_STEPS[(int) Math.round(v * last)] + "%"),
+                    v -> {
+                        int i = (int) Math.round(v * last);
+                        if (i == sent[0]) return;
+                        sent[0] = i;
+                        onStep.accept(SPEED_STEPS[i]);
+                    });
+        }
+
+        /** The step closest to a percent the server sent (it may have been set some other way). */
+        private int stepIndex(int pct) {
+            int best = 0;
+            for (int i = 1; i < SPEED_STEPS.length; i++) {
+                if (Math.abs(SPEED_STEPS[i] - pct) < Math.abs(SPEED_STEPS[best] - pct)) best = i;
+            }
+            return best;
+        }
+
+        /** Replaces our copy of one player's state, keeping the list selection on them. */
+        private void update(UUID id, java.util.function.UnaryOperator<OpenMainMenuPacket.PlayerState> change) {
+            for (int i = 0; i < players.size(); i++) {
+                if (!players.get(i).uuid().equals(id)) continue;
+                var updated = change.apply(players.get(i));
+                players.set(i, updated);
+                list.setItems(players);
+                list.setSelected(updated);
+            }
         }
 
         private void badge(GuiGraphics g, Font font, String letter, boolean on, int x, int y) {
@@ -171,18 +243,10 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
                 default -> MenuActionPacket.Action.TOGGLE_BLIND;
             };
             send(MenuActionPacket.playerAction(action, id));
-
-            for (int i = 0; i < players.size(); i++) {
-                var p = players.get(i);
-                if (!p.uuid().equals(id)) continue;
-                var updated = new OpenMainMenuPacket.PlayerState(p.uuid(), p.name(),
-                        col == 0 ? !p.vanished() : p.vanished(),
-                        col == 1 ? !p.godMode() : p.godMode(),
-                        col == 2 ? !p.blinded() : p.blinded());
-                players.set(i, updated);
-                list.setItems(players);
-                list.setSelected(updated);
-            }
+            update(id, p -> p.withToggles(
+                    col == 0 ? !p.vanished() : p.vanished(),
+                    col == 1 ? !p.godMode() : p.godMode(),
+                    col == 2 ? !p.blinded() : p.blinded()));
         }
     }
 
@@ -486,7 +550,7 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
         for (int i = 0; i < players.size(); i++) {
             var p = players.get(i);
             if (p.uuid().equals(id)) {
-                players.set(i, new OpenMainMenuPacket.PlayerState(p.uuid(), p.name(), vanished, p.godMode(), p.blinded()));
+                players.set(i, p.withToggles(vanished, p.godMode(), p.blinded()));
             }
         }
     }
@@ -531,7 +595,12 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
             var list = ctx.add(new AbyssScrollList<OpenMainMenuPacket.DimEntry>(
                     ctx.x, ctx.y, ctx.width, listHeight(ctx, 0), ROW_H,
                     (g, d, x, y, w, h, hover, sel) -> {
-                        g.drawString(font, d.name(), x, y + 3, sel ? AbyssTheme.TEXT_BRIGHT : AbyssTheme.TEXT, false);
+                        // Vanilla dims: readable name, then the id dimmed. Others: just the id.
+                        Component label = dimLabel(d.name());
+                        g.drawString(font, label, x, y + 3, sel ? AbyssTheme.TEXT_BRIGHT : AbyssTheme.TEXT, false);
+                        if (!label.getString().equals(d.name())) {
+                            g.drawString(font, d.name(), x + font.width(label) + 6, y + 3, AbyssTheme.TEXT_OFF, false);
+                        }
                         ChatFormatting color = switch (d.state()) {
                             case "LOADED" -> ChatFormatting.GREEN;
                             case "UNLOADED" -> ChatFormatting.RED;
@@ -551,6 +620,13 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
             AbyssButton tp = row.add(ctx.add(new AbyssButton(0, 0, 80, Component.literal("Teleport"), b ->
                     send(MenuActionPacket.stringAction(MenuActionPacket.Action.DIMEN_TP, current.name(), "")))));
             tp.active = current != null;
+        }
+
+        /** "minecraft:the_nether" -> "Nether" (gui.abysscore.dimen.minecraft.the_nether); anything else stays its id. */
+        private Component dimLabel(String key) {
+            String langKey = "gui.abysscore.dimen." + key.replace(':', '.');
+            return net.minecraft.client.resources.language.I18n.exists(langKey)
+                    ? Component.translatable(langKey) : Component.literal(key);
         }
     }
 

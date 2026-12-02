@@ -51,7 +51,10 @@ public class Abysscore {
 
         // -- Server / common events -------------------------------------------
         MinecraftForge.EVENT_BUS.addListener(this::onServerStarting);
-        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> AbyssCinematics.onServerStopped());
+        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            AbyssCinematics.onServerStopped();
+            AbyssSky.onServerStopped();
+        });
         MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
 
         Constants.LOG.info("Hello Forge world!");

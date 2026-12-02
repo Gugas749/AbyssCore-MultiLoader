@@ -25,8 +25,23 @@ public record OpenMainMenuPacket(
      */
     public record VanishInfo(int options, List<UUID> shownTo, List<UUID> hiddenFrom) {}
 
+    /**
+     * mayFly             = the player can fly (double-tap jump)
+     * flightFromGameMode = creative / spectator: they always fly, the panel can't turn it off
+     * flySpeed/walkSpeed = percent of the vanilla default (100 = normal)
+     */
     public record PlayerState(UUID uuid, String name,
-                              boolean vanished, boolean godMode, boolean blinded) {}
+                              boolean vanished, boolean godMode, boolean blinded,
+                              boolean mayFly, boolean flightFromGameMode, int flySpeed, int walkSpeed) {
+
+        public PlayerState withToggles(boolean vanished, boolean godMode, boolean blinded) {
+            return new PlayerState(uuid, name, vanished, godMode, blinded, mayFly, flightFromGameMode, flySpeed, walkSpeed);
+        }
+
+        public PlayerState withMovement(boolean mayFly, int flySpeed, int walkSpeed) {
+            return new PlayerState(uuid, name, vanished, godMode, blinded, mayFly, flightFromGameMode, flySpeed, walkSpeed);
+        }
+    }
 
     public record TitleEntry(String id, String name, String titleText,
                              String subtitleText, int fadeIn, int stay, int fadeOut) {}
@@ -45,6 +60,7 @@ public record OpenMainMenuPacket(
                 for (var p : pkt.players()) {
                     buf.writeUUID(p.uuid()); buf.writeUtf(p.name());
                     buf.writeBoolean(p.vanished()); buf.writeBoolean(p.godMode()); buf.writeBoolean(p.blinded());
+                    buf.writeBoolean(p.mayFly()); buf.writeBoolean(p.flightFromGameMode()); buf.writeInt(p.flySpeed()); buf.writeInt(p.walkSpeed());
                 }
                 // Titles
                 buf.writeInt(pkt.titles().size());
@@ -81,7 +97,8 @@ public record OpenMainMenuPacket(
                 List<PlayerState> players = new ArrayList<>();
                 for (int i = 0; i < pc; i++) players.add(new PlayerState(
                         buf.readUUID(), buf.readUtf(),
-                        buf.readBoolean(), buf.readBoolean(), buf.readBoolean()));
+                        buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
+                        buf.readBoolean(), buf.readBoolean(), buf.readInt(), buf.readInt()));
 
                 int tc = buf.readInt();
                 List<TitleEntry> titles = new ArrayList<>();

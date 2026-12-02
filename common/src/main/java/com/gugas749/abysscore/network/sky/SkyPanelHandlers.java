@@ -12,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** SERVER. Opens the sky panel and runs its buttons (ADMIN only). */
@@ -26,8 +27,11 @@ public final class SkyPanelHandlers {
     private static SkyPanelPacket data(ServerPlayer player, boolean open) {
         Map<String, AbyssSkySpec> dims = new LinkedHashMap<>();
         AbyssSky.dimensions().forEach((k, v) -> dims.put(k.toString(), v));
+        MinecraftServer server = player.getServer();
+        List<String> players = server == null ? List.of() : server.getPlayerList().getPlayers().stream()
+                .map(p -> p.getGameProfile().getName()).sorted(String.CASE_INSENSITIVE_ORDER).toList();
         return new SkyPanelPacket(open, player.level().dimension().location().toString(), AbyssSky.get(player),
-                new LinkedHashMap<>(AbyssSky.presets()), dims);
+                new LinkedHashMap<>(AbyssSky.presets()), dims, players);
     }
 
     public static void handleEdit(SkyEditPacket pkt, AbyssPacketContext ctx) {
@@ -54,6 +58,22 @@ public final class SkyPanelHandlers {
                 case CLEAR_SELF:
                     AbyssSky.clear(player);
                     break;
+                case APPLY_PLAYER: {
+                    ServerPlayer target = online(server, player, arg);
+                    if (target != null && spec != null) {
+                        AbyssSky.set(target, spec, 0);
+                        player.sendSystemMessage(Component.translatable("message.abysscore.sky.applied_to", target.getGameProfile().getName()));
+                    }
+                    break;
+                }
+                case CLEAR_PLAYER: {
+                    ServerPlayer target = online(server, player, arg);
+                    if (target != null) {
+                        AbyssSky.clear(target);
+                        player.sendSystemMessage(Component.translatable("message.abysscore.sky.cleared_for", target.getGameProfile().getName()));
+                    }
+                    break;
+                }
                 case CLEAR_ALL:
                     if (server != null) for (ServerPlayer p : server.getPlayerList().getPlayers()) AbyssSky.clear(p);
                     break;
@@ -73,6 +93,13 @@ public final class SkyPanelHandlers {
             }
             AbyssNetwork.sendToPlayer(player, data(player, false));
         });
+    }
+
+    /** The online player called {@code name}, or null (and tells {@code admin} so). */
+    private static ServerPlayer online(MinecraftServer server, ServerPlayer admin, String name) {
+        ServerPlayer target = server == null || name == null || name.isEmpty() ? null : server.getPlayerList().getPlayerByName(name);
+        if (target == null) admin.sendSystemMessage(Component.translatable("message.abysscore.sky.no_player", name));
+        return target;
     }
 
     private static ResourceLocation dimension(ServerPlayer player, String arg) {

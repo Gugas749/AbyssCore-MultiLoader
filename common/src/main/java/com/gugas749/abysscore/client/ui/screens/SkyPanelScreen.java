@@ -23,6 +23,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -32,7 +33,7 @@ import java.util.Map;
 
 /**
  * Sky panel (/abysscore sky panel, ADMIN): edit sky colours and settings with a live preview, apply them to
- * yourself / everyone / the dimension, and manage presets and dimension skies.
+ * yourself / one player ("Apply to...") / everyone / the dimension, and manage presets and dimension skies.
  */
 public class SkyPanelScreen extends AbyssPanelScreen {
 
@@ -44,7 +45,7 @@ public class SkyPanelScreen extends AbyssPanelScreen {
     private static boolean previewOn = true;
 
     private static SkyPanelPacket data = new SkyPanelPacket(false, "minecraft:overworld", null,
-            new LinkedHashMap<>(), new LinkedHashMap<>());
+            new LinkedHashMap<>(), new LinkedHashMap<>(), List.of());
 
     private TabContext current;
     /** Where the next panel opened by the server goes back to (set by {@link #openFrom}). */
@@ -92,7 +93,7 @@ public class SkyPanelScreen extends AbyssPanelScreen {
     }
 
     @Override protected int panelWidth()  { return 372; }
-    @Override protected int panelHeight() { return 238; }
+    @Override protected int panelHeight() { return 262; }
     @Override protected AbyssPermissionLevel requiredLevel() { return AbyssPermissionLevel.ADMIN; }
 
     /** Light dim so the previewed sky shows around the panel. */
@@ -147,6 +148,16 @@ public class SkyPanelScreen extends AbyssPanelScreen {
 
     private static Component tr(String key, Object... args) {
         return Component.translatable("gui.abysscore.sky." + key, args);
+    }
+
+    /**
+     * "Apply to..." / "Clear for...": pick an online player, then send {@code action} with their name. The player
+     * under the crosshair (if any) starts selected.
+     */
+    private static void pickPlayer(TabContext ctx, String key, SkyEditPacket.Action action, AbyssSkySpec spec) {
+        String looking = Minecraft.getInstance().crosshairPickEntity instanceof Player p ? p.getGameProfile().getName() : null;
+        ctx.open(AbyssDialog.choose(ctx.screen(), tr(key), tr("pick_player"), data.players(), looking,
+                name -> send(action, spec, name)));
     }
 
     private static void swatch(GuiGraphics g, int x, int y, int w, int h, int rgb) {
@@ -239,21 +250,25 @@ public class SkyPanelScreen extends AbyssPanelScreen {
             // Actions
             ctx.add(new AbyssButton(x, y + 146, third, tr("apply_self"),
                     b -> send(SkyEditPacket.Action.APPLY_SELF, edit, "")));
-            ctx.add(new AbyssButton(x + third + 4, y + 146, third, tr("apply_all"),
+            ctx.add(new AbyssButton(x + third + 4, y + 146, third, tr("apply_to"),
+                    b -> pickPlayer(ctx, "apply_to", SkyEditPacket.Action.APPLY_PLAYER, edit))).active = !data.players().isEmpty();
+            ctx.add(new AbyssButton(x + 2 * (third + 4), y + 146, third, tr("apply_all"),
                     b -> send(SkyEditPacket.Action.APPLY_ALL, edit, "")));
-            ctx.add(new AbyssButton(x + 2 * (third + 4), y + 146, third, tr("set_dimension"),
+            ctx.add(new AbyssButton(x, y + 170, third, tr("set_dimension"),
                     b -> send(SkyEditPacket.Action.SET_DIMENSION, edit, data.dimension())));
-            ctx.add(new AbyssButton(x, y + 170, third, tr("save_preset"), b -> ctx.open(
+            ctx.add(new AbyssButton(x + third + 4, y + 170, third, tr("save_preset"), b -> ctx.open(
                     AbyssDialog.input(ctx.screen(), tr("save_preset"), tr("preset_name"), "",
                             name -> name.trim().toLowerCase(Locale.ROOT).matches("[a-z0-9_-]{1,32}"),
                             name -> send(SkyEditPacket.Action.SAVE_PRESET, edit, name.trim().toLowerCase(Locale.ROOT))))));
-            ctx.add(new AbyssButton(x + third + 4, y + 170, third, tr("clear_self"),
-                    b -> send(SkyEditPacket.Action.CLEAR_SELF, null, "")));
             ctx.add(new AbyssButton(x + 2 * (third + 4), y + 170, third, tr("reset_editor"), b -> {
                 setEdit(AbyssSkySpec.tint(0x9B6BFF, 0.85f));
                 target = SKY;
                 ctx.rebuild();
             }));
+            ctx.add(new AbyssButton(x, y + 194, third, tr("clear_self"),
+                    b -> send(SkyEditPacket.Action.CLEAR_SELF, null, "")));
+            ctx.add(new AbyssButton(x + third + 4, y + 194, third, tr("clear_for"),
+                    b -> pickPlayer(ctx, "clear_for", SkyEditPacket.Action.CLEAR_PLAYER, null))).active = !data.players().isEmpty();
         }
 
         @Override
@@ -302,6 +317,8 @@ public class SkyPanelScreen extends AbyssPanelScreen {
             }))));
             buttons.add(col.add(ctx.add(new AbyssButton(0, 0, bw, tr("apply_self"),
                     b -> send(SkyEditPacket.Action.APPLY_SELF, spec, "")))));
+            buttons.add(col.add(ctx.add(new AbyssButton(0, 0, bw, tr("apply_to"),
+                    b -> pickPlayer(ctx, "apply_to", SkyEditPacket.Action.APPLY_PLAYER, spec)))));
             buttons.add(col.add(ctx.add(new AbyssButton(0, 0, bw, tr("apply_all"),
                     b -> send(SkyEditPacket.Action.APPLY_ALL, spec, "")))));
             buttons.add(col.add(ctx.add(new AbyssButton(0, 0, bw, tr("set_dimension"),

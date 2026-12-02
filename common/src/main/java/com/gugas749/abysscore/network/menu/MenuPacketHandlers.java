@@ -8,6 +8,7 @@ import com.gugas749.abysscore.features.blind.ACBlindManager;
 import com.gugas749.abysscore.features.bulk.BulkCommandManager;
 import com.gugas749.abysscore.features.dimen.ACDimensionManager;
 import com.gugas749.abysscore.features.help.ACHelpManager;
+import com.gugas749.abysscore.features.movement.ACMovementSettings;
 import com.gugas749.abysscore.features.title.ACTitle;
 import com.gugas749.abysscore.features.title.ACTitleManager;
 import com.gugas749.abysscore.features.vanish.ACVanishExtras;
@@ -16,10 +17,13 @@ import com.gugas749.abysscore.features.vanish.VanishOption;
 import com.gugas749.abysscore.network.menu.packets.MenuActionPacket;
 import com.gugas749.abysscore.network.menu.packets.OpenMainMenuPacket;
 import com.gugas749.abysscore.network.menu.packets.SaveTitlePacket;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.levelgen.Heightmap;
 import com.gugas749.abysscore.api.network.AbyssPacketContext;
 
 import java.util.*;
@@ -37,7 +41,11 @@ public class MenuPacketHandlers {
                         p.getUUID(), p.getName().getString(),
                         VanishManager.isVanished(p),
                         ACGodCommands.hasGodMode(p.getUUID()),
-                        ACBlindManager.isBlinded(p.getUUID())
+                        ACBlindManager.isBlinded(p.getUUID()),
+                        p.getAbilities().mayfly,
+                        p.isCreative() || p.isSpectator(),
+                        ACMovementSettings.flySpeedPercent(p),
+                        ACMovementSettings.walkSpeedPercent(p)
                 )).toList();
 
         // Titles
@@ -46,16 +54,23 @@ public class MenuPacketHandlers {
                         t.id, t.name, t.titleText, t.subtitleText, t.fadeIn, t.stay, t.fadeOut))
                 .toList();
 
-        // Dims - all managed + all loaded non-vanilla
+        // Dims - every loaded level (vanilla first, then by id), then the managed ones
+        // that are not loaded right now (pending create / unloaded).
+        List<String> loaded = new ArrayList<>();
+        server.getAllLevels().forEach(level -> loaded.add(level.dimension().location().toString()));
+        loaded.sort(Comparator.comparingInt(MenuPacketHandlers::vanillaOrder).thenComparing(Comparator.naturalOrder()));
+
         List<OpenMainMenuPacket.DimEntry> dims = new ArrayList<>();
-        ACDimensionManager.getAll().forEach(d ->
-                dims.add(new OpenMainMenuPacket.DimEntry(
-                        "abysscore:" + d.name, d.state.name())));
-        server.getAllLevels().forEach(level -> {
-            String key = level.dimension().location().toString();
-            if (!key.startsWith("abysscore:") && !isVanillaDim(key)) {
-                dims.add(new OpenMainMenuPacket.DimEntry(key, "LOADED"));
-            }
+        for (String key : loaded) {
+            // A loaded AbyssCore dim shows its registry state (e.g. PENDING_REMOVE until the restart)
+            String state = key.startsWith("abysscore:")
+                    ? ACDimensionManager.get(key.substring("abysscore:".length())).map(d -> d.state.name()).orElse("LOADED")
+                    : "LOADED";
+            dims.add(new OpenMainMenuPacket.DimEntry(key, state));
+        }
+        ACDimensionManager.getAll().forEach(d -> {
+            String key = "abysscore:" + d.name;
+            if (!loaded.contains(key)) dims.add(new OpenMainMenuPacket.DimEntry(key, d.state.name()));
         });
 
         // Help requests
@@ -157,12 +172,21 @@ public class MenuPacketHandlers {
                     String dimKey = packet.stringArg1();
                     for (ServerLevel level : server.getAllLevels()) {
                         if (level.dimension().location().toString().equals(dimKey)) {
-                            var spawn = level.getSharedSpawnPos();
-                            op.teleportTo(level,
-                                    spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
+                            BlockPos at = arrivalPos(level);
+                            op.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5,
                                     op.getYRot(), op.getXRot());
                             break;
                         }
+                    }
+                }
+                // -- Player movement settings ----------------------------------
+                case SET_MAY_FLY, SET_FLY_SPEED, SET_WALK_SPEED, RESET_MOVEMENT -> {
+                    ServerPlayer t = getPlayer(server, packet.targetUUID()); if (t == null) return;
+                    switch (packet.action()) {
+                        case SET_MAY_FLY    -> ACMovementSettings.setMayFly(t, packet.intArg() != 0);
+                        case SET_FLY_SPEED  -> ACMovementSettings.setFlySpeed(t, packet.intArg());
+                        case SET_WALK_SPEED -> ACMovementSettings.setWalkSpeed(t, packet.intArg());
+                        default             -> ACMovementSettings.reset(t);
                     }
                 }
                 // -- Help ------------------------------------------------------
@@ -213,9 +237,51 @@ public class MenuPacketHandlers {
         if (target != null) VanishManager.toggle(target);
     }
 
-    private static boolean isVanillaDim(String key) {
-        return key.equals("minecraft:overworld")
-                || key.equals("minecraft:the_nether")
-                || key.equals("minecraft:the_end");
+    /** 0-2 for overworld / nether / end, 3 for everything else (sort key for the dimension list). */
+    private static int vanillaOrder(String key) {
+        return switch (key) {
+            case "minecraft:overworld"  -> 0;
+            case "minecraft:the_nether" -> 1;
+            case "minecraft:the_end"    -> 2;
+            default -> 3;
+        };
+    }
+
+    /**
+     * Where the Dimensions tab "Teleport" lands. Every level shares the overworld's spawn x/z,
+     * which in the Nether is usually inside netherrack and in the End usually over the void, so:
+     * - levels with a ceiling (Nether): the highest spot under the roof with solid ground and 2 air blocks;
+     * - open levels: the top block at spawn x/z, or at 0/0 if spawn x/z is void (End main island);
+     * - nothing found: the raw shared spawn, as before.
+     */
+    private static BlockPos arrivalPos(ServerLevel level) {
+        BlockPos spawn = level.getSharedSpawnPos();
+        if (level.dimensionType().hasCeiling()) {
+            // Start under the 5-block bedrock roof: it has air pockets you'd be stuck in
+            BlockPos found = standingSpotBelow(level, spawn.getX(), spawn.getZ(),
+                    level.getMinBuildHeight() + level.getLogicalHeight() - 7);
+            return found != null ? found : spawn;
+        }
+        for (BlockPos column : List.of(spawn, BlockPos.ZERO)) {
+            level.getChunk(column.getX() >> 4, column.getZ() >> 4);   // getHeight reads min height for unloaded chunks
+            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
+            if (top > level.getMinBuildHeight()) return new BlockPos(column.getX(), top, column.getZ());
+        }
+        return spawn;
+    }
+
+    /** Scans down from startY for solid, fluid-free ground with two air blocks above it. */
+    @javax.annotation.Nullable
+    private static BlockPos standingSpotBelow(ServerLevel level, int x, int z, int startY) {
+        for (int y = startY; y > level.getMinBuildHeight(); y--) {
+            BlockPos feet = new BlockPos(x, y, z);
+            BlockPos ground = feet.below();
+            if (level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()
+                    && level.getFluidState(ground).isEmpty()
+                    && level.getBlockState(ground).isFaceSturdy(level, ground, Direction.UP)) {
+                return feet;
+            }
+        }
+        return null;
     }
 }

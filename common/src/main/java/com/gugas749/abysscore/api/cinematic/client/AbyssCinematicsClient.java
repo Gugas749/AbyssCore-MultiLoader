@@ -4,6 +4,8 @@ import com.gugas749.abysscore.api.cinematic.AbyssCinematic;
 import com.gugas749.abysscore.api.cinematic.CinematicPacket;
 import com.gugas749.abysscore.api.gui.render.AbyssDraw;
 import com.gugas749.abysscore.api.network.AbyssPacketContext;
+import com.mojang.blaze3d.platform.GlConst;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
@@ -12,6 +14,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -112,6 +115,31 @@ public final class AbyssCinematicsClient {
             }
         }
         return false;
+    }
+
+    /** True while a playing cinematic {@linkplain AbyssCinematic#freezes() freezes} this player. */
+    public static boolean frozen() {
+        for (Running r : RUNNING.values()) {
+            if (r.c.freezes() && age(r, 0) >= 0) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Loader hook: the movement input was just read (MovementInputUpdateEvent, before the player moves). While
+     * frozen: no walking, jumping, sneaking or sprinting, and no sideways / upward motion (knockback, explosions);
+     * gravity still pulls them down.
+     */
+    public static void freezeInput(Player player, Input input) {
+        if (!(player instanceof LocalPlayer local) || !frozen()) return;
+        input.forwardImpulse = 0;
+        input.leftImpulse = 0;
+        input.up = input.down = input.left = input.right = false;
+        input.jumping = false;
+        input.shiftKeyDown = false;
+        local.setSprinting(false);
+        Vec3 v = local.getDeltaMovement();
+        local.setDeltaMovement(0, Math.min(v.y, 0), 0);
     }
 
     private static float age(Running r, float partial) {
@@ -332,9 +360,15 @@ public final class AbyssCinematicsClient {
         return !isChat && hudHidden();
     }
 
-    /** Draws every playing cinematic's screen layers (after the HUD). */
+    /**
+     * Draws every playing cinematic's screen layers (after the HUD), on top of everything already drawn. The chat is
+     * drawn at a higher z than 0 (and on NeoForge every HUD layer is pushed 200 further), so with the depth test on
+     * it would win over the letterbox/fills even though they are drawn later: flush the HUD, then clear the depth buffer.
+     */
     public static void renderOverlay(GuiGraphics g, float pt) {
         if (RUNNING.isEmpty()) return;
+        g.flush();
+        RenderSystem.clear(GlConst.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
         List<Running> list = new ArrayList<>(RUNNING.values());
         for (Running r : list) {
             float a = age(r, pt);

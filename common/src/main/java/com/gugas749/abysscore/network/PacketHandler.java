@@ -50,7 +50,7 @@ import com.gugas749.abysscore.network.weather.WeatherPanelPacket;
 
 public class PacketHandler {
 
-    public static final String PROTOCOL_VERSION = "9";   // 7: vfx, cinematic, sky, sky panel; 8: weather; 9: voices
+    public static final String PROTOCOL_VERSION = "11";  // 7: vfx, cinematic, sky, sky panel; 8: weather; 9: voices; 10: sky "Apply to", cinematic freeze; 11: menu player movement settings
 
     public static final AbyssChannel CHANNEL =
             AbyssNetworking.createChannel(Constants.MOD_ID, PROTOCOL_VERSION, PacketHandler::register);

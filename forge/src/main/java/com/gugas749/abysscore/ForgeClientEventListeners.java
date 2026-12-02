@@ -21,6 +21,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ComputeFovModifierEvent;
+import net.minecraftforge.client.event.MovementInputUpdateEvent;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.client.event.RenderGuiEvent;
@@ -48,6 +49,12 @@ public class ForgeClientEventListeners {
         AbyssCinematicsClient.tick();
         AbyssSkyClient.tick();
         AbyssVoicesClient.tick();
+    }
+
+    // Cinematics that freeze the player: no movement input, no knockback
+    @SubscribeEvent
+    public void onMovementInput(MovementInputUpdateEvent event) {
+        AbyssCinematicsClient.freezeInput(event.getEntity(), event.getInput());
     }
 
     @SubscribeEvent

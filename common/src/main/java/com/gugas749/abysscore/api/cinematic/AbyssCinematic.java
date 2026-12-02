@@ -16,6 +16,11 @@ import java.util.List;
  * Screen layers, shake and FOV show for every player it is sent to. Camera mode, orbit and locked view only
  * apply to the {@code focus} player (the camera moves around them); full-bright draws the focus entity lit.
  *
+ * While it plays, a cutscene (one with a letterbox, hidden HUD, camera mode, orbit or locked view) also
+ * {@linkplain #freezes() freezes} every viewer (no walking, jumping or sneaking, no knockback) and
+ * {@linkplain #protects() protects} them (no damage, no knockback). Pure effects (shake, fills, glow) do neither.
+ * Override with {@link Builder#freeze} / {@link Builder#protect}.
+ *
  *   AbyssCinematic c = AbyssCinematic.builder("mymod:intro", 160)
  *       .focus(player)
  *       .letterbox(Keyframes.window(0, 160, 12, 20, 0.12f))
@@ -148,12 +153,16 @@ public final class AbyssCinematic {
     private final int duration;
     private final int focus;
     private final List<Element> elements;
+    /** null = automatic ({@link #isCutscene()}). */
+    private final Boolean freeze, protect;
 
-    private AbyssCinematic(String id, int duration, int focus, List<Element> elements) {
+    private AbyssCinematic(String id, int duration, int focus, List<Element> elements, Boolean freeze, Boolean protect) {
         this.id = id;
         this.duration = Math.max(1, duration);
         this.focus = focus;
         this.elements = Collections.unmodifiableList(elements);
+        this.freeze = freeze;
+        this.protect = protect;
     }
 
     /** @param id identifies it (playing the same id again restarts it; stop by id). */
@@ -165,15 +174,36 @@ public final class AbyssCinematic {
     public int focus() { return focus; }
     public List<Element> elements() { return elements; }
 
+    /** True if it takes over the screen or camera: a letterbox, hidden HUD, camera mode, orbit or locked view. */
+    public boolean isCutscene() {
+        for (Element e : elements) {
+            if (e instanceof Letterbox || e instanceof HideHud || e instanceof Camera || e instanceof Orbit
+                    || e instanceof LockView) return true;
+        }
+        return false;
+    }
+
+    /** Viewers can't move while it plays (movement keys ignored, knockback cancelled). Default: {@link #isCutscene()}. */
+    public boolean freezes() { return freeze != null ? freeze : isCutscene(); }
+
+    /** Viewers take no damage or knockback while it plays (server side). Default: {@link #isCutscene()}. */
+    public boolean protects() { return protect != null ? protect : isCutscene(); }
+
     /** The same cinematic around another entity (e.g. one template for many players). */
     public AbyssCinematic withFocus(Entity entity) {
-        return new AbyssCinematic(id, duration, entity == null ? -1 : entity.getId(), new ArrayList<>(elements));
+        return new AbyssCinematic(id, duration, entity == null ? -1 : entity.getId(), new ArrayList<>(elements), freeze, protect);
     }
+
+    private static int tri(Boolean b) { return b == null ? 0 : b ? 1 : 2; }
+
+    private static Boolean tri(int v) { return v == 1 ? Boolean.TRUE : v == 2 ? Boolean.FALSE : null; }
 
     public void write(FriendlyByteBuf buf) {
         buf.writeUtf(id);
         buf.writeVarInt(duration);
         buf.writeVarInt(focus + 1);
+        buf.writeByte(tri(freeze));
+        buf.writeByte(tri(protect));
         buf.writeVarInt(elements.size());
         for (Element e : elements) {
             buf.writeByte(e.kind());
@@ -185,10 +215,12 @@ public final class AbyssCinematic {
         String id = buf.readUtf();
         int duration = buf.readVarInt();
         int focus = buf.readVarInt() - 1;
+        Boolean freeze = tri(buf.readByte());
+        Boolean protect = tri(buf.readByte());
         int n = Math.min(buf.readVarInt(), 256);
         List<Element> list = new ArrayList<>(n);
         for (int i = 0; i < n; i++) list.add(readElement(buf.readByte() & 0xFF, buf));
-        return new AbyssCinematic(id, duration, focus, list);
+        return new AbyssCinematic(id, duration, focus, list, freeze, protect);
     }
 
     // -- Builder --------------------------------------------------------------
@@ -198,6 +230,7 @@ public final class AbyssCinematic {
         private final int duration;
         private int focus = -1;
         private final List<Element> elements = new ArrayList<>();
+        private Boolean freeze, protect;
 
         private Builder(String id, int duration) {
             this.id = id;
@@ -208,6 +241,16 @@ public final class AbyssCinematic {
         public Builder focus(Entity entity) { this.focus = entity.getId(); return this; }
 
         public Builder add(Element element) { elements.add(element); return this; }
+
+        /** Whether viewers are frozen in place while it plays (default: only for cutscenes, see {@link #isCutscene}). */
+        public Builder freeze(boolean freeze) { this.freeze = freeze; return this; }
+
+        /**
+         * Whether viewers are immune to damage and knockback while it plays (default: only for cutscenes). Turn it
+         * off when the cinematic itself is meant to hurt them, e.g. an explosion that goes off mid-cinematic.
+         * Damage that bypasses invulnerability (the void, /kill) always goes through.
+         */
+        public Builder protect(boolean protect) { this.protect = protect; return this; }
 
         public Builder letterbox(Keyframes size) { return add(new Letterbox(size)); }
 
@@ -246,6 +289,6 @@ public final class AbyssCinematic {
 
         public Builder fullBright(int from, int to) { return add(new FullBright(from, to)); }
 
-        public AbyssCinematic build() { return new AbyssCinematic(id, duration, focus, new ArrayList<>(elements)); }
+        public AbyssCinematic build() { return new AbyssCinematic(id, duration, focus, new ArrayList<>(elements), freeze, protect); }
     }
 }

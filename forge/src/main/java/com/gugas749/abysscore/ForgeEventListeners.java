@@ -29,6 +29,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityTeleportEvent;
 import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
@@ -92,9 +93,16 @@ public class ForgeEventListeners {
 
     @SubscribeEvent
     public void onLivingAttack(LivingAttackEvent event) {
-        if (godCommands.onIncomingDamage(event.getEntity())) {
+        if (godCommands.onIncomingDamage(event.getEntity())
+                || AbyssCinematics.cancelDamage(event.getEntity(), event.getSource())) {
             event.setCanceled(true);
         }
+    }
+
+    // Players watching a protecting cinematic don't get knocked back
+    @SubscribeEvent
+    public void onKnockBack(LivingKnockBackEvent event) {
+        if (AbyssCinematics.cancelKnockback(event.getEntity())) event.setCanceled(true);
     }
 
     // -- Block protection -----------------------------------------------------
@@ -263,6 +271,7 @@ public class ForgeEventListeners {
         AbyssPermissionSync.onLogout(player);
         ACVanishExtras.onPlayerLeave(player.getUUID());
         ACGodCommands.onPlayerLeave(player.getUUID());
+        AbyssCinematics.onLogout(player.getUUID());
         ACNoEntryListener.onPlayerLeave(player.getUUID());
         if (player instanceof ServerPlayer sp) {
             vanishState.onPlayerLeave(sp);

@@ -4,6 +4,7 @@ import com.gugas749.abysscore.api.gui.layout.AbyssLayout;
 import com.gugas749.abysscore.api.gui.render.AbyssDraw;
 import com.gugas749.abysscore.api.gui.theme.AbyssTheme;
 import com.gugas749.abysscore.api.gui.widget.AbyssButton;
+import com.gugas749.abysscore.api.gui.widget.AbyssScrollList;
 import com.gugas749.abysscore.api.gui.widget.AbyssTextField;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -23,17 +24,20 @@ import java.util.function.Predicate;
  *   ctx.open(AbyssDialog.confirm(screen, title, message, () -> save()));
  *   ctx.open(AbyssDialog.confirmDanger(screen, title, message, () -> deleteRegion()));
  *   ctx.open(AbyssDialog.input(screen, title, message, "default", name -> !name.isBlank(), name -> rename(name)));
+ *   ctx.open(AbyssDialog.choose(screen, title, message, List.of("Steve", "Alex"), "Steve", name -> apply(name)));
  *
  * The callback runs after returning to the parent. Enter = confirm.
  */
 public class AbyssDialog extends Screen {
 
-    private enum Kind { ALERT, CONFIRM, INPUT }
+    private enum Kind { ALERT, CONFIRM, INPUT, CHOOSE }
 
     private static final int WIDTH = 220;
     private static final int PAD = 10;
     private static final int LINE_H = 10;
     private static final float DIALOG_Z = 300;
+    private static final int CHOICE_ROW_H = 13;
+    private static final int CHOICE_ROWS = 7;
 
     private final Screen parent;
     private final Kind kind;
@@ -43,15 +47,17 @@ public class AbyssDialog extends Screen {
     @Nullable private final Consumer<String> onSubmit;
     private final Predicate<String> validator;
     private String inputValue;
+    private final List<String> choices;
 
     private int boxX, boxY, boxH;
     private List<FormattedCharSequence> lines = List.of();
     private AbyssButton confirmButton;
     private AbyssTextField field;
+    private AbyssScrollList<String> choiceList;
 
     private AbyssDialog(Screen parent, Kind kind, Component title, Component message, boolean danger,
                         @Nullable Runnable onConfirm, @Nullable Consumer<String> onSubmit,
-                        Predicate<String> validator, String initialInput) {
+                        Predicate<String> validator, String initialInput, List<String> choices) {
         super(title);
         this.parent = parent;
         this.kind = kind;
@@ -61,27 +67,39 @@ public class AbyssDialog extends Screen {
         this.onSubmit = onSubmit;
         this.validator = validator;
         this.inputValue = initialInput;
+        this.choices = choices;
     }
 
     // -- Factories --------------------------------------------------------------
 
     public static AbyssDialog alert(Screen parent, Component title, Component message) {
-        return new AbyssDialog(parent, Kind.ALERT, title, message, false, null, null, s -> true, "");
+        return new AbyssDialog(parent, Kind.ALERT, title, message, false, null, null, s -> true, "", List.of());
     }
 
     public static AbyssDialog confirm(Screen parent, Component title, Component message, Runnable onConfirm) {
-        return new AbyssDialog(parent, Kind.CONFIRM, title, message, false, onConfirm, null, s -> true, "");
+        return new AbyssDialog(parent, Kind.CONFIRM, title, message, false, onConfirm, null, s -> true, "", List.of());
     }
 
     /** Same as confirm, with a red DANGER confirm button - for delete/reset/ban. */
     public static AbyssDialog confirmDanger(Screen parent, Component title, Component message, Runnable onConfirm) {
-        return new AbyssDialog(parent, Kind.CONFIRM, title, message, true, onConfirm, null, s -> true, "");
+        return new AbyssDialog(parent, Kind.CONFIRM, title, message, true, onConfirm, null, s -> true, "", List.of());
     }
 
     /** @param validator the confirm button is only enabled while this returns true */
     public static AbyssDialog input(Screen parent, Component title, Component message, String initial,
                                     Predicate<String> validator, Consumer<String> onSubmit) {
-        return new AbyssDialog(parent, Kind.INPUT, title, message, false, null, onSubmit, validator, initial);
+        return new AbyssDialog(parent, Kind.INPUT, title, message, false, null, onSubmit, validator, initial, List.of());
+    }
+
+    /**
+     * Pick one of {@code options} from a list. {@code initial} (may be null or missing from the list) starts selected.
+     * The confirm button is only enabled while something is selected; double-click also confirms.
+     */
+    public static AbyssDialog choose(Screen parent, Component title, Component message, List<String> options,
+                                     @Nullable String initial, Consumer<String> onPick) {
+        String start = initial != null && options.contains(initial) ? initial : null;
+        return new AbyssDialog(parent, Kind.CHOOSE, title, message, false, null, onPick,
+                s -> s != null && options.contains(s), start == null ? "" : start, List.copyOf(options));
     }
 
     // -- Setup ------------------------------------------------------------------
@@ -92,7 +110,8 @@ public class AbyssDialog extends Screen {
         parent.init(this.minecraft, this.width, this.height);
 
         lines = this.font.split(message, WIDTH - 2 * PAD);
-        int inputH = kind == Kind.INPUT ? AbyssTextField.HEIGHT + 6 : 0;
+        int inputH = kind == Kind.INPUT ? AbyssTextField.HEIGHT + 6
+                : kind == Kind.CHOOSE ? Math.max(1, Math.min(choices.size(), CHOICE_ROWS)) * CHOICE_ROW_H + 6 : 0;
         boxH = 22 + 6 + lines.size() * LINE_H + 8 + inputH + AbyssButton.HEIGHT + PAD;
         boxX = (this.width - WIDTH) / 2;
         boxY = (this.height - boxH) / 2;
@@ -111,6 +130,25 @@ public class AbyssDialog extends Screen {
             contentY += inputH;
         }
 
+        if (kind == Kind.CHOOSE) {
+            var font = this.font;
+            choiceList = addRenderableWidget(new AbyssScrollList<String>(boxX + PAD, contentY, WIDTH - 2 * PAD,
+                    inputH - 6, CHOICE_ROW_H, (g, name, x, y, w, h, hovered, selected) ->
+                    g.drawString(font, AbyssDraw.trimmed(font, Component.literal(name), w - 4), x, y + 3,
+                            selected ? AbyssTheme.TEXT_BRIGHT : AbyssTheme.TEXT, false)));
+            choiceList.setItems(choices);
+            choiceList.setSelected(inputValue.isEmpty() ? null : inputValue);
+            choiceList.onSelect(name -> {
+                long now = net.minecraft.Util.getMillis();
+                boolean doubleClick = name.equals(inputValue) && now - lastPick < 300;
+                lastPick = now;
+                inputValue = name;
+                if (confirmButton != null) confirmButton.active = validator.test(name);
+                if (doubleClick) confirm();
+            });
+            contentY += inputH;
+        }
+
         // Buttons bottom-right: [Cancel] [Confirm]   (alert: just [OK])
         int buttonW = 70;
         var buttons = AbyssLayout.row(boxX + WIDTH - PAD - (kind == Kind.ALERT ? buttonW : 2 * buttonW + 4), contentY, 4);
@@ -123,6 +161,8 @@ public class AbyssDialog extends Screen {
                 danger ? AbyssButton.Style.DANGER : AbyssButton.Style.NORMAL, b -> confirm())));
         confirmButton.active = kind != Kind.INPUT || validator.test(inputValue);
     }
+
+    private long lastPick;
 
     private void confirm() {
         if (!confirmButton.active) return;

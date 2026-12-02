@@ -48,7 +48,10 @@ public class Abysscore {
 
         // -- Server / common events -------------------------------------------
         NeoForge.EVENT_BUS.addListener(this::onServerStarting);
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> AbyssCinematics.onServerStopped());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            AbyssCinematics.onServerStopped();
+            AbyssSky.onServerStopped();
+        });
         NeoForge.EVENT_BUS.addListener(this::onRegisterCommands);
 
         Constants.LOG.info("Hello NeoForge world!");

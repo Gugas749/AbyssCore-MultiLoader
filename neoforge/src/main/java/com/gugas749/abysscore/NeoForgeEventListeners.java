@@ -40,6 +40,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 public class NeoForgeEventListeners {
@@ -93,9 +94,16 @@ public class NeoForgeEventListeners {
 
     @SubscribeEvent
     public void onIncomingDamage(LivingIncomingDamageEvent event) {
-        if (godCommands.onIncomingDamage(event.getEntity())) {
+        if (godCommands.onIncomingDamage(event.getEntity())
+                || AbyssCinematics.cancelDamage(event.getEntity(), event.getSource())) {
             event.setCanceled(true);
         }
+    }
+
+    // Players watching a protecting cinematic don't get knocked back
+    @SubscribeEvent
+    public void onKnockBack(LivingKnockBackEvent event) {
+        if (AbyssCinematics.cancelKnockback(event.getEntity())) event.setCanceled(true);
     }
 
     // -- Block protection -----------------------------------------------------
@@ -258,6 +266,7 @@ public class NeoForgeEventListeners {
         AbyssPermissionSync.onLogout(player);
         ACVanishExtras.onPlayerLeave(player.getUUID());
         ACGodCommands.onPlayerLeave(player.getUUID());
+        AbyssCinematics.onLogout(player.getUUID());
         ACNoEntryListener.onPlayerLeave(player.getUUID());
         if (player instanceof ServerPlayer sp) {
             vanishState.onPlayerLeave(sp);

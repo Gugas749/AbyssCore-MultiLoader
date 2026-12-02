@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 /**
- * CLIENT. ABY-16 - corruption bar (violet ribbons twisting around each other), left of the hotbar. Hidden while the player has no
+ * CLIENT. ABY-16 - corruption bar (violet ribbons twisting around each other), left of the hotbar's offhand slot. Hidden while the player has no
  * corruption and during cinematics that hide the HUD.
  * /corruptionhud toggles it.
  */
@@ -34,6 +34,10 @@ public final class CorruptionHudOverlay {
     private static final int FILL_START = 6, FILL_END = 378;
     /** Texture pixels over which the end of the fill fades out (no hard cut). */
     private static final int FILL_SOFT = 10;
+    /** Vanilla draws the offhand slot 29 px left of the hotbar (24 px wide plus the gap). */
+    private static final int OFFHAND_SLOT_WIDTH = 29;
+    /** The % number is drawn at 0.75x the font size. */
+    private static final float TEXT_SCALE = 0.75f;
 
     private CorruptionHudOverlay() {}
 
@@ -56,10 +60,13 @@ public final class CorruptionHudOverlay {
         int corruption = data.level();
 
         int hotbarLeft = (gfx.guiWidth() - 182) / 2;   // the hotbar is 182 px wide, centred
-        float scale = Math.min(SCALE, Math.max(1, hotbarLeft - 5) / (float) BAR_WIDTH);   // shrink on narrow windows
+        // Always leave room for the offhand slot (or the attack indicator, for left-handed players), so the bar never
+        // overlaps it and does not move when the offhand gets an item.
+        int rightEdge = hotbarLeft - OFFHAND_SLOT_WIDTH;
+        float scale = Math.min(SCALE, Math.max(1, rightEdge - 5) / (float) BAR_WIDTH);   // shrink on narrow windows
         int scaledWidth  = (int) (BAR_WIDTH  * scale);
         int scaledHeight = (int) (BAR_HEIGHT * scale);
-        int barX = hotbarLeft - scaledWidth - 3;
+        int barX = rightEdge - scaledWidth - 3;
         int barY = gfx.guiHeight() - scaledHeight - 2;
 
         RenderSystem.enableBlend();
@@ -84,9 +91,12 @@ public final class CorruptionHudOverlay {
         gfx.pose().popPose();
 
         String text = corruption + "%";
-        int textX = barX + scaledWidth / 2 - mc.font.width(text) / 2;
-        int textY = barY + scaledHeight / 2 - 4;
-        gfx.drawString(mc.font, text, textX, textY, textColor(corruption), true);   // shadow: readable over the ribbons
+        gfx.pose().pushPose();
+        gfx.pose().translate(barX + scaledWidth / 2f - mc.font.width(text) * TEXT_SCALE / 2f,
+                barY + scaledHeight / 2f - 4 * TEXT_SCALE, 0);
+        gfx.pose().scale(TEXT_SCALE, TEXT_SCALE, 1.0f);
+        gfx.drawString(mc.font, text, 0, 0, textColor(corruption), true);   // shadow: readable over the ribbons
+        gfx.pose().popPose();
 
         RenderSystem.disableBlend();
     }
