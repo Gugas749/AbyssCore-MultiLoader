@@ -17,7 +17,7 @@ public class AbysscoreServerConfig {
             Services.PLATFORM.getConfigDir().resolve("abysscore/abysscore-server.json");
 
     // -- Values with defaults --------------------------------------------------
-    private static boolean chatLockEnabled    = true;
+    private static boolean chatLockEnabled    = false;
     private static boolean helpWebhookEnabled = false;
     private static String  helpWebhookUrl     = "";
     // Who can see vanished players: PLAYER, MODERATOR or ADMIN (ADMIN = op level 2)
