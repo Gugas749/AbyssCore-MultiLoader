@@ -2,10 +2,8 @@ package com.gugas749.abysscore.network.vanish;
 
 import com.gugas749.abysscore.api.network.AbyssPacketCodec;
 
-/** Server -> Client: are you vanished, and should the HUD warning be drawn. */
 public record VanishStateSyncPacket(boolean vanished, boolean showHud) {
-
-    // Write and read the fields in the SAME order
+    // Write and read in the same order
     public static final AbyssPacketCodec<VanishStateSyncPacket> CODEC = AbyssPacketCodec.of(
             (buf, pkt) -> {
                 buf.writeBoolean(pkt.vanished());

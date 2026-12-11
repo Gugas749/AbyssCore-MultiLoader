@@ -3,33 +3,43 @@ package com.gugas749.abysscore.api.weather;
 import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
 
-/**
- * Server-wide weather rules. Immutable; change it with the {@code with...} copies.
- *
- * @param clouds        clouds are drawn (for every player)
- * @param precipitation rain and snow are drawn, with their splashes and sounds (for every player)
- * @param rain          rain may happen (false = the weather is kept clear)
- * @param thunder       thunderstorms may happen (false = rain never turns into a storm)
- * @param lightning     storms strike natural lightning (false = storms without strikes)
- */
 public record AbyssWeatherSettings(boolean clouds, boolean precipitation, boolean rain, boolean thunder, boolean lightning) {
-
-    /** Vanilla behaviour: everything on. */
+    /** Vanilla behaviour: everything on */
     public static final AbyssWeatherSettings DEFAULT = new AbyssWeatherSettings(true, true, true, true, true);
 
-    public AbyssWeatherSettings withClouds(boolean v)        { return new AbyssWeatherSettings(v, precipitation, rain, thunder, lightning); }
-    public AbyssWeatherSettings withPrecipitation(boolean v) { return new AbyssWeatherSettings(clouds, v, rain, thunder, lightning); }
-    public AbyssWeatherSettings withRain(boolean v)          { return new AbyssWeatherSettings(clouds, precipitation, v, thunder, lightning); }
-    public AbyssWeatherSettings withThunder(boolean v)       { return new AbyssWeatherSettings(clouds, precipitation, rain, v, lightning); }
-    public AbyssWeatherSettings withLightning(boolean v)     { return new AbyssWeatherSettings(clouds, precipitation, rain, thunder, v); }
+
+
+    public AbyssWeatherSettings withClouds(boolean v) {
+        return new AbyssWeatherSettings(v, precipitation, rain, thunder, lightning);
+    }
+
+    public AbyssWeatherSettings withPrecipitation(boolean v) {
+        return new AbyssWeatherSettings(clouds, v, rain, thunder, lightning);
+    }
+
+    public AbyssWeatherSettings withRain(boolean v) {
+        return new AbyssWeatherSettings(clouds, precipitation, v, thunder, lightning);
+    }
+
+    public AbyssWeatherSettings withThunder(boolean v) {
+        return new AbyssWeatherSettings(clouds, precipitation, rain, v, lightning);
+    }
+
+    public AbyssWeatherSettings withLightning(boolean v) {
+        return new AbyssWeatherSettings(clouds, precipitation, rain, thunder, v);
+    }
 
     public void write(FriendlyByteBuf buf) {
-        buf.writeBoolean(clouds); buf.writeBoolean(precipitation);
-        buf.writeBoolean(rain); buf.writeBoolean(thunder); buf.writeBoolean(lightning);
+        buf.writeBoolean(clouds);
+        buf.writeBoolean(precipitation);
+        buf.writeBoolean(rain);
+        buf.writeBoolean(thunder);
+        buf.writeBoolean(lightning);
     }
 
     public static AbyssWeatherSettings read(FriendlyByteBuf buf) {
-        return new AbyssWeatherSettings(buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean());
+        return new AbyssWeatherSettings(buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
+                buf.readBoolean(), buf.readBoolean());
     }
 
     public JsonObject toJson() {

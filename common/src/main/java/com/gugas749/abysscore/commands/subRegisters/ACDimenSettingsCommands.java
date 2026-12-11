@@ -21,9 +21,8 @@ import net.minecraft.world.level.GameRules;
 import java.util.ArrayList;
 import java.util.List;
 
-
 public class ACDimenSettingsCommands {
-    // All boolean gamerules for tab completion
+    // Boolean gamerules for tab completion
     private static final List<String> BOOL_GAMERULES = List.of(
             "doFireTick", "mobGriefing", "keepInventory", "doMobSpawning",
             "doMobLoot", "doTileDrops", "commandBlockOutput", "naturalRegeneration",
@@ -36,11 +35,13 @@ public class ACDimenSettingsCommands {
             "pvp", "sendCommandFeedback", "reducedDebugInfo"
     );
 
-    // All integer gamerules for tab completion
+    // Integer gamerules for tab completion
     private static final List<String> INT_GAMERULES = List.of(
             "randomTickSpeed", "spawnRadius", "maxEntityCramming",
             "maxCommandChainLength", "playersSleepingPercentage"
     );
+
+
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
@@ -55,12 +56,10 @@ public class ACDimenSettingsCommands {
                                                         getAllLoadedDimKeys(ctx.getSource().getServer()), builder
                                                 ))
 
-                                                // list gamerules for this dimension
                                                 .then(Commands.literal("list")
                                                         .executes(ACDimenSettingsCommands::executeList)
                                                 )
 
-                                                // set a boolean gamerule
                                                 .then(Commands.literal("set")
                                                         .then(Commands.argument("gamerule", StringArgumentType.word())
                                                                 .suggests((ctx, builder) -> {
@@ -69,12 +68,10 @@ public class ACDimenSettingsCommands {
                                                                     return SharedSuggestionProvider.suggest(all, builder);
                                                                 })
 
-                                                                // bool value
                                                                 .then(Commands.argument("bool_value", BoolArgumentType.bool())
                                                                         .executes(ACDimenSettingsCommands::executeSetBool)
                                                                 )
 
-                                                                // int value
                                                                 .then(Commands.argument("int_value", IntegerArgumentType.integer(0))
                                                                         .executes(ACDimenSettingsCommands::executeSetInt)
                                                                 )
@@ -84,11 +81,11 @@ public class ACDimenSettingsCommands {
                                 )
                         )
         );
-
-        Constants.LOG.info("[AbyssCore] Registered: /abysscore dimen settings <dim> <list|set>");
     }
 
-    // -- list ------------------------------------------------------------------
+
+
+    // list
 
     private static int executeList(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -101,13 +98,12 @@ public class ACDimenSettingsCommands {
         }
 
         source.sendSuccess(
-                () -> Component.literal("§1[AbyssCore] §fGamerules for §e" + dimId + "§f:"),
+                () -> Component.literal("\u00a71[AbyssCore] \u00a7fGamerules for \u00a7e" + dimId + "\u00a7f:"),
                 false
         );
 
         GameRules rules = level.getGameRules();
 
-        // Visit all gamerule keys and display their current value for this dimension
         GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
             @Override
             public <T extends GameRules.Value<T>> void visit(
@@ -123,7 +119,9 @@ public class ACDimenSettingsCommands {
         return 1;
     }
 
-    // -- set bool --------------------------------------------------------------
+
+
+    // set bool
 
     private static int executeSetBool(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -137,7 +135,6 @@ public class ACDimenSettingsCommands {
             return 0;
         }
 
-        // Find the gamerule key by name and set it
         boolean[] found = {false};
         GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
             @Override
@@ -148,8 +145,8 @@ public class ACDimenSettingsCommands {
                     found[0] = true;
                     source.sendSuccess(
                             () -> Component.literal(
-                                    "§e[AbyssCore] §fSet §e" + ruleName + "§f to §a" + value
-                                            + "§f in §e" + dimId + "§f only."
+                                    "\u00a7e[AbyssCore] \u00a7fSet \u00a7e" + ruleName + "\u00a7f to \u00a7a" + value
+                                            + "\u00a7f in \u00a7e" + dimId + "\u00a7f only."
                             ),
                             true
                     );
@@ -169,7 +166,9 @@ public class ACDimenSettingsCommands {
         return 1;
     }
 
-    // -- set int ---------------------------------------------------------------
+
+
+    // set int
 
     private static int executeSetInt(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -193,8 +192,8 @@ public class ACDimenSettingsCommands {
                     found[0] = true;
                     source.sendSuccess(
                             () -> Component.literal(
-                                    "§e[AbyssCore] §fSet §e" + ruleName + "§f to §a" + value
-                                            + "§f in §e" + dimId + "§f only."
+                                    "\u00a7e[AbyssCore] \u00a7fSet \u00a7e" + ruleName + "\u00a7f to \u00a7a" + value
+                                            + "\u00a7f in \u00a7e" + dimId + "\u00a7f only."
                             ),
                             true
                     );
@@ -214,12 +213,16 @@ public class ACDimenSettingsCommands {
         return 1;
     }
 
-    // -- Helpers ---------------------------------------------------------------
+
+
+    // Helpers
 
     private static ServerLevel findLevel(MinecraftServer server, String dimArg) {
         for (ServerLevel level : server.getAllLevels()) {
             String key = level.dimension().location().toString();
-            if (key.equals(dimArg)) return level;
+            if (key.equals(dimArg)) {
+                return level;
+            }
         }
         return null;
     }

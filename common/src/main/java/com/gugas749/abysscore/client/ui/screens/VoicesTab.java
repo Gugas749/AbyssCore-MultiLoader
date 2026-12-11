@@ -23,13 +23,7 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-/**
- * Voices tab of the AbyssCore menu: send screen whispers to everyone or one player - the text (or random built-in
- * whispers), how many, colour, size, how long they stay, the gap between them and the sound.
- */
 public class VoicesTab implements AbyssTab {
-
-    /** A row of the target list; uuid null = everyone. */
     public record Target(UUID uuid, String name) {}
 
     // Editor state survives closing the menu while the game runs
@@ -53,15 +47,23 @@ public class VoicesTab implements AbyssTab {
         return Component.translatable("gui.abysscore.voices." + key, args);
     }
 
-    /** The spec the editor describes. Several lines in the text field are separated with '|'. */
+    /** What the editor describes. '|' separates several lines */
     public static AbyssVoiceSpec spec() {
         List<String> lines = new ArrayList<>();
-        for (String s : text.split("\\|")) if (!s.isBlank()) lines.add(s.trim());
-        float min = randomSize ? size * 0.65f : size, max = randomSize ? size * 1.45f : size;
+        for (String s : text.split("\\|")) {
+            if (!s.isBlank()) {
+                lines.add(s.trim());
+            }
+        }
+        float min = randomSize ? size * 0.65f : size;
+        float max = randomSize ? size * 1.45f : size;
         return new AbyssVoiceSpec(lines, count, color, lifeTicks, min, max, interval, sound);
     }
 
-    @Override public Component title() { return Component.literal("✧ ").append(tr("tab")); }
+    @Override
+    public Component title() {
+        return Component.literal("\u2727 ").append(tr("tab"));
+    }
 
     @Override
     public void init(TabContext ctx) {
@@ -70,11 +72,20 @@ public class VoicesTab implements AbyssTab {
         List<Target> targets = new ArrayList<>();
         targets.add(new Target(null, tr("everyone").getString()));
         targets.addAll(players.get());
-        if (selected != null && targets.stream().noneMatch(t -> selected.equals(t.uuid()))) selected = null;
+        if (selected != null && targets.stream().noneMatch(t -> selected.equals(t.uuid()))) {
+            selected = null;
+        }
 
         AbyssScrollList<Target> list = ctx.add(new AbyssScrollList<Target>(ctx.x, ctx.y + 10, listW, ctx.height - 10, 13,
-                (g, t, x, y, w, h, hover, sel) -> g.drawString(font, AbyssDraw.trimmed(font, Component.literal(t.name()), w - 2),
-                        x, y + 3, sel ? AbyssTheme.TEXT_BRIGHT : t.uuid() == null ? AbyssTheme.ACCENT : AbyssTheme.TEXT, false)));
+                (g, t, x, y, w, h, hover, sel) -> {
+                    int textColor = AbyssTheme.TEXT;
+                    if (sel) {
+                        textColor = AbyssTheme.TEXT_BRIGHT;
+                    } else if (t.uuid() == null) {
+                        textColor = AbyssTheme.ACCENT;
+                    }
+                    g.drawString(font, AbyssDraw.trimmed(font, Component.literal(t.name()), w - 2), x, y + 3, textColor, false);
+                }));
         list.setItems(targets);
         list.setSelected(targets.stream().filter(t -> Objects.equals(t.uuid(), selected)).findFirst().orElse(targets.get(0)));
         list.onSelect(t -> selected = t.uuid());
@@ -97,7 +108,9 @@ public class VoicesTab implements AbyssTab {
         hex.setResponder(s -> {
             String t = s.trim().startsWith("#") ? s.trim().substring(1) : s.trim();
             if (t.length() == 6) {
-                try { color = Integer.parseInt(t, 16); } catch (NumberFormatException ignored) { /* still typing */ }
+                try {
+                    color = Integer.parseInt(t, 16);
+                } catch (NumberFormatException ignored) { /* still typing */ }
             }
         });
         ctx.add(new AbyssSlider(x + half + 4, ctx.y + 70, half, (lifeTicks - 20) / 280.0,
@@ -126,7 +139,7 @@ public class VoicesTab implements AbyssTab {
                 b -> AbyssNetwork.sendToServer(new VoiceSendPacket(selected, spec()))));
     }
 
-    /** Colour presets: AbyssMagic's whisper purple, blood, void violet, pale, ember, sickly green. */
+    /** Colour presets: AbyssMagic's whisper purple, blood, void violet, pale, ember, sickly green */
     private static final int[] PRESETS = {0x5A1488, 0xC0182E, 0x9B6BFF, 0xE8E0F0, 0xFF6A1F, 0x7CD957};
 
     @Override
@@ -136,9 +149,14 @@ public class VoicesTab implements AbyssTab {
         AbyssDraw.sectionTitle(g, font, tr("targets"), ctx.x, ctx.y);
         AbyssDraw.sectionTitle(g, font, tr("message"), x, ctx.y);
         g.drawString(font, tr("lines_hint"), x, ctx.y + 34, AbyssTheme.TEXT_DIM, false);
-        Component target = tr("target", selected == null ? tr("everyone")
-                : Component.literal(players.get().stream().filter(t -> selected.equals(t.uuid())).map(Target::name)
-                        .findFirst().orElse("?")));
+        Component targetName = tr("everyone");
+        if (selected != null) {
+            targetName = Component.literal(players.get().stream()
+                    .filter(t -> selected.equals(t.uuid()))
+                    .map(Target::name)
+                    .findFirst().orElse("?"));
+        }
+        Component target = tr("target", targetName);
         g.drawString(font, target, x, ctx.y + ctx.height - AbyssButton.HEIGHT - 12, AbyssTheme.TEXT, false);
     }
 
@@ -150,7 +168,9 @@ public class VoicesTab implements AbyssTab {
         for (int i = 0; i < PRESETS.length; i++) {
             int bx = x + half + 4 + i * 18, y = ctx.y + 118;
             g.fill(bx + 3, y + 4, bx + 13, y + 16, 0xFF000000 | PRESETS[i]);
-            if (PRESETS[i] == color) AbyssDraw.outline(g, bx, y, 16, 20, AbyssTheme.ACCENT);
+            if (PRESETS[i] == color) {
+                AbyssDraw.outline(g, bx, y, 16, 20, AbyssTheme.ACCENT);
+            }
         }
     }
 }

@@ -1,6 +1,5 @@
 package com.gugas749.abysscore.commands.subRegisters;
 
-import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
 import com.gugas749.abysscore.api.sky.AbyssSky;
@@ -25,21 +24,11 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Collection;
 
-/**
- * /abysscore sky ...   (ADMIN)
- *   panel                                              - open the sky panel
- *   presets                                            - list the presets
- *   player <targets> preset <name> [seconds]           - personal sky (0 / none = until cleared)
- *   player <targets> color <RRGGBB> [strength] [seconds]
- *   player <targets> clear
- *   dimension <dimension> preset <name>                - saved dimension sky
- *   dimension <dimension> color <RRGGBB> [strength]
- *   dimension <dimension> clear
- */
 public class ACSkyCommands {
-
     private static final SuggestionProvider<CommandSourceStack> PRESETS =
             (ctx, b) -> SharedSuggestionProvider.suggest(AbyssSky.presets().keySet(), b);
+
+
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("abysscore")
@@ -59,7 +48,8 @@ public class ACSkyCommands {
                                                 .then(Commands.argument("name", StringArgumentType.word()).suggests(PRESETS)
                                                         .executes(ctx -> playerPreset(ctx, 0))
                                                         .then(Commands.argument("seconds", IntegerArgumentType.integer(0, 86400))
-                                                                .executes(ctx -> playerPreset(ctx, IntegerArgumentType.getInteger(ctx, "seconds"))))))
+                                                                .executes(ctx -> playerPreset(ctx,
+                                                                        IntegerArgumentType.getInteger(ctx, "seconds"))))))
                                         .then(Commands.literal("color")
                                                 .then(colorArgs(true)))
                                         .then(Commands.literal("clear").executes(ACSkyCommands::playerClear))))
@@ -74,11 +64,9 @@ public class ACSkyCommands {
                                         .then(Commands.literal("clear").executes(ACSkyCommands::dimensionClear))))
                 )
         );
-
-        Constants.LOG.info("[AbyssCore] Registered: /abysscore sky <panel|presets|player|dimension>");
     }
 
-    /** <RRGGBB> [strength] (+ [seconds] for players). */
+    /** <RRGGBB> [strength] (+ [seconds] for players) */
     private static ArgumentBuilder<CommandSourceStack, ?> colorArgs(boolean player) {
         var strength = Commands.argument("strength", FloatArgumentType.floatArg(0, 1))
                 .executes(ctx -> color(ctx, player, FloatArgumentType.getFloat(ctx, "strength"), 0));
@@ -92,7 +80,9 @@ public class ACSkyCommands {
                 .then(strength);
     }
 
-    // -- Handlers -------------------------------------------------------------
+
+
+    // Handlers
 
     private static int listPresets(CommandContext<CommandSourceStack> ctx) {
         String names = String.join(", ", AbyssSky.presets().keySet());
@@ -104,17 +94,22 @@ public class ACSkyCommands {
     private static AbyssSkySpec presetOrFail(CommandContext<CommandSourceStack> ctx) {
         String name = StringArgumentType.getString(ctx, "name");
         AbyssSkySpec spec = AbyssSky.preset(name);
-        if (spec == null) ctx.getSource().sendFailure(Component.translatable("command.abysscore.sky.no_preset", name));
+        if (spec == null) {
+            ctx.getSource().sendFailure(Component.translatable("command.abysscore.sky.no_preset", name));
+        }
         return spec;
     }
 
     private static int playerPreset(CommandContext<CommandSourceStack> ctx, int seconds) throws CommandSyntaxException {
         AbyssSkySpec spec = presetOrFail(ctx);
-        if (spec == null) return 0;
+        if (spec == null) {
+            return 0;
+        }
         return applyToPlayers(ctx, spec, seconds);
     }
 
-    private static int applyToPlayers(CommandContext<CommandSourceStack> ctx, AbyssSkySpec spec, int seconds) throws CommandSyntaxException {
+    private static int applyToPlayers(CommandContext<CommandSourceStack> ctx, AbyssSkySpec spec, int seconds)
+            throws CommandSyntaxException {
         Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
         AbyssSky.set(targets, spec, seconds * 20);
         ctx.getSource().sendSuccess(() -> Component.translatable("command.abysscore.sky.player_set",
@@ -124,7 +119,9 @@ public class ACSkyCommands {
 
     private static int playerClear(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
-        for (ServerPlayer p : targets) AbyssSky.clear(p);
+        for (ServerPlayer p : targets) {
+            AbyssSky.clear(p);
+        }
         ctx.getSource().sendSuccess(() -> Component.translatable("command.abysscore.sky.player_clear",
                 String.valueOf(targets.size())), true);
         return targets.size();
@@ -159,9 +156,12 @@ public class ACSkyCommands {
     private static int setDimension(CommandContext<CommandSourceStack> ctx, AbyssSkySpec spec) throws CommandSyntaxException {
         ResourceLocation dim = DimensionArgument.getDimension(ctx, "dimension").dimension().location();
         AbyssSky.setDimension(ctx.getSource().getServer(), dim, spec);
-        ctx.getSource().sendSuccess(() -> spec == null
-                ? Component.translatable("command.abysscore.sky.dimension_clear", dim.toString())
-                : Component.translatable("command.abysscore.sky.dimension_set", dim.toString(), AbyssSkySpec.hex(spec.sky())), true);
+        ctx.getSource().sendSuccess(() -> {
+            if (spec == null) {
+                return Component.translatable("command.abysscore.sky.dimension_clear", dim.toString());
+            }
+            return Component.translatable("command.abysscore.sky.dimension_set", dim.toString(), AbyssSkySpec.hex(spec.sky()));
+        }, true);
         return 1;
     }
 }

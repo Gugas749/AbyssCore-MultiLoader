@@ -3,7 +3,6 @@ package com.gugas749.abysscore.features.dimen;
 import com.google.gson.JsonObject;
 
 public class ACDimensionData {
-
     public enum State {
         PENDING_CREATE,
         LOADED,
@@ -25,7 +24,9 @@ public class ACDimensionData {
         }
     }
 
-    // -- Fields ----------------------------------------------------------------
+
+
+    // Fields
 
     public String name;
     public String displayName;
@@ -33,16 +34,18 @@ public class ACDimensionData {
     public long seed;
     public State state;
 
-    // -- Options (editable after creation) ------------------------------------
-
+    // Options (editable after creation)
     public boolean generateStructures = true;
     public String  difficulty         = "normal";  // peaceful, easy, normal, hard
     public boolean spawnMobs          = true;
     public boolean spawnAnimals       = true;
 
-    // -- Constructors ----------------------------------------------------------
 
-    public ACDimensionData() {}
+
+    // Constructors
+
+    public ACDimensionData() {
+    }
 
     public ACDimensionData(String name, String displayName, Style style, long seed) {
         this.name        = name;
@@ -52,7 +55,9 @@ public class ACDimensionData {
         this.state       = State.PENDING_CREATE;
     }
 
-    // -- Serialization ---------------------------------------------------------
+
+
+    // Serialization
 
     public JsonObject toJson() {
         JsonObject obj = new JsonObject();

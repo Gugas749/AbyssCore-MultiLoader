@@ -1,6 +1,5 @@
 package com.gugas749.abysscore.commands.subRegisters;
 
-import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
 import com.gugas749.abysscore.features.vanish.ACVanishExtras;
@@ -23,19 +22,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.UUID;
 
-/**
- * /abysscore vanish                          toggle yourself
- * /abysscore vanish on | off                 set yourself
- * /abysscore vanish toggle <players>         toggle other players
- * /abysscore vanish list                     who is vanished
- * /abysscore vanish option                   your options
- * /abysscore vanish option <name> [true|false]   flip or set one option
- * /abysscore vanish teamvisibility           teammates can / can't see vanished players
- * /abysscore vanish show|hide <player>       per-player exception for YOU
- * /abysscore vanish clearexceptions | status
- */
 public class ACVanishCommands {
-
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("abysscore")
@@ -77,16 +64,18 @@ public class ACVanishCommands {
                     .then(Commands.literal("status").executes(ACVanishCommands::executeStatus))
                 )
         );
-
-        Constants.LOG.info("[AbyssCore] Registered: /abysscore vanish <on|off|toggle|list|option|teamvisibility|show|hide|clearexceptions|status>");
     }
 
-    // -- Toggle ----------------------------------------------------------------
 
-    /** value null = toggle. The player gets the CHAT_NOTICE message from VanishManager. */
+
+    // Toggle
+
+    /** value null = toggle. The player gets the CHAT_NOTICE message from VanishManager */
     private static int setSelf(CommandContext<CommandSourceStack> ctx, Boolean value) {
         ServerPlayer self = playerOrFail(ctx.getSource());
-        if (self == null) return 0;
+        if (self == null) {
+            return 0;
+        }
         boolean target = value != null ? value : !VanishManager.isVanished(self.getUUID());
         VanishManager.setVanished(self, target);
         return 1;
@@ -103,7 +92,9 @@ public class ACVanishCommands {
         return targets.size();
     }
 
-    // -- List ------------------------------------------------------------------
+
+
+    // List
 
     private static int executeList(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -115,34 +106,46 @@ public class ACVanishCommands {
         source.sendSuccess(() -> Component.translatable("message.abysscore.vanish.list_header", vanished.size()), false);
         for (UUID uuid : vanished) {
             ServerPlayer p = source.getServer().getPlayerList().getPlayer(uuid);
-            Component line = p != null
-                    ? Component.literal("  - ").append(Component.literal(p.getName().getString()).withStyle(ChatFormatting.WHITE))
-                    : Component.literal("  - " + uuid + " ").append(Component.translatable("message.abysscore.vanish.offline").withStyle(ChatFormatting.DARK_GRAY));
+            Component line;
+            if (p != null) {
+                line = Component.literal("  - ")
+                        .append(Component.literal(p.getName().getString()).withStyle(ChatFormatting.WHITE));
+            } else {
+                line = Component.literal("  - " + uuid + " ")
+                        .append(Component.translatable("message.abysscore.vanish.offline").withStyle(ChatFormatting.DARK_GRAY));
+            }
             source.sendSuccess(() -> line, false);
         }
         return vanished.size();
     }
 
-    // -- Options ---------------------------------------------------------------
+
+
+    // Options
 
     private static int executeListOptions(CommandContext<CommandSourceStack> ctx) {
         ServerPlayer self = playerOrFail(ctx.getSource());
-        if (self == null) return 0;
+        if (self == null) {
+            return 0;
+        }
         ctx.getSource().sendSuccess(() -> Component.translatable("message.abysscore.vanish.options_header"), false);
         for (VanishOption option : VanishOption.values()) {
             boolean on = VanishManager.getOption(self.getUUID(), option);
             Component line = Component.literal("  " + option.id() + ": ").withStyle(ChatFormatting.GRAY)
                     .append(onOff(on))
-                    .append(Component.literal("  ").append(Component.translatable(option.descriptionKey())).withStyle(ChatFormatting.DARK_GRAY));
+                    .append(Component.literal("  ").append(Component.translatable(option.descriptionKey()))
+                            .withStyle(ChatFormatting.DARK_GRAY));
             ctx.getSource().sendSuccess(() -> line, false);
         }
         return 1;
     }
 
-    /** value null = flip the current value. */
+    /** value null = flip the current value */
     private static int executeOption(CommandContext<CommandSourceStack> ctx, Boolean value) {
         ServerPlayer self = playerOrFail(ctx.getSource());
-        if (self == null) return 0;
+        if (self == null) {
+            return 0;
+        }
 
         String name = StringArgumentType.getString(ctx, "name");
         VanishOption option = VanishOption.byId(name);
@@ -157,7 +160,9 @@ public class ACVanishCommands {
         return 1;
     }
 
-    // -- Team visibility -------------------------------------------------------
+
+
+    // Team visibility
 
     private static int executeTeamVisibility(CommandContext<CommandSourceStack> ctx) {
         boolean nowEnabled = ACVanishExtras.toggleTeamVisibility(ctx.getSource().getServer());
@@ -166,21 +171,28 @@ public class ACVanishCommands {
         return 1;
     }
 
-    // -- Exceptions ------------------------------------------------------------
 
-    /** show = true -> /vanish show, false -> /vanish hide. Both are about YOU (the sender). */
+
+    // Exceptions
+
+    /** show = true -> /vanish show, false -> /vanish hide. Both are about YOU (the sender) */
     private static int executeException(CommandContext<CommandSourceStack> ctx, boolean show) {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer self = playerOrFail(source);
-        if (self == null) return 0;
+        if (self == null) {
+            return 0;
+        }
         try {
             ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
             if (target.equals(self)) {
                 source.sendFailure(Component.translatable("message.abysscore.vanish.cannot_target_self"));
                 return 0;
             }
-            if (show) ACVanishExtras.showTo(self.getUUID(), target.getUUID(), source.getServer());
-            else ACVanishExtras.hideTo(self.getUUID(), target.getUUID(), source.getServer());
+            if (show) {
+                ACVanishExtras.showTo(self.getUUID(), target.getUUID(), source.getServer());
+            } else {
+                ACVanishExtras.hideTo(self.getUUID(), target.getUUID(), source.getServer());
+            }
             source.sendSuccess(() -> Component.translatable(
                     show ? "message.abysscore.vanish.shown_to" : "message.abysscore.vanish.hidden_from",
                     target.getName().getString()), false);
@@ -193,7 +205,9 @@ public class ACVanishCommands {
 
     private static int executeClear(CommandContext<CommandSourceStack> ctx) {
         ServerPlayer self = playerOrFail(ctx.getSource());
-        if (self == null) return 0;
+        if (self == null) {
+            return 0;
+        }
         ACVanishExtras.clearExceptions(self.getUUID(), ctx.getSource().getServer());
         ctx.getSource().sendSuccess(() -> Component.translatable("message.abysscore.vanish.exceptions_cleared"), false);
         return 1;
@@ -202,12 +216,16 @@ public class ACVanishCommands {
     private static int executeStatus(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer self = playerOrFail(source);
-        if (self == null) return 0;
+        if (self == null) {
+            return 0;
+        }
 
-        source.sendSuccess(() -> Component.translatable(VanishManager.isVanished(self.getUUID())
-                ? "message.abysscore.vanish.status_vanished" : "message.abysscore.vanish.status_visible"), false);
-        source.sendSuccess(() -> Component.translatable(ACVanishExtras.isTeamVisibilityEnabled()
-                ? "message.abysscore.vanish.team_status_on" : "message.abysscore.vanish.team_status_off"), false);
+        boolean vanished = VanishManager.isVanished(self.getUUID());
+        String statusKey = vanished ? "message.abysscore.vanish.status_vanished" : "message.abysscore.vanish.status_visible";
+        source.sendSuccess(() -> Component.translatable(statusKey), false);
+        boolean team = ACVanishExtras.isTeamVisibilityEnabled();
+        String teamKey = team ? "message.abysscore.vanish.team_status_on" : "message.abysscore.vanish.team_status_off";
+        source.sendSuccess(() -> Component.translatable(teamKey), false);
 
         var shownTo    = ACVanishExtras.getShownTo(self.getUUID());
         var hiddenFrom = ACVanishExtras.getHiddenFrom(self.getUUID());
@@ -222,10 +240,14 @@ public class ACVanishCommands {
         return 1;
     }
 
-    // -- Helpers ---------------------------------------------------------------
+
+
+    // Helpers
 
     private static ServerPlayer playerOrFail(CommandSourceStack source) {
-        if (source.getEntity() instanceof ServerPlayer player) return player;
+        if (source.getEntity() instanceof ServerPlayer player) {
+            return player;
+        }
         source.sendFailure(Component.translatable("message.abysscore.vanish.player_only"));
         return null;
     }

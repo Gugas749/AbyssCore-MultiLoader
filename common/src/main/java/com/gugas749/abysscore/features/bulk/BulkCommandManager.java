@@ -14,12 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
-/**
- * Stores bulk command definitions in a JSON file:
- *   <game_dir>/config/abysscore_bulk_commands.json
- */
 public class BulkCommandManager {
-
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path SAVE_PATH =
         Services.PLATFORM.getConfigDir().resolve("abysscore/abysscore_bulk_commands.json");
@@ -27,7 +22,9 @@ public class BulkCommandManager {
     // name -> BulkCommandData
     private static final Map<String, BulkCommandData> commands = new LinkedHashMap<>();
 
-    // -- Load / Save ----------------------------------------------------------
+
+
+    // Load / Save
 
     public static void load() {
         commands.clear();
@@ -65,10 +62,14 @@ public class BulkCommandManager {
         }
     }
 
-    // -- CRUD -----------------------------------------------------------------
+
+
+    // Crud
 
     public static boolean add(BulkCommandData data) {
-        if (commands.containsKey(data.name.toLowerCase())) return false;
+        if (commands.containsKey(data.name.toLowerCase())) {
+            return false;
+        }
         commands.put(data.name.toLowerCase(), data);
         save();
         return true;
@@ -76,7 +77,9 @@ public class BulkCommandManager {
 
     public static boolean remove(String name) {
         boolean removed = commands.remove(name.toLowerCase()) != null;
-        if (removed) save();
+        if (removed) {
+            save();
+        }
         return removed;
     }
 

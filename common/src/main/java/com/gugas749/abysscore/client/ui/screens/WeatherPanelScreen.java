@@ -7,9 +7,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-/** Standalone weather panel (/abysscore weather panel, ADMIN): the same tab as in the AbyssCore menu. */
 public class WeatherPanelScreen extends AbyssPanelScreen {
-
     public WeatherPanelScreen() {
         super(Component.translatable("gui.abysscore.weather.title"));
     }
@@ -19,7 +17,18 @@ public class WeatherPanelScreen extends AbyssPanelScreen {
         tabs.add(new WeatherTab());
     }
 
-    @Override protected int panelWidth()  { return 300; }
-    @Override protected int panelHeight() { return 238; }
-    @Override protected AbyssPermissionLevel requiredLevel() { return AbyssPermissionLevel.ADMIN; }
+    @Override
+    protected int panelWidth() {
+        return 300;
+    }
+
+    @Override
+    protected int panelHeight() {
+        return 238;
+    }
+
+    @Override
+    protected AbyssPermissionLevel requiredLevel() {
+        return AbyssPermissionLevel.ADMIN;
+    }
 }

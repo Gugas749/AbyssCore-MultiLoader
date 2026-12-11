@@ -1,6 +1,5 @@
 package com.gugas749.abysscore.commands.subRegisters;
 
-import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
 import com.gugas749.abysscore.api.weather.AbyssWeather;
@@ -18,18 +17,7 @@ import net.minecraft.network.chat.Component;
 import java.util.Locale;
 import java.util.function.BiFunction;
 
-/**
- * /abysscore weather ...   (ADMIN)
- *   panel                                    - open the weather panel
- *   status                                   - rules, cycle and the weather now
- *   set <clear|rain|thunder> [seconds]       - the weather now (no seconds = random length)
- *   cycle <true|false>                       - the doWeatherCycle game rule
- *   rain|thunder|lightning <true|false>      - what may happen
- *   clouds|precipitation <true|false>        - what every player sees
- *   reset                                    - everything back to vanilla
- */
 public class ACWeatherCommands {
-
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("abysscore")
                 .then(Commands.literal("weather")
@@ -62,8 +50,6 @@ public class ACWeatherCommands {
                         }))
                 )
         );
-
-        Constants.LOG.info("[AbyssCore] Registered: /abysscore weather <panel|status|set|cycle|rain|thunder|lightning|clouds|precipitation|reset>");
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> type(AbyssWeather.Type type) {
@@ -103,7 +89,8 @@ public class ACWeatherCommands {
         var server = ctx.getSource().getServer();
         AbyssWeatherSettings s = AbyssWeather.settings();
         ctx.getSource().sendSuccess(() -> Component.translatable("command.abysscore.weather.status",
-                Component.translatable("gui.abysscore.weather.type." + AbyssWeather.current(server).name().toLowerCase(Locale.ROOT)),
+                Component.translatable("gui.abysscore.weather.type."
+                        + AbyssWeather.current(server).name().toLowerCase(Locale.ROOT)),
                 String.valueOf(AbyssWeather.remainingTicks(server) / 20),
                 onOff(AbyssWeather.weatherCycle(server)), onOff(s.rain()), onOff(s.thunder()), onOff(s.lightning()),
                 onOff(s.clouds()), onOff(s.precipitation())), false);

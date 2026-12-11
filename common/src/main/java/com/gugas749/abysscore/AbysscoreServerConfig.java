@@ -3,7 +3,6 @@ package com.gugas749.abysscore;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
-import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
 import com.gugas749.abysscore.platform.Services;
 
@@ -16,20 +15,39 @@ public class AbysscoreServerConfig {
     private static final Path CONFIG_FILE =
             Services.PLATFORM.getConfigDir().resolve("abysscore/abysscore-server.json");
 
-    // -- Values with defaults --------------------------------------------------
+
+
+    // Values with defaults
+
     private static boolean chatLockEnabled    = false;
     private static boolean helpWebhookEnabled = false;
     private static String  helpWebhookUrl     = "";
     // Who can see vanished players: PLAYER, MODERATOR or ADMIN (ADMIN = op level 2)
     private static AbyssPermissionLevel vanishSeeLevel = AbyssPermissionLevel.ADMIN;
 
-    // -- Getters ---------------------------------------------------------------
-    public static boolean isChatLockEnabled()    { return chatLockEnabled; }
-    public static boolean isHelpWebhookEnabled() { return helpWebhookEnabled; }
-    public static String  getHelpWebhookUrl()    { return helpWebhookUrl; }
-    public static AbyssPermissionLevel getVanishSeeLevel() { return vanishSeeLevel; }
 
-    // -- Load / Save -----------------------------------------------------------
+
+    // Getters
+
+    public static boolean isChatLockEnabled() {
+        return chatLockEnabled;
+    }
+
+    public static boolean isHelpWebhookEnabled() {
+        return helpWebhookEnabled;
+    }
+
+    public static String getHelpWebhookUrl() {
+        return helpWebhookUrl;
+    }
+
+    public static AbyssPermissionLevel getVanishSeeLevel() {
+        return vanishSeeLevel;
+    }
+
+
+
+    // Load / Save
 
     public static void load() {
         try {
@@ -45,14 +63,19 @@ public class AbysscoreServerConfig {
 
         try (Reader reader = Files.newBufferedReader(CONFIG_FILE)) {
             JsonObject obj = GSON.fromJson(reader, JsonObject.class);
-            if (obj == null) return;
+            if (obj == null) {
+                return;
+            }
 
-            if (obj.has("chat_lock_enabled"))
+            if (obj.has("chat_lock_enabled")) {
                 chatLockEnabled = obj.get("chat_lock_enabled").getAsBoolean();
-            if (obj.has("help_webhook_enabled"))
+            }
+            if (obj.has("help_webhook_enabled")) {
                 helpWebhookEnabled = obj.get("help_webhook_enabled").getAsBoolean();
-            if (obj.has("help_webhook_url"))
+            }
+            if (obj.has("help_webhook_url")) {
                 helpWebhookUrl = obj.get("help_webhook_url").getAsString();
+            }
             if (obj.has("vanish_see_level")) {
                 try {
                     vanishSeeLevel = AbyssPermissionLevel.valueOf(obj.get("vanish_see_level").getAsString().toUpperCase());

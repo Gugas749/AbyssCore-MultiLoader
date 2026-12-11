@@ -20,7 +20,6 @@ import java.util.function.Function;
 
 @Mixin(PlayerList.class)
 public abstract class PlayerListVanishMixin {
-
     @ModifyVariable(method = "placeNewPlayer", at = @At("HEAD"), argsOnly = true)
     private ServerPlayer abysscore$joinStart(ServerPlayer player) {
         VanishMessages.push(player);

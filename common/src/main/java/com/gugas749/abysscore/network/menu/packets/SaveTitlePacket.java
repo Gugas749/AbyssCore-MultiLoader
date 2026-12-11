@@ -1,9 +1,6 @@
 package com.gugas749.abysscore.network.menu.packets;
 
 import com.gugas749.abysscore.api.network.AbyssPacketCodec;
-import com.gugas749.abysscore.Constants;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 
 public record SaveTitlePacket(
     String id,           // empty = create new
@@ -14,8 +11,6 @@ public record SaveTitlePacket(
     int stay,
     int fadeOut
 ) {
-
-
     public static final AbyssPacketCodec<SaveTitlePacket> CODEC = AbyssPacketCodec.of(
             (buf, pkt) -> {
                 buf.writeUtf(pkt.id());
@@ -31,5 +26,4 @@ public record SaveTitlePacket(
                     buf.readInt(), buf.readInt(), buf.readInt()
             )
     );
-
 }

@@ -8,9 +8,7 @@
     "vanish.ServerGamePacketListenerSendVanishMixin",
     "vanish.ServerLevelVanishMixin"
   ],
-  "client": [
-    "MixinTitleScreen"
-  ],
+  "client": [],
   "server": [],
   "injectors": {
     "defaultRequire": 1

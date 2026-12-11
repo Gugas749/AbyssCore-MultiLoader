@@ -10,11 +10,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Forge 1.20.1 copy of neoforge's ServerLevelVanishMixin (NO_TRIGGERS). */
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelVanishMixin {
-
-    @Inject(method = "gameEvent(Lnet/minecraft/world/level/gameevent/GameEvent;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/level/gameevent/GameEvent$Context;)V",
+    @Inject(method = "gameEvent(Lnet/minecraft/world/level/gameevent/GameEvent;Lnet/minecraft/world/phys/Vec3;"
+            + "Lnet/minecraft/world/level/gameevent/GameEvent$Context;)V",
             at = @At("HEAD"), cancellable = true)
     private void abysscore$noVibrations(GameEvent event, Vec3 pos, GameEvent.Context context, CallbackInfo ci) {
         if (VanishManager.isActive(context.sourceEntity(), VanishOption.NO_TRIGGERS)) {

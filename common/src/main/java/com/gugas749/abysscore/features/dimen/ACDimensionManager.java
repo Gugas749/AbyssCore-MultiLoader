@@ -15,16 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
-/**
- * STORAGE:
- *   config/abysscore_dimensions.json - registry of all managed dims and their state
- * DATAPACK:
- *   <world>/datapacks/abysscore_dims/data/abysscore/dimension/<name>.json
- *   <world>/datapacks/abysscore_dims/data/abysscore/worldgen/noise_settings/<name>.json
- *   <world>/datapacks/abysscore_dims/pack.mcmeta
- */
 public class ACDimensionManager {
-
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static final Path CONFIG_FILE =
@@ -36,9 +27,13 @@ public class ACDimensionManager {
     // Pending remove-confirmations: player UUID -> dimension name, expires after 30s
     private static final Map<UUID, PendingConfirm> pendingConfirms = new HashMap<>();
 
+
+
     private record PendingConfirm(String dimName, long expiresAt) {}
 
-    // -- Load / Save registry --------------------------------------------------
+
+
+    // Load / Save registry
 
     public static void load() {
         dimensions.clear();
@@ -70,7 +65,9 @@ public class ACDimensionManager {
         }
     }
 
-    // -- CRUD ------------------------------------------------------------------
+
+
+    // Crud
 
     public static Collection<ACDimensionData> getAll() {
         return Collections.unmodifiableCollection(dimensions.values());
@@ -85,7 +82,9 @@ public class ACDimensionManager {
     }
 
     public static boolean create(ACDimensionData data, MinecraftServer server) {
-        if (dimensions.containsKey(data.name)) return false;
+        if (dimensions.containsKey(data.name)) {
+            return false;
+        }
 
         try {
             writeDatapackFiles(data, server);
@@ -99,24 +98,20 @@ public class ACDimensionManager {
         }
     }
 
-    public static boolean update(String name, ACDimensionData updated) {
-        if (!dimensions.containsKey(name)) return false;
-        dimensions.put(name, updated);
-        save();
-        return true;
-    }
-
     public static boolean unload(String name, MinecraftServer server) {
         ACDimensionData data = dimensions.get(name);
-        if (data == null) return false;
-        if (data.state == ACDimensionData.State.UNLOADED) return false;
+        if (data == null) {
+            return false;
+        }
+        if (data.state == ACDimensionData.State.UNLOADED) {
+            return false;
+        }
 
-        // Eject all players from this dimension
         ejectPlayers(name, server);
 
         data.state = ACDimensionData.State.UNLOADED;
 
-        // Write a "disabled" marker file next to the dimension JSON
+        // Disabled marker file next to the dimension JSON
         try {
             Path disabledMarker = getDatapackDimPath(server)
                 .resolve(data.name + ".disabled");
@@ -133,8 +128,12 @@ public class ACDimensionManager {
 
     public static boolean load(String name, MinecraftServer server) {
         ACDimensionData data = dimensions.get(name);
-        if (data == null) return false;
-        if (data.state != ACDimensionData.State.UNLOADED) return false;
+        if (data == null) {
+            return false;
+        }
+        if (data.state != ACDimensionData.State.UNLOADED) {
+            return false;
+        }
 
         try {
             Path disabledMarker = getDatapackDimPath(server)
@@ -158,8 +157,12 @@ public class ACDimensionManager {
 
     public static boolean hasPendingConfirm(UUID playerUUID, String dimName) {
         PendingConfirm confirm = pendingConfirms.get(playerUUID);
-        if (confirm == null) return false;
-        if (!confirm.dimName().equals(dimName)) return false;
+        if (confirm == null) {
+            return false;
+        }
+        if (!confirm.dimName().equals(dimName)) {
+            return false;
+        }
         if (System.currentTimeMillis() > confirm.expiresAt()) {
             pendingConfirms.remove(playerUUID);
             return false;
@@ -169,9 +172,10 @@ public class ACDimensionManager {
 
     public static boolean confirmRemove(String name, MinecraftServer server) {
         ACDimensionData data = dimensions.get(name);
-        if (data == null) return false;
+        if (data == null) {
+            return false;
+        }
 
-        // Eject players first
         ejectPlayers(name, server);
 
         // Delete the datapack JSON so it won't register on next restart
@@ -190,7 +194,9 @@ public class ACDimensionManager {
         return true;
     }
 
-    // -- On-startup cleanup ----------------------------------------------------
+
+
+    // On-startup cleanup
 
     public static void onServerStarted(MinecraftServer server) {
         boolean changed = false;
@@ -198,14 +204,12 @@ public class ACDimensionManager {
         List<String> toRemove = new ArrayList<>();
         for (ACDimensionData data : dimensions.values()) {
             if (data.state == ACDimensionData.State.PENDING_REMOVE) {
-                // Check if the dim is actually gone from the server
                 boolean stillLoaded = isLoadedOnServer(data.name, server);
                 if (!stillLoaded) {
                     toRemove.add(data.name);
                     changed = true;
                 }
             } else if (data.state == ACDimensionData.State.PENDING_CREATE) {
-                // Check if it actually loaded
                 if (isLoadedOnServer(data.name, server)) {
                     data.state = ACDimensionData.State.LOADED;
                     changed = true;
@@ -214,15 +218,18 @@ public class ACDimensionManager {
         }
 
         toRemove.forEach(dimensions::remove);
-        if (changed) save();
+        if (changed) {
+            save();
+        }
     }
 
-    // -- Datapack writing ------------------------------------------------------
+
+
+    // Datapack writing
 
     private static void writeDatapackFiles(ACDimensionData data, MinecraftServer server) throws IOException {
         Path datapackRoot = getDatapackRoot(server);
 
-        // pack.mcmeta
         Path packMeta = datapackRoot.resolve("pack.mcmeta");
         if (!Files.exists(packMeta)) {
             Files.createDirectories(packMeta.getParent());
@@ -236,7 +243,6 @@ public class ACDimensionManager {
                 """);
         }
 
-        // Dimension JSON
         Path dimPath = getDatapackDimPath(server);
         Files.createDirectories(dimPath);
         Path dimFile = dimPath.resolve(data.name + ".json");
@@ -300,14 +306,15 @@ public class ACDimensionManager {
         };
     }
 
-    // -- Helpers ---------------------------------------------------------------
+
+
+    // Helpers
 
     private static void ejectPlayers(String dimName, MinecraftServer server) {
         String fullKey = "abysscore:" + dimName;
         server.getAllLevels().forEach(level -> {
             if (level.dimension().location().toString().equals(fullKey)) {
                 level.players().forEach(player -> {
-                    // Teleport to overworld spawn
                     net.minecraft.server.level.ServerLevel overworld = server.overworld();
                     player.teleportTo(
                         overworld,
@@ -330,7 +337,9 @@ public class ACDimensionManager {
     private static boolean isLoadedOnServer(String dimName, MinecraftServer server) {
         String fullKey = "abysscore:" + dimName;
         for (var level : server.getAllLevels()) {
-            if (level.dimension().location().toString().equals(fullKey)) return true;
+            if (level.dimension().location().toString().equals(fullKey)) {
+                return true;
+            }
         }
         return false;
     }

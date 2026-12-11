@@ -15,17 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * A scrollable list of any kind of item. You decide how a row looks:
- *
- *   AbyssScrollList<String> list = new AbyssScrollList<>(x, y, 200, 120, 12,
- *       (g, name, rx, ry, rw, rh, hovered, selected) ->
- *           g.drawString(font, name, rx, ry + 2, AbyssTheme.TEXT, true));
- *   list.setItems(playerNames);
- */
 public class AbyssScrollList<T> extends AbstractWidget {
-
-    /** Draws one row's content. (x, y, width, height) = the row's area. */
     @FunctionalInterface
     public interface RowRenderer<T> {
         void render(GuiGraphics g, T item, int x, int y, int width, int height, boolean hovered, boolean selected);
@@ -50,46 +40,87 @@ public class AbyssScrollList<T> extends AbstractWidget {
         this.renderer = renderer;
     }
 
-    // -- API --------------------------------------------------------------------
 
-    /** Replaces the items. The selection is kept if that item is still in the new list. */
+
+    // Api
+
+    /** Replaces the items. The selection is kept if that item is still in the new list */
     public AbyssScrollList<T> setItems(List<? extends T> newItems) {
         this.items = new ArrayList<>(newItems);
-        if (selected != null && !items.contains(selected)) selected = null;
+        if (selected != null && !items.contains(selected)) {
+            selected = null;
+        }
         scroll = Mth.clamp(scroll, 0, maxScroll());
         return this;
     }
 
-    public List<T> getItems() { return items; }
+    public List<T> getItems() {
+        return items;
+    }
 
-    @Nullable public T getSelected() { return selected; }
+    @Nullable
+    public T getSelected() {
+        return selected;
+    }
 
-    public AbyssScrollList<T> setSelected(@Nullable T item) { this.selected = item; return this; }
+    public AbyssScrollList<T> setSelected(@Nullable T item) {
+        this.selected = item;
+        return this;
+    }
 
-    public AbyssScrollList<T> onSelect(Consumer<T> onSelect) { this.onSelect = onSelect; return this; }
+    public AbyssScrollList<T> onSelect(Consumer<T> onSelect) {
+        this.onSelect = onSelect;
+        return this;
+    }
 
-    /** false = rows only highlight on hover, clicking does nothing. */
-    public AbyssScrollList<T> selectable(boolean selectable) { this.selectable = selectable; return this; }
+    /** false = rows only highlight on hover, clicking does nothing */
+    public AbyssScrollList<T> selectable(boolean selectable) {
+        this.selectable = selectable;
+        return this;
+    }
 
-    public AbyssScrollList<T> emptyText(Component text) { this.emptyText = text; return this; }
+    public AbyssScrollList<T> emptyText(Component text) {
+        this.emptyText = text;
+        return this;
+    }
 
-    // -- Geometry ---------------------------------------------------------------
 
-    private int visibleRows() { return Math.max(1, getHeight() / rowHeight); }
-    private int maxScroll()   { return Math.max(0, items.size() - visibleRows()); }
-    private boolean scrollable() { return items.size() > visibleRows(); }
-    private int rowWidth()    { return getWidth() - (scrollable() ? AbyssTheme.SCROLL_WIDTH + SCROLL_GAP : 0); }
-    private int scrollbarX()  { return getX() + getWidth() - AbyssTheme.SCROLL_WIDTH; }
 
-    /** Which item is under the mouse, or -1. */
+    // Geometry
+
+    private int visibleRows() {
+        return Math.max(1, getHeight() / rowHeight);
+    }
+
+    private int maxScroll() {
+        return Math.max(0, items.size() - visibleRows());
+    }
+
+    private boolean scrollable() {
+        return items.size() > visibleRows();
+    }
+
+    private int rowWidth() {
+        return getWidth() - (scrollable() ? AbyssTheme.SCROLL_WIDTH + SCROLL_GAP : 0);
+    }
+
+    private int scrollbarX() {
+        return getX() + getWidth() - AbyssTheme.SCROLL_WIDTH;
+    }
+
+    /** Which item is under the mouse, or -1 */
     private int indexAt(double mouseX, double mouseY) {
-        if (mouseX < getX() || mouseX >= getX() + rowWidth() || mouseY < getY()) return -1;
+        if (mouseX < getX() || mouseX >= getX() + rowWidth() || mouseY < getY()) {
+            return -1;
+        }
         int row = (int) ((mouseY - getY()) / rowHeight);
         int index = scroll + row;
         return row < visibleRows() && index < items.size() ? index : -1;
     }
 
-    // -- Render -----------------------------------------------------------------
+
+
+    // Render
 
     @Override
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
@@ -118,12 +149,15 @@ public class AbyssScrollList<T> extends AbstractWidget {
             renderer.render(g, item, getX() + 3, y, w - 3, rowHeight, isHovered, isSelected);
         }
 
-        if (scrollable()) drawScrollbar(g, mouseX, mouseY);
+        if (scrollable()) {
+            drawScrollbar(g, mouseX, mouseY);
+        }
     }
 
     private void drawScrollbar(GuiGraphics g, int mouseX, int mouseY) {
         int trackH = visibleRows() * rowHeight;
-        AbyssDraw.nineSlice(g, AbyssTheme.SCROLL_TRACK, AbyssTheme.SCROLL_BORDER, scrollbarX(), getY(), AbyssTheme.SCROLL_WIDTH, trackH);
+        AbyssDraw.nineSlice(g, AbyssTheme.SCROLL_TRACK, AbyssTheme.SCROLL_BORDER,
+                scrollbarX(), getY(), AbyssTheme.SCROLL_WIDTH, trackH);
         int handleH = Math.max(10, trackH * visibleRows() / items.size());
         int handleY = getY() + (maxScroll() == 0 ? 0 : (trackH - handleH) * scroll / maxScroll());
         boolean hover = draggingScrollbar || (mouseX >= scrollbarX() && mouseY >= handleY && mouseY < handleY + handleH
@@ -132,15 +166,17 @@ public class AbyssScrollList<T> extends AbstractWidget {
                 scrollbarX(), handleY, AbyssTheme.SCROLL_WIDTH, handleH);
     }
 
-    // -- Input ------------------------------------------------------------------
 
-    /** Shared by both versions' mouseScrolled (their signatures differ). */
+
+    // Input
+
+    /** Shared by both versions' mouseScrolled (their signatures differ) */
     protected boolean scrollBy(double amount) {
         scroll = Mth.clamp(scroll - (int) Math.signum(amount), 0, maxScroll());
         return true;
     }
 
-    // No @Override: 4 params on 1.21.1, 3 on 1.20.1. One of the two overrides on each version.
+    // No @Override: 4 params on 1.21.1, 3 on 1.20.1. One of the two overrides on each version
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         return scrollBy(scrollY);
     }
@@ -159,13 +195,17 @@ public class AbyssScrollList<T> extends AbstractWidget {
         int index = indexAt(mouseX, mouseY);
         if (selectable && index >= 0) {
             selected = items.get(index);
-            if (onSelect != null) onSelect.accept(selected);
+            if (onSelect != null) {
+                onSelect.accept(selected);
+            }
         }
     }
 
     @Override
     protected void onDrag(double mouseX, double mouseY, double dragX, double dragY) {
-        if (draggingScrollbar) scrollToMouse(mouseY);
+        if (draggingScrollbar) {
+            scrollToMouse(mouseY);
+        }
     }
 
     @Override
@@ -180,6 +220,8 @@ public class AbyssScrollList<T> extends AbstractWidget {
 
     @Override
     protected void updateWidgetNarration(NarrationElementOutput output) {
-        if (selected != null) output.add(NarratedElementType.TITLE, Component.literal(String.valueOf(selected)));
+        if (selected != null) {
+            output.add(NarratedElementType.TITLE, Component.literal(String.valueOf(selected)));
+        }
     }
 }

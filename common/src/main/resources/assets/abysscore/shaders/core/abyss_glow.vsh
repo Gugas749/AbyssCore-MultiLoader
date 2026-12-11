@@ -1,7 +1,6 @@
 #version 150
 
-// "Glow" material (POSITION_COLOR): soft additive glows, rays, sparks and the sky's extra stars.
-// Positions arrive camera-relative, so their length is the fog distance.
+// Positions arrive camera-relative, so their length is the fog distance
 
 in vec3 Position;
 in vec4 Color;

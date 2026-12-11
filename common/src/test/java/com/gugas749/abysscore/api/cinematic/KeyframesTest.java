@@ -6,8 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class KeyframesTest {
-
     private static final float EPS = 1.0E-5f;
+
+
 
     @Test
     void constantHoldsEverywhere() {

@@ -7,33 +7,23 @@ import net.minecraft.client.renderer.RenderType;
 
 import java.util.List;
 
-/**
- * CLIENT. Render types of the VFX engine. All depth-tested (effects sit behind terrain), none write depth
- * (overlapping effects blend instead of clipping each other).
- *
- *  BAND  - additive plasma ribbons       (abysscore:abyss_band)
- *  FIELD - additive energy membranes     (abysscore:abyss_field)
- *  GLOW  - additive vertex-colour glows  (abysscore:abyss_glow)
- *  VOID  - sorted translucent dark matter (abysscore:abyss_void)
- *
- * A RenderType subclass so the protected render states are reachable on both versions without access
- * transformers (RenderType.create is private on 1.21.1).
- */
+// Depth-tested but no depth writes, so overlapping effects blend
 public final class VfxRenderTypes extends RenderType {
-
     private static final int BUFFER = 1 << 18;
 
-    public static final RenderType BAND  = make("band",  new ShaderStateShard(() -> VfxShaders.band), LIGHTNING_TRANSPARENCY,
-            DefaultVertexFormat.POSITION_TEX_COLOR, false, LEQUAL_DEPTH_TEST, PARTICLES_TARGET);
-    public static final RenderType FIELD = make("field", new ShaderStateShard(() -> VfxShaders.field), LIGHTNING_TRANSPARENCY,
-            DefaultVertexFormat.POSITION_TEX_COLOR, false, LEQUAL_DEPTH_TEST, PARTICLES_TARGET);
-    public static final RenderType GLOW  = make("glow",  new ShaderStateShard(() -> VfxShaders.glow), LIGHTNING_TRANSPARENCY,
-            DefaultVertexFormat.POSITION_COLOR, false, LEQUAL_DEPTH_TEST, PARTICLES_TARGET);
-    public static final RenderType VOID  = make("void",  new ShaderStateShard(() -> VfxShaders.voidMatter), TRANSLUCENT_TRANSPARENCY,
-            DefaultVertexFormat.POSITION_TEX_COLOR, true, LEQUAL_DEPTH_TEST, PARTICLES_TARGET);
+    public static final RenderType BAND = make("band", new ShaderStateShard(() -> VfxShaders.band),
+            LIGHTNING_TRANSPARENCY, DefaultVertexFormat.POSITION_TEX_COLOR, false, LEQUAL_DEPTH_TEST, PARTICLES_TARGET);
+    public static final RenderType FIELD = make("field", new ShaderStateShard(() -> VfxShaders.field),
+            LIGHTNING_TRANSPARENCY, DefaultVertexFormat.POSITION_TEX_COLOR, false, LEQUAL_DEPTH_TEST, PARTICLES_TARGET);
+    public static final RenderType GLOW = make("glow", new ShaderStateShard(() -> VfxShaders.glow),
+            LIGHTNING_TRANSPARENCY, DefaultVertexFormat.POSITION_COLOR, false, LEQUAL_DEPTH_TEST, PARTICLES_TARGET);
+    public static final RenderType VOID = make("void", new ShaderStateShard(() -> VfxShaders.voidMatter),
+            TRANSLUCENT_TRANSPARENCY, DefaultVertexFormat.POSITION_TEX_COLOR, true, LEQUAL_DEPTH_TEST, PARTICLES_TARGET);
 
-    /** Draw order: dark matter first, the additive layers glow on top of it. */
+    /** Draw order: dark matter first, the additive layers glow on top of it */
     public static final List<RenderType> ORDER = List.of(VOID, FIELD, BAND, GLOW);
+
+
 
     private VfxRenderTypes(String name, VertexFormat format, boolean sort, List<RenderStateShard> states) {
         super(name, format, VertexFormat.Mode.QUADS, BUFFER, false, sort,

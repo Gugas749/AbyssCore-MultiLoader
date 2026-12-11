@@ -10,17 +10,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * NO_PICKUP for XP orbs.
- */
 @Mixin(ExperienceOrb.class)
 public abstract class ExperienceOrbVanishMixin {
-
     @Shadow private Player followingPlayer;
+
+
 
     @Inject(method = "scanForEntities", at = @At("TAIL"))
     private void abysscore$dontFollowVanished(CallbackInfo ci) {
-        if (!VanishManager.isActive(this.followingPlayer, VanishOption.NO_PICKUP)) return;
+        if (!VanishManager.isActive(this.followingPlayer, VanishOption.NO_PICKUP)) {
+            return;
+        }
 
         ExperienceOrb self = (ExperienceOrb) (Object) this;
         // 8 blocks = the same range vanilla uses to find a player

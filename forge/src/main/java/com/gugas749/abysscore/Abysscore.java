@@ -1,6 +1,5 @@
 package com.gugas749.abysscore;
 
-import com.gugas749.abysscore.AbysscoreServerConfig;
 import com.gugas749.abysscore.api.cinematic.AbyssCinematics;
 import com.gugas749.abysscore.api.corruption.AbyssCorruption;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
@@ -27,38 +26,36 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 @Mod(Constants.MOD_ID)
 public class Abysscore {
-
     public Abysscore() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
 
-        // -- Network ----------------------------------------------------------
+        // Network
         PacketHandler.init();
 
-        // -- Synced attachments + corruption ---------------------------------
+        // Synced attachments + corruption
         AbyssCorruption.init();
 
-        // -- Event bridge -----------------------------------------------------
+        // Event bridge
         MinecraftForge.EVENT_BUS.register(new ForgeEventListeners());
 
-        // -- Client only ------------------------------------------------------
+        // Client only
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
             modEventBus.addListener((RegisterKeyMappingsEvent event) -> {
-                for (KeyMapping key : KeyBindings.getAll()) event.register(key);
+                for (KeyMapping key : KeyBindings.getAll()) {
+                    event.register(key);
+                }
             });
             modEventBus.addListener(ForgeClientEventListeners::onRegisterShaders);
             MinecraftForge.EVENT_BUS.register(new ForgeClientEventListeners());
         });
 
-        // -- Server / common events -------------------------------------------
+        // Server / common events
         MinecraftForge.EVENT_BUS.addListener(this::onServerStarting);
         MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             AbyssCinematics.onServerStopped();
             AbyssSky.onServerStopped();
         });
         MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
-
-        Constants.LOG.info("Hello Forge world!");
-        CommonClass.init();
     }
 
     private void onServerStarting(ServerStartingEvent event) {

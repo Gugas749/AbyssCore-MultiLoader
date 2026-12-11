@@ -2,15 +2,14 @@ package com.gugas749.abysscore.api.permission;
 
 import com.gugas749.abysscore.api.network.AbyssPacketContext;
 
-/**
- * CLIENT: this player's own permission level, as last told by the server.
- * For the UI only: the server must still check on every action.
- */
+// For the UI only: the server must still check every action
 public final class AbyssClientPermission {
-
     private static AbyssPermissionLevel level = AbyssPermissionLevel.PLAYER;
 
-    private AbyssClientPermission() {}
+
+
+    private AbyssClientPermission() {
+    }
 
     public static AbyssPermissionLevel get() {
         return level;
@@ -24,7 +23,7 @@ public final class AbyssClientPermission {
         ctx.enqueueWork(() -> level = packet.level());
     }
 
-    /** Called by NeoForgeClientEventListeners on player logout. Resets to PLAYER. */
+    /** Loader hook: player logout. Resets to PLAYER */
     public static void onLoggingOut() {
         level = AbyssPermissionLevel.PLAYER;
     }

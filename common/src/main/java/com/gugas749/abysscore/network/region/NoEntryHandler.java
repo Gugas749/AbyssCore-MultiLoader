@@ -5,9 +5,7 @@ import com.gugas749.abysscore.network.AbyssNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
-/** CLIENT: renders the black fade-out when ejected from a no_entry region. */
 public class NoEntryHandler {
-
     private static long effectStartMs = -1;
     private static boolean teleportSent = false;
 
@@ -16,6 +14,8 @@ public class NoEntryHandler {
     private static final long FADE_OUT_MS = 400;
     private static final long TOTAL_MS    = FADE_IN_MS + HOLD_MS + FADE_OUT_MS;
 
+
+
     public static void handlePacket(NoEntryPacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
             effectStartMs = System.currentTimeMillis();
@@ -23,9 +23,11 @@ public class NoEntryHandler {
         });
     }
 
-    /** Called by NeoForgeClientEventListeners on RenderGuiEvent.Post. */
+    /** Loader hook: RenderGuiEvent.Post */
     public void onRenderGui(GuiGraphics g) {
-        if (effectStartMs < 0) return;
+        if (effectStartMs < 0) {
+            return;
+        }
 
         long elapsed = System.currentTimeMillis() - effectStartMs;
         if (elapsed >= TOTAL_MS) {

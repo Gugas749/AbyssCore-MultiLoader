@@ -10,19 +10,14 @@ import net.minecraft.network.chat.Component;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 
-/**
- * Slider. Internally always 0.0 - 1.0; convert in your two functions:
- *
- *   new AbyssSlider(x, y, 150, radius / 128.0,
- *       v -> Component.literal("Radius: " + (int) (v * 128)),   // label on the slider
- *       v -> radius = (int) (v * 128));                          // on every change
- */
+// The value is always 0-1
 public class AbyssSlider extends AbstractSliderButton {
-
     private static final int HANDLE_W = 6;
 
     private final DoubleFunction<Component> label;
     private final DoubleConsumer onChange;
+
+
 
     public AbyssSlider(int x, int y, int width, double initial,
                        DoubleFunction<Component> label, DoubleConsumer onChange) {

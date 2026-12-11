@@ -1,6 +1,5 @@
 package com.gugas749.abysscore;
 
-import com.gugas749.abysscore.AbysscoreServerConfig;
 import com.gugas749.abysscore.api.cinematic.AbyssCinematics;
 import com.gugas749.abysscore.api.corruption.AbyssCorruption;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
@@ -25,37 +24,34 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 @Mod(Constants.MOD_ID)
 public class Abysscore {
-
     public Abysscore(IEventBus eventBus) {
-        // -- Synced attachments + corruption ---------------------------------
+        // Synced attachments + corruption
         AbyssCorruption.init();
 
-        // -- Network ----------------------------------------------------------
+        // Network
         PacketHandler.init();
 
-        // -- Event bridge -----------------------------------------------------
+        // Event bridge
         NeoForge.EVENT_BUS.register(new NeoForgeEventListeners());
 
-        // -- Client only ------------------------------------------------------
+        // Client only
         if (FMLEnvironment.dist == Dist.CLIENT) {
             eventBus.addListener((RegisterKeyMappingsEvent event) -> {
-                for (KeyMapping key : KeyBindings.getAll()) event.register(key);
+                for (KeyMapping key : KeyBindings.getAll()) {
+                    event.register(key);
+                }
             });
             eventBus.addListener(NeoForgeClientEventListeners::onRegisterShaders);
-            // Client tick + HUD rendering
             NeoForge.EVENT_BUS.register(new NeoForgeClientEventListeners());
         }
 
-        // -- Server / common events -------------------------------------------
+        // Server / common events
         NeoForge.EVENT_BUS.addListener(this::onServerStarting);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             AbyssCinematics.onServerStopped();
             AbyssSky.onServerStopped();
         });
         NeoForge.EVENT_BUS.addListener(this::onRegisterCommands);
-
-        Constants.LOG.info("Hello NeoForge world!");
-        CommonClass.init();
     }
 
     private void onServerStarting(ServerStartingEvent event) {

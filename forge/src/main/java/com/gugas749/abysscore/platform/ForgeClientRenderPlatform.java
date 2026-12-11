@@ -16,9 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** CLIENT ONLY. 1.20.1 vertex / buffer calls. */
 public class ForgeClientRenderPlatform implements IClientRenderPlatform {
-
     @Override
     public void vertexTexColor(VertexConsumer vc, Matrix4f pose, float x, float y, float z, float u, float v,
                                int r, int g, int b, int a) {
@@ -33,7 +31,9 @@ public class ForgeClientRenderPlatform implements IClientRenderPlatform {
     @Override
     public MultiBufferSource.BufferSource fixedBuffers(List<RenderType> types) {
         Map<RenderType, BufferBuilder> fixed = new LinkedHashMap<>();
-        for (RenderType type : types) fixed.put(type, new BufferBuilder(type.bufferSize()));
+        for (RenderType type : types) {
+            fixed.put(type, new BufferBuilder(type.bufferSize()));
+        }
         return MultiBufferSource.immediateWithBuffers(fixed, new BufferBuilder(1 << 12));
     }
 

@@ -16,13 +16,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 import javax.annotation.Nullable;
 
-/**
- * Simple Voice Chat compat (MUTE_VOICE): players who can't see you can't hear you.
- * Group chat is not blocked.
- */
 @ForgeVoicechatPlugin
 public class VanishVoiceChatPlugin implements VoicechatPlugin {
-
     @Override
     public String getPluginId() {
         return Constants.MOD_ID;
@@ -41,21 +36,27 @@ public class VanishVoiceChatPlugin implements VoicechatPlugin {
     }
 
     private void onSound(SoundPacketEvent<?> event) {
-        if (SoundPacketEvent.SOURCE_GROUP.equals(event.getSource())) return;
+        if (SoundPacketEvent.SOURCE_GROUP.equals(event.getSource())) {
+            return;
+        }
 
         ServerPlayer sender = player(event.getSenderConnection());
         ServerPlayer receiver = player(event.getReceiverConnection());
-        if (sender == null || receiver == null) return;
+        if (sender == null || receiver == null) {
+            return;
+        }
 
         if (VanishManager.isActive(sender, VanishOption.MUTE_VOICE) && !VanishManager.canSee(receiver, sender)) {
             event.cancel();
         }
     }
 
-    /** SVC wraps the Minecraft player; getPlayer() gives back the real ServerPlayer. */
+    /** SVC wraps the Minecraft player; getPlayer() is the real ServerPlayer */
     @Nullable
     private static ServerPlayer player(@Nullable VoicechatConnection connection) {
-        if (connection == null) return null;
+        if (connection == null) {
+            return null;
+        }
         Object player = connection.getPlayer().getPlayer();
         return player instanceof ServerPlayer serverPlayer ? serverPlayer : null;
     }

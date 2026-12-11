@@ -1,8 +1,6 @@
 package com.gugas749.abysscore.network.region;
 
 import com.gugas749.abysscore.api.network.AbyssPacketCodec;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -13,8 +11,6 @@ public record SubmitRegionUpdatePacket(
     Set<String> tags,
     String entryFilterTag   // empty = no filter
 ) {
-
-
     public static final AbyssPacketCodec<SubmitRegionUpdatePacket> CODEC = AbyssPacketCodec.of(
         (buf, pkt) -> {
             buf.writeUtf(pkt.regionName());
@@ -28,10 +24,11 @@ public record SubmitRegionUpdatePacket(
             boolean delete = buf.readBoolean();
             int tagCount = buf.readInt();
             Set<String> tags = new LinkedHashSet<>();
-            for (int i = 0; i < tagCount; i++) tags.add(buf.readUtf());
+            for (int i = 0; i < tagCount; i++) {
+                tags.add(buf.readUtf());
+            }
             String filterTag = buf.readUtf();
             return new SubmitRegionUpdatePacket(name, delete, tags, filterTag);
         }
     );
-
 }

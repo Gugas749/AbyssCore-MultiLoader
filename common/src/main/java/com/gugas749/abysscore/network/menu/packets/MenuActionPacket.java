@@ -1,9 +1,6 @@
 package com.gugas749.abysscore.network.menu.packets;
 
 import com.gugas749.abysscore.api.network.AbyssPacketCodec;
-import com.gugas749.abysscore.Constants;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 
 import java.util.UUID;
 
@@ -14,7 +11,6 @@ public record MenuActionPacket(
         String stringArg2,
         int    intArg
 ) {
-
     public enum Action {
         // Player actions
         TOGGLE_STAFF, TOGGLE_VANISH, TOGGLE_GOD, TOGGLE_BLIND,
@@ -46,22 +42,26 @@ public record MenuActionPacket(
     public static MenuActionPacket of(Action action) {
         return new MenuActionPacket(action, null, "", "", 0);
     }
+
     public static MenuActionPacket playerAction(Action action, UUID uuid) {
         return new MenuActionPacket(action, uuid, "", "", 0);
     }
+
     public static MenuActionPacket stringAction(Action action, String a1, String a2) {
         return new MenuActionPacket(action, null, a1, a2, 0);
     }
+
     public static MenuActionPacket intAction(Action action, String a1, int intArg) {
         return new MenuActionPacket(action, null, a1, "", intArg);
     }
-
 
     public static final AbyssPacketCodec<MenuActionPacket> CODEC = AbyssPacketCodec.of(
             (buf, pkt) -> {
                 buf.writeInt(pkt.action().ordinal());
                 buf.writeBoolean(pkt.targetUUID() != null);
-                if (pkt.targetUUID() != null) buf.writeUUID(pkt.targetUUID());
+                if (pkt.targetUUID() != null) {
+                    buf.writeUUID(pkt.targetUUID());
+                }
                 buf.writeUtf(pkt.stringArg1() != null ? pkt.stringArg1() : "");
                 buf.writeUtf(pkt.stringArg2() != null ? pkt.stringArg2() : "");
                 buf.writeInt(pkt.intArg());
@@ -72,5 +72,4 @@ public record MenuActionPacket(
                 return new MenuActionPacket(action, uuid, buf.readUtf(), buf.readUtf(), buf.readInt());
             }
     );
-
 }

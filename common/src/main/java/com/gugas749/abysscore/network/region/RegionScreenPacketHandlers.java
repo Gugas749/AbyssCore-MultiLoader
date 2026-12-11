@@ -13,12 +13,15 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.ArrayList;
 
 public class RegionScreenPacketHandlers {
-
-    /** C2S: client requests the region manager screen. */
     public static void handleRequest(RequestRegionScreenPacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
-            if (!(ctx.player() instanceof ServerPlayer op)) return;
-            if (!AbyssPermissionHandler.require(op, AbyssPermissionLevel.ADMIN)) return;   // regions are ADMIN (same as /abysscore region)
+            if (!(ctx.player() instanceof ServerPlayer op)) {
+                return;
+            }
+            if (!AbyssPermissionHandler.require(op, AbyssPermissionLevel.ADMIN)) {
+                // regions are ADMIN (same as /abysscore region)
+                return;
+            }
 
             var data = ACRegionSavedData.get(op.serverLevel());
             var entries = new ArrayList<OpenRegionScreenPacket.RegionEntry>();
@@ -36,11 +39,14 @@ public class RegionScreenPacketHandlers {
         });
     }
 
-    /** C2S: client submits updated tags / delete for a region. */
     public static void handleRegionUpdate(SubmitRegionUpdatePacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
-            if (!(ctx.player() instanceof ServerPlayer player)) return;
-            if (!AbyssPermissionHandler.require(player, AbyssPermissionLevel.ADMIN)) return;
+            if (!(ctx.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            if (!AbyssPermissionHandler.require(player, AbyssPermissionLevel.ADMIN)) {
+                return;
+            }
 
             ACRegionSavedData data = ACRegionSavedData.get(player.serverLevel());
             String name = packet.regionName();

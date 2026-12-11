@@ -17,7 +17,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class ForgePlatformHelper implements IPlatformHelper {
-
     @Override
     public String getPlatformName() {
         return "Forge";
@@ -38,14 +37,13 @@ public class ForgePlatformHelper implements IPlatformHelper {
         return FMLPaths.CONFIGDIR.get();
     }
 
-    /** 1.20.1: computeIfAbsent takes the loader, the constructor and the name directly. */
     @Override
     public <T extends SavedData> T getSavedData(ServerLevel level, String name, Supplier<T> factory,
                                                 Function<CompoundTag, T> loader) {
         return level.getDataStorage().computeIfAbsent(loader, factory, name);
     }
 
-    /** 1.20.1: getEffect() is the MobEffect itself; look its id up in the registry. */
+    /** 1.20.1: getEffect() is the MobEffect itself; look its id up in the registry */
     @Override
     public ResourceLocation getEffectId(MobEffectInstance effect) {
         return BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect());

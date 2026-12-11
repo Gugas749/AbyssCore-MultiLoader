@@ -9,13 +9,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Leave message -> only staff, see VanishMessages.
- */
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerVanishMixin {
-
     @Shadow public ServerPlayer player;
+
+
 
     @Inject(method = "onDisconnect", at = @At("HEAD"))
     private void abysscore$leaveStart(CallbackInfo ci) {

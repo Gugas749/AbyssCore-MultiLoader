@@ -4,14 +4,15 @@ import com.gugas749.abysscore.network.AbyssNetwork;
 import com.gugas749.abysscore.network.blind.BlindSyncPacket;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
 public class ACBlindManager {
-
+    // Not cleared on leave, so the blind persists on reconnect
     private static final Set<UUID> blindedPlayers = new HashSet<>();
+
+
 
     public static void blind(ServerPlayer player) {
         blindedPlayers.add(player.getUUID());
@@ -27,15 +28,9 @@ public class ACBlindManager {
         return blindedPlayers.contains(uuid);
     }
 
-    /** Called on player join - re-syncs their blind state. */
+    /** Re-syncs their blind state */
     public static void onPlayerJoin(ServerPlayer player) {
         AbyssNetwork.sendToPlayer(player,
             new BlindSyncPacket(blindedPlayers.contains(player.getUUID())));
-    }
-
-    // Not removed on leave, so the blind persists on reconnect.
-
-    public static Set<UUID> getBlindedPlayers() {
-        return Collections.unmodifiableSet(blindedPlayers);
     }
 }

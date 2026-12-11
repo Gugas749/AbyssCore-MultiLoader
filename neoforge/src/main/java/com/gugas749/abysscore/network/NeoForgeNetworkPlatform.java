@@ -28,13 +28,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/**
- * NeoForge 1.21.1 implementation of the AbyssCore network API.
- * Each record is carried in a {@link Wrapped} payload; packets are registered in RegisterPayloadHandlersEvent.
- */
 public class NeoForgeNetworkPlatform implements INetworkPlatform {
-
-    /** The payload NeoForge actually sends: our record + its Type. */
     public record Wrapped<T>(Type<Wrapped<T>> type, T packet) implements CustomPacketPayload {}
 
     @Override
@@ -45,13 +39,13 @@ public class NeoForgeNetworkPlatform implements INetworkPlatform {
 
         IEventBus modBus = ModList.get().getModContainerById(modId)
                 .map(ModContainer::getEventBus)
-                .orElseThrow(() -> new IllegalStateException("createChannel(\"" + modId + "\") called for a mod that isn't loaded"));
+                .orElseThrow(() -> new IllegalStateException(
+                        "createChannel(\"" + modId + "\") called for a mod that isn't loaded"));
         modBus.addListener(RegisterPayloadHandlersEvent.class, channel::registerAll);
         return channel;
     }
 
     private static final class Channel implements AbyssChannel, AbyssPacketRegistrar {
-
         private final String modId;
         private final String version;
         private final List<Consumer<PayloadRegistrar>> registrations = new ArrayList<>();
@@ -62,17 +56,20 @@ public class NeoForgeNetworkPlatform implements INetworkPlatform {
             this.version = version;
         }
 
-        // -- Registration ------------------------------------------------------
-
+        // Registration
         @Override
         public <T> void s2c(String name, Class<T> type, AbyssPacketCodec<T> codec,
                             Supplier<BiConsumer<T, AbyssPacketContext>> clientHandler) {
             CustomPacketPayload.Type<Wrapped<T>> payloadType = newType(name, type);
             registrations.add(registrar -> {
                 // Only resolve the client handler on the client (it uses client-only classes)
-                BiConsumer<T, AbyssPacketContext> handler = FMLEnvironment.dist == Dist.CLIENT
-                        ? clientHandler.get()
-                        : (pkt, ctx) -> {};
+                BiConsumer<T, AbyssPacketContext> handler;
+                if (FMLEnvironment.dist == Dist.CLIENT) {
+                    handler = clientHandler.get();
+                } else {
+                    handler = (pkt, ctx) -> {
+                    };
+                }
                 registrar.playToClient(payloadType, streamCodec(payloadType, codec),
                         (wrapped, ctx) -> handler.accept(wrapped.packet(), new AbyssNeoForgePacketContext(ctx)));
             });
@@ -94,7 +91,7 @@ public class NeoForgeNetworkPlatform implements INetworkPlatform {
             return payloadType;
         }
 
-        /** AbyssPacketCodec (works on any FriendlyByteBuf) -> the StreamCodec NeoForge wants. */
+        /** AbyssPacketCodec (works on any FriendlyByteBuf) -> the StreamCodec NeoForge wants */
         private static <T> StreamCodec<RegistryFriendlyByteBuf, Wrapped<T>> streamCodec(CustomPacketPayload.Type<Wrapped<T>> type,
                                                                                          AbyssPacketCodec<T> codec) {
             return StreamCodec.of(
@@ -107,8 +104,7 @@ public class NeoForgeNetworkPlatform implements INetworkPlatform {
             registrations.forEach(r -> r.accept(registrar));
         }
 
-        // -- Sending -----------------------------------------------------------
-
+        // Sending
         @SuppressWarnings({"unchecked", "rawtypes"})
         private CustomPacketPayload wrap(Object packet) {
             CustomPacketPayload.Type type = types.get(packet.getClass());

@@ -9,21 +9,21 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-/** A small button that is just an icon. The label is used as tooltip and narration. */
 public class AbyssIconButton extends AbstractButton {
-
     private final ResourceLocation texture;
     private final int texWidth, texHeight;
     private final AbyssTheme.Sprite icon, iconHover;
     private final Runnable onPress;
 
-    /** Icon from the Abyss sheet (e.g. AbyssTheme.ICON_CLOSE / ICON_CLOSE_HOVER). */
+
+
+    /** Icon from the Abyss sheet (e.g. AbyssTheme.ICON_CLOSE / ICON_CLOSE_HOVER) */
     public AbyssIconButton(int x, int y, AbyssTheme.Sprite icon, AbyssTheme.Sprite iconHover,
                            Component label, Runnable onPress) {
         this(x, y, AbyssTheme.SHEET, AbyssTheme.SHEET_SIZE, AbyssTheme.SHEET_SIZE, icon, iconHover, label, onPress);
     }
 
-    /** Icon from YOUR texture ({@code texWidth} x {@code texHeight} pixels). */
+    /** Icon from YOUR texture (texWidth x texHeight pixels) */
     public AbyssIconButton(int x, int y, ResourceLocation texture, int texWidth, int texHeight,
                            AbyssTheme.Sprite icon, AbyssTheme.Sprite iconHover,
                            Component label, Runnable onPress) {

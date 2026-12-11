@@ -5,25 +5,24 @@ import com.gugas749.abysscore.network.blind.BlindSyncPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
-/**
- * Full opaque black overlay when the player is blinded.
- * Rendered in both Pre and Post to also cover chat backgrounds.
- */
 public class BlindScreen {
-
     private static boolean blinded = false;
+
+
 
     public static void handleSync(BlindSyncPacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> blinded = packet.blinded());
     }
 
-    public static boolean isBlinded() { return blinded; }
-
-    /** Called on both Pre and Post render GUI events by NeoForgeClientEventListeners. */
+    /** Loader hook: GUI render, Pre and Post */
     public static void renderBlack(GuiGraphics g) {
-        if (!blinded) return;
-        if (Minecraft.getInstance().player == null) return;
+        if (!blinded) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) {
+            return;
+        }
         // Alpha MUST be FF
         g.fill(0, 0,
             mc.getWindow().getGuiScaledWidth(),

@@ -8,13 +8,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
-/**
- * Forge 1.20.1: values are stored in the player's persistent data:
- *   persistentData / "abysscore_attachments" / "<namespace>:<name>" = {"v": <encoded value>}
- */
+// persistentData / abysscore_attachments / <namespace>:<name>
 public class ForgeAttachmentPlatform implements IAttachmentPlatform {
-
     private static final String ROOT_KEY = "abysscore_attachments";
+
+
 
     @Override
     public <T> AttachmentStorage<T> createStorage(ResourceLocation id, T defaultValue, Codec<T> codec) {
@@ -24,7 +22,9 @@ public class ForgeAttachmentPlatform implements IAttachmentPlatform {
             @Override
             public T get(Player player) {
                 CompoundTag root = player.getPersistentData().getCompound(ROOT_KEY);
-                if (!root.contains(key)) return defaultValue;
+                if (!root.contains(key)) {
+                    return defaultValue;
+                }
                 return AttachmentNbt.decode(codec, root.getCompound(key), defaultValue, id);
             }
 

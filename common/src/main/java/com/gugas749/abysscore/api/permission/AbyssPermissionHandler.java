@@ -15,21 +15,24 @@ import java.nio.file.Path;
 import java.util.*;
 
 public class AbyssPermissionHandler {
-
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path CONFIG_FILE =
             Services.PLATFORM.getConfigDir().resolve("abysscore/abysscore_permissions.json");
 
     private static final Map<UUID, AbyssPermissionLevel> permissions = new HashMap<>();
 
+
+
     public static void grant(UUID uuid, AbyssPermissionLevel level) {
         permissions.put(uuid, level);
         save();
     }
+
     public static void revoke(UUID uuid) {
         permissions.put(uuid, AbyssPermissionLevel.PLAYER);
         save();
     }
+
     public static boolean has(ServerPlayer player, AbyssPermissionLevel required) {
         if (required == AbyssPermissionLevel.ADMIN) {
             return player.hasPermissions(2);
@@ -40,23 +43,27 @@ public class AbyssPermissionHandler {
         return level.isAtLeast(required);
     }
 
-    /**
-     * For command .requires(...). Non-player sources count as ADMIN with vanilla permission level 2.
-     */
+    /** For command .requires(...). Non-player sources count as ADMIN with vanilla permission level 2 */
     public static boolean sourceHas(CommandSourceStack source, AbyssPermissionLevel required) {
-        if (source.getEntity() instanceof ServerPlayer player) return has(player, required);
+        if (source.getEntity() instanceof ServerPlayer player) {
+            return has(player, required);
+        }
         return source.hasPermission(2);
     }
 
-    /** For packet handlers: checks the level and tells the player if they are missing it. */
+    /** For packet handlers: checks the level and tells the player if they are missing it */
     public static boolean require(ServerPlayer player, AbyssPermissionLevel required) {
-        if (has(player, required)) return true;
+        if (has(player, required)) {
+            return true;
+        }
         player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
                 "message.abysscore.no_permission", required.name()));
         return false;
     }
 
-    // -- Load / Save -----------------------------------------------------------
+
+
+    // Load / Save
 
     public static void load() {
         permissions.clear();
@@ -67,15 +74,19 @@ public class AbyssPermissionHandler {
             Constants.LOG.error("[AbyssCore] Failed to create config directory: {}", e.getMessage());
         }
 
-        if (!Files.exists(CONFIG_FILE)) return;
+        if (!Files.exists(CONFIG_FILE)) {
+            return;
+        }
         try (Reader reader = Files.newBufferedReader(CONFIG_FILE)) {
             var obj = GSON.fromJson(reader, com.google.gson.JsonObject.class);
-            if (obj != null) obj.entrySet().forEach(e -> {
-                UUID uuid = UUID.fromString(e.getKey());
-                AbyssPermissionLevel level = AbyssPermissionLevel.valueOf(
-                        e.getValue().getAsString()); // "MODERATOR" -> enum constant
-                permissions.put(uuid, level);
-            });
+            if (obj != null) {
+                obj.entrySet().forEach(e -> {
+                    UUID uuid = UUID.fromString(e.getKey());
+                    AbyssPermissionLevel level = AbyssPermissionLevel.valueOf(
+                            e.getValue().getAsString());
+                    permissions.put(uuid, level);
+                });
+            }
             Constants.LOG.info("[AbyssCore] Loaded {} permission(s).", permissions.size());
         } catch (IOException e) {
             Constants.LOG.error("[AbyssCore] Failed to load permissions: {}", e.getMessage());
@@ -84,7 +95,6 @@ public class AbyssPermissionHandler {
 
     public static void save() {
         var obj = new com.google.gson.JsonObject();
-        // UUID.toString() -> "MODERATOR" string
         permissions.forEach((uuid, level) -> obj.addProperty(uuid.toString(), level.name()));
         try (Writer writer = Files.newBufferedWriter(CONFIG_FILE)) {
             GSON.toJson(obj, writer);
@@ -93,7 +103,10 @@ public class AbyssPermissionHandler {
         }
     }
 
-    // -- INIT OP PLAYERS ------------------------------------------------------
+
+
+    // Init op players
+
     public static void onPlayerJoin(ServerPlayer player) {
         UUID uuid = player.getUUID();
 

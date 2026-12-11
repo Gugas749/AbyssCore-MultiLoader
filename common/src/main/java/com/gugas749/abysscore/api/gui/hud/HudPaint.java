@@ -5,10 +5,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
-
-/** Drawing for the layout editor and its settings popup. */
 final class HudPaint {
-
     static final int PANEL      = 0xE00F0C1D;
     static final int PANEL_HI   = 0xE0171230;
     static final int CONTROL    = 0xC0080611;
@@ -44,9 +41,14 @@ final class HudPaint {
             ".........",
     };
 
-    private HudPaint() {}
 
-    // -- Colour maths -----------------------------------------------------------
+
+    private HudPaint() {
+    }
+
+
+
+    // Colour maths
 
     static int alpha(int argb, float a) {
         int base = (argb >>> 24) & 0xFF;
@@ -69,7 +71,9 @@ final class HudPaint {
         return mix(argb, argb | 0x00FFFFFF, f);
     }
 
-    // -- Shapes -----------------------------------------------------------------
+
+
+    // Shapes
 
     static void border(GuiGraphics g, int x, int y, int w, int h, int color) {
         g.fill(x, y, x + w, y + 1, color);
@@ -80,7 +84,9 @@ final class HudPaint {
 
     static void gradientH(GuiGraphics g, int x0, int y0, int x1, int y1, int left, int right) {
         int w = x1 - x0;
-        if (w <= 0) return;
+        if (w <= 0) {
+            return;
+        }
         int steps = Math.min(w, 24);
         for (int i = 0; i < steps; i++) {
             int sx = x0 + w * i / steps, ex = x0 + w * (i + 1) / steps;
@@ -88,9 +94,11 @@ final class HudPaint {
         }
     }
 
-    /** Filled diamond centred on (cx, cy); r = centre-to-tip distance. */
+    /** Filled diamond centred on (cx, cy); r = centre-to-tip distance */
     static void diamond(GuiGraphics g, float cx, float cy, float r, int color) {
-        if (r <= 0) return;
+        if (r <= 0) {
+            return;
+        }
         float s = r / (float) Math.sqrt(2);
         g.pose().pushPose();
         g.pose().translate(cx, cy, 0f);
@@ -100,7 +108,7 @@ final class HudPaint {
         g.pose().popPose();
     }
 
-    /** The AbyssOrigins panel: gradient body, hairline edge, glowing accent crest and corner ticks. */
+    /** The AbyssOrigins panel: gradient body, hairline edge, glowing accent crest and corner ticks */
     static void panel(GuiGraphics g, int x, int y, int w, int h, int accent) {
         g.fillGradient(x, y, x + w, y + h, PANEL_HI, PANEL);
         border(g, x, y, w, h, EDGE);
@@ -108,24 +116,30 @@ final class HudPaint {
         gradientH(g, x + 1, y, mid, y + 1, accent & 0x00FFFFFF, accent);
         gradientH(g, mid, y, x + w - 1, y + 1, accent, accent & 0x00FFFFFF);
         int tick = 4, c = alpha(accent, 0.9f);
-        g.fill(x, y, x + tick, y + 1, c);                 g.fill(x, y, x + 1, y + tick, c);
-        g.fill(x + w - tick, y, x + w, y + 1, c);         g.fill(x + w - 1, y, x + w, y + tick, c);
-        g.fill(x, y + h - 1, x + tick, y + h, c);         g.fill(x, y + h - tick, x + 1, y + h, c);
-        g.fill(x + w - tick, y + h - 1, x + w, y + h, c); g.fill(x + w - 1, y + h - tick, x + w, y + h, c);
+        g.fill(x, y, x + tick, y + 1, c);
+        g.fill(x, y, x + 1, y + tick, c);
+        g.fill(x + w - tick, y, x + w, y + 1, c);
+        g.fill(x + w - 1, y, x + w, y + tick, c);
+        g.fill(x, y + h - 1, x + tick, y + h, c);
+        g.fill(x, y + h - tick, x + 1, y + h, c);
+        g.fill(x + w - tick, y + h - 1, x + w, y + h, c);
+        g.fill(x + w - 1, y + h - tick, x + w, y + h, c);
     }
 
-    /** A 9 x 9 icon on a dark square. */
+    /** A 9 x 9 icon on a dark square */
     static void gearIcon(GuiGraphics g, int x, int y, int color) {
         g.fill(x - 1, y - 1, x + ICON + 1, y + ICON + 1, 0xE0101020);
         pixels(g, GEAR, x, y, color);
     }
 
-    /** Open eye = shown; struck through in red = hidden. */
+    /** Open eye = shown; struck through in red = hidden */
     static void eyeIcon(GuiGraphics g, int x, int y, boolean open, int color) {
         g.fill(x - 1, y - 1, x + ICON + 1, y + ICON + 1, 0xE0101020);
         pixels(g, EYE, x, y, open ? color : 0xFF808090);
         if (!open) {
-            for (int i = 0; i < ICON; i++) g.fill(x + i, y + i, x + i + 1, y + i + 1, 0xFFFF5060);
+            for (int i = 0; i < ICON; i++) {
+                g.fill(x + i, y + i, x + i + 1, y + i + 1, 0xFFFF5060);
+            }
         }
     }
 
@@ -133,18 +147,22 @@ final class HudPaint {
         for (int row = 0; row < rows.length; row++) {
             String line = rows[row];
             for (int col = 0; col < line.length(); col++) {
-                if (line.charAt(col) == '#') g.fill(x + col, y + row, x + col + 1, y + row + 1, color);
+                if (line.charAt(col) == '#') {
+                    g.fill(x + col, y + row, x + col + 1, y + row + 1, color);
+                }
             }
         }
     }
 
-    // -- Text -------------------------------------------------------------------
+
+
+    // Text
 
     static void centered(GuiGraphics g, Font font, Component text, int cx, int y, int color) {
         g.drawString(font, text, cx - font.width(text) / 2, y, color, true);
     }
 
-    /** Text that shrinks rather than overflowing w, centred in (x, y, w, h). */
+    /** Text that shrinks rather than overflowing w, centred in (x, y, w, h) */
     static void fitted(GuiGraphics g, Font font, Component text, int x, int y, int w, int h, int color) {
         int textWidth = font.width(text);
         if (textWidth > w - 4) {

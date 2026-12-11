@@ -10,14 +10,14 @@ import net.minecraft.world.phys.Vec3;
 
 import static com.gugas749.abysscore.api.vfx.client.VfxCanvas.UP;
 
-/** Radiant effects: shockwaves, domes, pillars, bursts, sigils, helixes, auras. */
 public final class LightEffects {
+    private LightEffects() {
+    }
 
-    private LightEffects() {}
 
-    // -- Shockwave ------
 
-    /** A ring expanding outward along the ground, with a fading wall of light behind it. */
+    // Shockwave
+
     public static final class Shockwave extends VfxInstance {
         public Shockwave(VfxSpec s) {
             super(s, s.duration());
@@ -25,7 +25,8 @@ public final class LightEffects {
             for (int i = 0; i < n; i++) {
                 double ang = rand.nextDouble() * Mth.TWO_PI;
                 Vec3 out = new Vec3(Math.cos(ang), 0.25 + rand.nextDouble() * 0.35, Math.sin(ang));
-                spawnSparks(s.pos().add(0, 0.3, 0), 1, 0.05, out.scale(0.25 + s.scale() * 0.06), s.color(), s.color2(), 22, 0.012);
+                spawnSparks(s.pos().add(0, 0.3, 0), 1, 0.05, out.scale(0.25 + s.scale() * 0.06),
+                        s.color(), s.color2(), 22, 0.012);
             }
         }
 
@@ -46,16 +47,20 @@ public final class LightEffects {
             float flash = 1 - t * 3.5f;
             if (flash > 0) {
                 c.glowDisc(ctr.add(0, 0.6, 0), big * 0.75, color2(), flash * 0.85f);
-                c.disc(c.band, ctr.add(0, 0.05, 0), new Vec3(1, 0, 0), new Vec3(0, 0, 1), big * 0.35 * (1 + t * 2), big * 0.35 * (1 + t * 2), 32, color2(), flash, ph);
+                c.disc(c.band, ctr.add(0, 0.05, 0), new Vec3(1, 0, 0), new Vec3(0, 0, 1),
+                        big * 0.35 * (1 + t * 2), big * 0.35 * (1 + t * 2), 32, color2(), flash, ph);
             }
         }
     }
 
-    // -- Dome ------
 
-    /** A fresnel energy shell with a lattice and scan-lines; grows in with a slight overshoot. */
+
+    // Dome
+
     public static final class Dome extends VfxInstance {
-        public Dome(VfxSpec s) { super(s, s.duration()); }
+        public Dome(VfxSpec s) {
+            super(s, s.duration());
+        }
 
         @Override
         protected void draw(VfxCanvas c, float t, float pt) {
@@ -64,11 +69,18 @@ public final class LightEffects {
             float env = envelope(t, Math.min(0.3f, 4f / lifetime), Math.min(0.35f, 8f / lifetime));
             boolean half = spec.has(AbyssVfx.HALF);
             Vec3 base = anchor(pt);
-            Vec3 ctr = half ? base.add(0, 0.05, 0) : (spec.follow() >= 0 ? base.add(0, 1.0, 0) : base);
+            Vec3 ctr = base;
+            if (half) {
+                ctr = base.add(0, 0.05, 0);
+            } else if (spec.follow() >= 0) {
+                ctr = base.add(0, 1.0, 0);
+            }
             double r = spec.scale() * grow;
             float ph = seconds(pt) * 0.4f;
             // Seen from inside (e.g. your own halo), the shell would tint the whole screen
-            if (c.cam.distanceTo(ctr) < r) env *= half ? 0.6f : 0.25f;
+            if (c.cam.distanceTo(ctr) < r) {
+                env *= half ? 0.6f : 0.25f;
+            }
 
             if (spec.has(AbyssVfx.VOID)) {
                 c.sphere(c.voidMatter, ctr, r, 12, 24, color(), 0.7f * env, 0f, half, ph);
@@ -80,7 +92,9 @@ public final class LightEffects {
             for (int k = 0; k < 2; k++) {
                 double tilt = seconds(pt) * 0.7 + k * Math.PI / 2;
                 Vec3 n = new Vec3(Math.cos(tilt), half ? 0 : 0.3, Math.sin(tilt));
-                if (!half) c.ring(c.band, ctr, n, r, 0.06, 64, color2(), 0.5f * env, ph * 3);
+                if (!half) {
+                    c.ring(c.band, ctr, n, r, 0.06, 64, color2(), 0.5f * env, ph * 3);
+                }
             }
             c.ring(c.band, base.add(0, 0.06, 0), UP, r, 0.28, 72, color2(), 0.85f * env, ph * 4);
             c.ring(c.glow, base.add(0, 0.05, 0), UP, r * 0.5, r, 48, color(), 0.12f * env, 0);
@@ -93,11 +107,14 @@ public final class LightEffects {
         }
     }
 
-    // -- Pillar ------
 
-    /** A column of light: wide plasma sheath, white core, spiralling strands, ground halo. */
+
+    // Pillar
+
     public static final class Pillar extends VfxInstance {
-        public Pillar(VfxSpec s) { super(s, s.duration()); }
+        public Pillar(VfxSpec s) {
+            super(s, s.duration());
+        }
 
         @Override
         protected void onTick() {
@@ -109,7 +126,9 @@ public final class LightEffects {
             }
         }
 
-        private double radius() { return spec.extra() > 0 ? spec.extra() : 1.0; }
+        private double radius() {
+            return spec.extra() > 0 ? spec.extra() : 1.0;
+        }
 
         @Override
         protected void draw(VfxCanvas c, float t, float pt) {
@@ -130,8 +149,7 @@ public final class LightEffects {
                 wc[i] = (float) (r * 0.45) * env;
                 ac[i] = env * (1 - f * f);
             }
-            // Standing inside the column: the camera-facing sheath would cover the screen, so
-            // only the strands and ground halo are drawn.
+            // Inside the column the sheath would cover the screen: draw only strands and halo
             double camDist = Math.hypot(c.cam.x - base.x, c.cam.z - base.z);
             if (camDist > r * 1.3) {
                 c.ribbon(c.band, pts, w, a, color(), ph * -2, 0.8f);
@@ -158,9 +176,10 @@ public final class LightEffects {
         }
     }
 
-    // -- Burst ------
 
-    /** Impact: flash, rotating star rays, an expanding shell and a ring flung toward the viewer. */
+
+    // Burst
+
     public static final class Burst extends VfxInstance {
         public Burst(VfxSpec s) {
             super(s, s.duration());
@@ -188,11 +207,14 @@ public final class LightEffects {
         }
     }
 
-    // -- Sigil ------
 
-    /** A rune circle drawn onto the ground: twin rings, a rotating star, rune ticks. */
+
+    // Sigil
+
     public static final class Sigil extends VfxInstance {
-        public Sigil(VfxSpec s) { super(s, s.duration()); }
+        public Sigil(VfxSpec s) {
+            super(s, s.duration());
+        }
 
         @Override
         protected void draw(VfxCanvas c, float t, float pt) {
@@ -238,18 +260,23 @@ public final class LightEffects {
 
         private static void circle(VfxCanvas c, VertexConsumer vc, Vec3 ctr, double r, double w,
                                    double start, double sweep, int rgb, float a) {
-            if (sweep <= 0.01) return;
+            if (sweep <= 0.01) {
+                return;
+            }
             int n = Math.max(3, (int) (72 * sweep / Mth.TWO_PI));
             Vec3[] pts = VfxCanvas.ellipse(ctr, new Vec3(1, 0, 0), new Vec3(0, 0, 1), r, r, start, sweep, n);
             c.flatRibbon(vc, pts, VfxCanvas.fill(n, (float) w), VfxCanvas.fill(n, a), UP, rgb, 0, 8f / 72);
         }
     }
 
-    // -- Helix ------
 
-    /** Twin ribbons spiralling up around a body (buffs, healing). */
+
+    // Helix
+
     public static final class Helix extends VfxInstance {
-        public Helix(VfxSpec s) { super(s, s.duration()); }
+        public Helix(VfxSpec s) {
+            super(s, s.duration());
+        }
 
         @Override
         protected void onTick() {
@@ -288,11 +315,14 @@ public final class LightEffects {
         }
     }
 
-    // -- Aura ------
 
-    /** Lingering aura: rotating ground ring, orbiting arc segments and rising wisps. */
+
+    // Aura
+
     public static final class Aura extends VfxInstance {
-        public Aura(VfxSpec s) { super(s, s.duration()); }
+        public Aura(VfxSpec s) {
+            super(s, s.duration());
+        }
 
         @Override
         protected void draw(VfxCanvas c, float t, float pt) {
@@ -306,8 +336,9 @@ public final class LightEffects {
 
             c.ring(body, g, UP, r, dark ? 0.5 : 0.12, 56, color(), (dark ? 0.75f : 0.6f) * env, sec);
             Vec3[] b = VfxCanvas.basis(UP);
-            for (int k = 0; k < 6; k++)
+            for (int k = 0; k < 6; k++) {
                 c.arc(c.band, g, b, r * 0.78, 0.12, -sec * 1.2 + k * Math.PI / 3, Math.PI / 5, 8, color2(), 0.75f * env, sec);
+            }
 
             // Rising wisps would drift straight through the camera of the aura's owner
             for (int k = 0; k < (isLocalFirstPerson() ? 0 : 4); k++) {
@@ -326,7 +357,9 @@ public final class LightEffects {
                 }
                 c.ribbon(body, pts, w, a, dark ? color() : color2(), sec * 2, 0.4f);
             }
-            if (!dark) c.ring(c.glow, g, UP, r * 0.4, r, 40, color(), 0.1f * env, 0);
+            if (!dark) {
+                c.ring(c.glow, g, UP, r * 0.4, r, 40, color(), 0.1f * env, 0);
+            }
         }
     }
 }

@@ -21,14 +21,15 @@ import net.minecraft.network.chat.Component;
 import javax.annotation.Nullable;
 import java.util.*;
 
-/** Region Manager: list on the left, the selected region's restrictions on the right. */
 public class RegionManagerScreen extends AbyssPanelScreen {
-
     private static final int LIST_W = 130;
     private static final int ROW_H = 14;
 
-    /** Every restriction tag, in display order, with a short label that fits two columns. */
+    /** Every restriction tag, in display order, with a short label that fits two columns */
     private static final LinkedHashMap<String, String> TAGS = new LinkedHashMap<>();
+
+
+
     static {
         TAGS.put(ACBlockProtectionListener.NO_BUILD_TAG, "No Build");
         TAGS.put(ACBlockProtectionListener.NO_INTERACT_TAG, "No Interact");
@@ -42,7 +43,7 @@ public class RegionManagerScreen extends AbyssPanelScreen {
         TAGS.put(ACBlockProtectionListener.KEEP_INVENTORY_TAG, "Keep Inventory");
     }
 
-    /** Set by whoever sends RequestRegionScreenPacket, so the server's answer knows where "back" is. */
+    /** Where the next region screen goes back to */
     public static Screen pendingPreviousScreen = null;
 
     private final List<OpenRegionScreenPacket.RegionEntry> regions;
@@ -57,14 +58,21 @@ public class RegionManagerScreen extends AbyssPanelScreen {
         this.regions = new ArrayList<>(regions);
     }
 
-    /** Used by the packet handler: comes back to the screen that asked for the region list. */
+    /** Used by the packet handler: comes back to the screen that asked for the region list */
     public RegionManagerScreen(List<OpenRegionScreenPacket.RegionEntry> regions) {
         this(regions, pendingPreviousScreen);
         pendingPreviousScreen = null;
     }
 
-    @Override protected int panelWidth()  { return 430; }
-    @Override protected int panelHeight() { return 270; }
+    @Override
+    protected int panelWidth() {
+        return 430;
+    }
+
+    @Override
+    protected int panelHeight() {
+        return 270;
+    }
 
     @Override
     protected void addTabs(List<AbyssTab> tabs) {
@@ -76,23 +84,26 @@ public class RegionManagerScreen extends AbyssPanelScreen {
         return regions.stream().filter(r -> r.name().equals(selectedName)).findFirst().orElse(null);
     }
 
-    /** Load a region's saved state into the editing fields. */
     private void select(@Nullable OpenRegionScreenPacket.RegionEntry region) {
         selectedName = region == null ? null : region.name();
         activeTags.clear();
-        if (region != null) activeTags.addAll(region.tags());
+        if (region != null) {
+            activeTags.addAll(region.tags());
+        }
         filterTag = region == null || region.entryFilterTag() == null ? "" : region.entryFilterTag();
     }
 
     private class ManagerTab implements AbyssTab {
-
-        @Override public Component title() { return Component.literal("Regions"); }
+        @Override
+        public Component title() {
+            return Component.literal("Regions");
+        }
 
         @Override
         public void init(TabContext ctx) {
             var font = ctx.font();
 
-            // -- Left: region list --
+            // Left: region list
             var list = ctx.add(new AbyssScrollList<OpenRegionScreenPacket.RegionEntry>(
                     ctx.x, ctx.y + 12, LIST_W, ctx.height - 12, ROW_H,
                     (g, r, x, y, w, h, hover, sel) -> {
@@ -104,12 +115,18 @@ public class RegionManagerScreen extends AbyssPanelScreen {
             list.emptyText(Component.literal("No regions"));
             list.setItems(regions);
             list.setSelected(selected());
-            list.onSelect(r -> { select(r); ctx.rebuild(); });
+            list.onSelect(r -> {
+                select(r);
+                ctx.rebuild();
+            });
 
             var region = selected();
-            if (region == null) return;   // right side shows "Select a region" (render)
+            if (region == null) {
+                // right side shows "Select a region" (render)
+                return;
+            }
 
-            // -- Right: restriction toggles in two columns --
+            // Right: restriction toggles in two columns
             int dx = detailX(ctx), dw = detailW(ctx);
             int colW = dw / 2;
             int i = 0;
@@ -118,13 +135,20 @@ public class RegionManagerScreen extends AbyssPanelScreen {
                 int x = dx + (i % 2) * colW;
                 int y = ctx.y + 46 + (i / 2) * 22;
                 ctx.add(new AbyssToggle(x, y, Component.literal(entry.getValue()), activeTags.contains(tag), on -> {
-                    if (on) activeTags.add(tag); else activeTags.remove(tag);
-                    if (tag.equals(ACBlockProtectionListener.NO_ENTRY_TAG)) ctx.rebuild();   // show/hide the filter field
+                    if (on) {
+                        activeTags.add(tag);
+                    } else {
+                        activeTags.remove(tag);
+                    }
+                    if (tag.equals(ACBlockProtectionListener.NO_ENTRY_TAG)) {
+                        // show/hide the filter field
+                        ctx.rebuild();
+                    }
                 }));
                 i++;
             }
 
-            // -- "No Entry" filter tag, only when No Entry is on --
+            // "No Entry" filter tag, only when No Entry is on
             if (activeTags.contains(ACBlockProtectionListener.NO_ENTRY_TAG)) {
                 var field = ctx.add(new AbyssTextField(dx, ctx.y + 168, dw,
                         Component.literal("Scoreboard tag allowed in (empty = nobody)")));
@@ -133,18 +157,24 @@ public class RegionManagerScreen extends AbyssPanelScreen {
                 field.setResponder(v -> filterTag = v);
             }
 
-            // -- Buttons --
+            // Buttons
             int by = ctx.y + ctx.height - AbyssButton.HEIGHT;
             ctx.add(new AbyssButton(dx, by, 80, Component.literal("Delete"), AbyssButton.Style.DANGER, b ->
                     ctx.open(AbyssDialog.confirmDanger(RegionManagerScreen.this,
                             Component.literal("Delete region?"),
-                            Component.literal("\"" + region.name() + "\" and all its protections will be removed. This cannot be undone."),
+                            Component.literal("\"" + region.name()
+                                    + "\" and all its protections will be removed. This cannot be undone."),
                             () -> delete(region)))));
             ctx.add(new AbyssButton(dx + dw - 80, by, 80, Component.literal("Save"), b -> save(region)));
         }
 
-        private int detailX(TabContext ctx) { return ctx.x + LIST_W + 12; }
-        private int detailW(TabContext ctx) { return ctx.width - LIST_W - 12; }
+        private int detailX(TabContext ctx) {
+            return ctx.x + LIST_W + 12;
+        }
+
+        private int detailW(TabContext ctx) {
+            return ctx.width - LIST_W - 12;
+        }
 
         @Override
         public void render(GuiGraphics g, TabContext ctx, int mouseX, int mouseY, float partialTick) {
@@ -162,7 +192,8 @@ public class RegionManagerScreen extends AbyssPanelScreen {
             }
             AbyssDraw.sectionTitle(g, font, Component.literal(r.name()), dx, ctx.y);
             g.drawString(font, r.dimension(), dx, ctx.y + 12, AbyssTheme.TEXT_DIM, false);
-            g.drawString(font, r.minX() + " " + r.minY() + " " + r.minZ() + "  \u2192  " + r.maxX() + " " + r.maxY() + " " + r.maxZ(),
+            g.drawString(font, r.minX() + " " + r.minY() + " " + r.minZ() + "  \u2192  "
+                    + r.maxX() + " " + r.maxY() + " " + r.maxZ(),
                     dx, ctx.y + 22, AbyssTheme.TEXT, false);
             g.drawString(font, "RESTRICTIONS", dx, ctx.y + 36, AbyssTheme.TEXT_DIM, false);
             if (activeTags.contains(ACBlockProtectionListener.NO_ENTRY_TAG)) {
@@ -171,7 +202,9 @@ public class RegionManagerScreen extends AbyssPanelScreen {
         }
     }
 
-    // -- Actions -----------------------------------------------------------------
+
+
+    // Actions
 
     private void save(OpenRegionScreenPacket.RegionEntry old) {
         String filter = filterTag.trim();
@@ -190,7 +223,7 @@ public class RegionManagerScreen extends AbyssPanelScreen {
         select(null);
     }
 
-    /** Rebuild via a fresh init (keeps selection & edits - they're fields). */
+    /** Rebuild via a fresh init (keeps selection & edits - they're fields) */
     private void rebuildCurrentTab() {
         this.init(this.minecraft, this.width, this.height);
     }

@@ -9,7 +9,6 @@ import java.lang.reflect.Method;
 import java.util.Optional;
 
 public class ACWorldEditSelection {
-
     public static Optional<Selection> getSelection(ServerPlayer player) throws SelectionUnavailableException {
         try {
             Class<?> adapterClass = Class.forName("com.sk89q.worldedit.neoforge.NeoForgeAdapter");
@@ -25,7 +24,8 @@ public class ACWorldEditSelection {
             Object worldEditWorld = adaptWorld.invoke(null, player.serverLevel());
             Object worldEdit = getInstance.invoke(null);
             Object sessionManager = worldEditClass.getMethod("getSessionManager").invoke(worldEdit);
-            Object localSession = sessionManager.getClass().getMethod("get", sessionOwnerClass).invoke(sessionManager, worldEditPlayer);
+            Object localSession = sessionManager.getClass().getMethod("get", sessionOwnerClass)
+                    .invoke(sessionManager, worldEditPlayer);
             Object region = localSession.getClass().getMethod("getSelection", worldClass).invoke(localSession, worldEditWorld);
 
             Object min = region.getClass().getMethod("getMinimumPoint").invoke(region);

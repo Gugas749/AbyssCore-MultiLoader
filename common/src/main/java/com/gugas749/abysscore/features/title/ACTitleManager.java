@@ -20,7 +20,6 @@ import java.nio.file.Path;
 import java.util.*;
 
 public class ACTitleManager {
-
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path CONFIG_FILE =
         Services.PLATFORM.getConfigDir().resolve("abysscore/abysscore_titles.json");
@@ -28,7 +27,9 @@ public class ACTitleManager {
     // id -> title
     private static final Map<String, ACTitle> titles = new LinkedHashMap<>();
 
-    // -- Load / Save -----------------------------------------------------------
+
+
+    // Load / Save
 
     public static void load() {
         titles.clear();
@@ -39,13 +40,17 @@ public class ACTitleManager {
             Constants.LOG.error("[AbyssCore] Failed to create config directory: {}", e.getMessage());
         }
 
-        if (!Files.exists(CONFIG_FILE)) return;
+        if (!Files.exists(CONFIG_FILE)) {
+            return;
+        }
         try (Reader reader = Files.newBufferedReader(CONFIG_FILE)) {
             JsonArray arr = GSON.fromJson(reader, JsonArray.class);
-            if (arr != null) arr.forEach(el -> {
-                ACTitle t = ACTitle.fromJson(el.getAsJsonObject());
-                titles.put(t.id, t);
-            });
+            if (arr != null) {
+                arr.forEach(el -> {
+                    ACTitle t = ACTitle.fromJson(el.getAsJsonObject());
+                    titles.put(t.id, t);
+                });
+            }
             Constants.LOG.info("[AbyssCore] Loaded {} title(s).", titles.size());
         } catch (IOException e) {
             Constants.LOG.error("[AbyssCore] Failed to load titles: {}", e.getMessage());
@@ -62,7 +67,9 @@ public class ACTitleManager {
         }
     }
 
-    // -- CRUD ------------------------------------------------------------------
+
+
+    // Crud
 
     public static Collection<ACTitle> getAll() {
         return Collections.unmodifiableCollection(titles.values());
@@ -81,19 +88,23 @@ public class ACTitleManager {
     }
 
     public static boolean delete(String id) {
-        if (titles.remove(id) == null) return false;
+        if (titles.remove(id) == null) {
+            return false;
+        }
         save();
         return true;
     }
 
-    // -- Send ------------------------------------------------------------------
 
-    /** Sends a title to a list of players. */
+
+    // Send
+
     public static void sendTo(ACTitle title, List<ServerPlayer> targets) {
-        Component titleComponent    = Component.literal(applyColors(title.titleText));
-        Component subtitleComponent = title.subtitleText != null && !title.subtitleText.isBlank()
-            ? Component.literal(applyColors(title.subtitleText))
-            : Component.empty();
+        Component titleComponent = Component.literal(applyColors(title.titleText));
+        Component subtitleComponent = Component.empty();
+        if (title.subtitleText != null && !title.subtitleText.isBlank()) {
+            subtitleComponent = Component.literal(applyColors(title.subtitleText));
+        }
 
         for (ServerPlayer player : targets) {
             player.connection.send(
@@ -105,12 +116,10 @@ public class ACTitleManager {
         }
     }
 
-    /** Sends to all online players. */
     public static void sendToAll(ACTitle title, MinecraftServer server) {
         sendTo(title, server.getPlayerList().getPlayers());
     }
 
-    /** Sends to all players with a specific scoreboard tag. */
     public static void sendToTag(ACTitle title, String tag, MinecraftServer server) {
         List<ServerPlayer> targets = server.getPlayerList().getPlayers().stream()
             .filter(p -> p.getTags().contains(tag))
@@ -118,7 +127,6 @@ public class ACTitleManager {
         sendTo(title, targets);
     }
 
-    /** Sends to all players in a specific scoreboard team. */
     public static void sendToTeam(ACTitle title, String teamName, MinecraftServer server) {
         List<ServerPlayer> targets = server.getPlayerList().getPlayers().stream()
             .filter(p -> p.getTeam() != null && p.getTeam().getName().equals(teamName))
@@ -126,9 +134,11 @@ public class ACTitleManager {
         sendTo(title, targets);
     }
 
-    // -- Color helper ----------------------------------------------------------
 
-    /** Converts & color codes to section sign codes so they render in titles. */
+
+    // Color helper
+
+    /** Converts & color codes to section sign codes */
     private static String applyColors(String text) {
         return text.replace('&', '\u00a7');
     }

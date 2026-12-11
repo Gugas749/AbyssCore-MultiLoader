@@ -8,17 +8,14 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
-/**
- * Abyss button. Any width, always 20 tall.
- *
- *   new AbyssButton(x, y, 80, Component.literal("Save"), b -> save());
- *   new AbyssButton(x, y, 80, Component.literal("Delete"), AbyssButton.Style.DANGER, b -> delete());
- */
 public class AbyssButton extends Button {
-
     public static final int HEIGHT = 20;
 
-    public enum Style { NORMAL, DANGER }
+
+
+    public enum Style {
+        NORMAL, DANGER
+    }
 
     private final Style style;
 

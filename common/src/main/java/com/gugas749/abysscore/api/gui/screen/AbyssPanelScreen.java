@@ -19,18 +19,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Base class for Abyss staff screens: panel + header + sidebar tabs + content area.
- * One tab = no sidebar. The permission check here is client-side only: the server must check too.
- */
+// The permission check is client-side only: the server must check too
 public abstract class AbyssPanelScreen extends Screen {
-
     private static final int HEADER_H = 22;          // header bar incl. margins
     private static final int SIDEBAR_W = 84;
     private static final int TAB_SPACING = 20;       // 18 tall + 2 gap
     private static final int MARGIN = 8;
 
-    /** Remembers the last tab per screen class while the game runs. */
+    /** Remembers the last tab per screen class while the game runs */
     private static final Map<Class<?>, Integer> LAST_TAB = new HashMap<>();
 
     private final List<AbyssTab> tabs = new ArrayList<>();
@@ -41,37 +37,52 @@ public abstract class AbyssPanelScreen extends Screen {
 
     protected int panelX, panelY, panelW, panelH;
 
-    /** Where Close / Esc goes back to. null = close the GUI completely. */
+    /** Where Close / Esc goes back to. null = close the GUI completely */
     @Nullable protected final Screen parent;
+
+
 
     protected AbyssPanelScreen(Component title) {
         this(title, null);
     }
 
-    /** @param parent the screen to return to on Close/Esc (e.g. the main menu that opened this one) */
+    /** parent = the screen to return to on Close / Esc */
     protected AbyssPanelScreen(Component title, @Nullable Screen parent) {
         super(title);
         this.parent = parent;
     }
 
-    // -- What subclasses define -------------------------------------------------
 
-    /** Add the tabs, in sidebar order. Called once, the first time the screen opens. */
+
+    // What subclasses define
+
+    /** Add the tabs, in sidebar order. Called once, the first time the screen opens */
     protected abstract void addTabs(List<AbyssTab> tabs);
 
-    /** Preferred panel size; shrunk automatically on small windows. */
-    protected int panelWidth()  { return 320; }
-    protected int panelHeight() { return 200; }
+    /** Preferred panel size; shrunk automatically on small windows */
+    protected int panelWidth() {
+        return 320;
+    }
 
-    /** Who may use this screen. */
-    protected AbyssPermissionLevel requiredLevel() { return AbyssPermissionLevel.MODERATOR; }
+    protected int panelHeight() {
+        return 200;
+    }
 
-    /** ARGB drawn over the world behind the panel. Lower the alpha to keep the world visible (e.g. a live preview). */
-    protected int backgroundDim() { return 0x90000000; }
+    /** Who may use this screen */
+    protected AbyssPermissionLevel requiredLevel() {
+        return AbyssPermissionLevel.MODERATOR;
+    }
 
-    // -- Setup ------------------------------------------------------------------
+    /** ARGB drawn over the world behind the panel */
+    protected int backgroundDim() {
+        return 0x90000000;
+    }
 
-    /** Runs on open AND on every window resize - so all positions are computed here. */
+
+
+    // Setup
+
+    /** Runs on open AND on every window resize - so all positions are computed here */
     @Override
     protected void init() {
         panelW = Math.min(panelWidth(), this.width - 10);
@@ -116,11 +127,13 @@ public abstract class AbyssPanelScreen extends Screen {
         rebuildTab();
     }
 
-    /** Throws away the current tab's widgets and lets the tab build them again. */
+    /** Throws away the current tab's widgets and lets the tab build them again */
     void rebuildTab() {
         tabWidgets.forEach(this::removeWidget);
         tabWidgets.clear();
-        if (tabs.isEmpty()) return;
+        if (tabs.isEmpty()) {
+            return;
+        }
 
         int contentX = panelX + (hasSidebar() ? SIDEBAR_W + MARGIN + 2 : MARGIN);
         int contentY = panelY + HEADER_H + 4;
@@ -138,12 +151,16 @@ public abstract class AbyssPanelScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
-        if (!denied && context != null) tabs.get(selectedTab).tick(context);
+        if (!denied && context != null) {
+            tabs.get(selectedTab).tick(context);
+        }
     }
 
-    // -- Rendering --------------------------------------------------------------
 
-    /** Everything UNDER the widgets: dim, panel, stars, header, sidebar, the tab's own drawing. */
+
+    // Rendering
+
+    /** Everything UNDER the widgets: dim, panel, stars, header, sidebar, the tab's own drawing */
     protected void renderPanel(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         g.fill(0, 0, this.width, this.height, backgroundDim());   // dim the world (no blur, on both versions)
 
@@ -152,7 +169,8 @@ public abstract class AbyssPanelScreen extends Screen {
 
         // header bar: title left, STAFF badge right (before the close icon)
         AbyssDraw.nineSlice(g, AbyssTheme.HEADER, AbyssTheme.HEADER_BORDER, panelX + 3, panelY + 3, panelW - 6, 16);
-        g.drawString(this.font, AbyssDraw.trimmed(this.font, this.title, panelW - 90), panelX + 9, panelY + 7, AbyssTheme.TITLE, true);
+        g.drawString(this.font, AbyssDraw.trimmed(this.font, this.title, panelW - 90),
+                panelX + 9, panelY + 7, AbyssTheme.TITLE, true);
         Component badge = Component.translatable("gui.abysscore.staff");
         g.drawString(this.font, badge, panelX + panelW - 22 - this.font.width(badge), panelY + 7, AbyssTheme.BADGE, true);
 
@@ -165,22 +183,26 @@ public abstract class AbyssPanelScreen extends Screen {
         if (hasSidebar()) {   // vertical divider between sidebar and content
             g.fill(panelX + SIDEBAR_W + 3, panelY + HEADER_H, panelX + SIDEBAR_W + 4, panelY + panelH - 6, AbyssTheme.DIVIDER);
         }
-        if (context != null) tabs.get(selectedTab).render(g, context, mouseX, mouseY, partialTick);
+        if (context != null) {
+            tabs.get(selectedTab).render(g, context, mouseX, mouseY, partialTick);
+        }
     }
 
-    // Our panel is the background: draw it, then super.render() draws the widgets on top.
+    // Our panel is the background: draw it, then super.render() draws the widgets on top
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         renderPanel(g, mouseX, mouseY, partialTick);
         super.render(g, mouseX, mouseY, partialTick);
-        if (!denied && context != null && !tabs.isEmpty()) tabs.get(selectedTab).renderAfter(g, context, mouseX, mouseY, partialTick);
+        if (!denied && context != null && !tabs.isEmpty()) {
+            tabs.get(selectedTab).renderAfter(g, context, mouseX, mouseY, partialTick);
+        }
     }
 
-    /** No @Override: replaces vanilla's blur on 1.21.1. */
+    /** No @Override: replaces vanilla's blur on 1.21.1 */
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     }
 
-    /** Close / Esc: back to the parent screen if there is one, otherwise out of the GUI. */
+    /** Close / Esc: back to the parent screen if there is one, otherwise out of the GUI */
     @Override
     public void onClose() {
         this.minecraft.setScreen(parent);

@@ -10,10 +10,8 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-/** Logic for all region protection tags (no_build, no_interact, no_fly, etc.). */
 public class ACBlockProtectionListener {
-
-    // -- Tag constants ---------------------------------------------------------
+    // Tag constants
     public static final String NO_BUILD_TAG = "no_build";
     public static final String NO_INTERACT_TAG = "no_interact";
     public static final String NO_FLY_TAG = "no_fly";
@@ -23,10 +21,10 @@ public class ACBlockProtectionListener {
     public static final String NO_MOBSPAWNING_HOSTILE_TAG  = "no_mobspawning_hostile";
     public static final String NO_MOBSPAWNING_PACIFIC_TAG  = "no_mobspawning_pacific";
     public static final String NO_ENTRY_TAG = "no_entry";
-    /** Not a restriction but a perk: deaths here keep inventory + XP (see ACKeepInventoryListener). */
+    /** A perk, not a restriction: deaths here keep inventory and XP */
     public static final String KEEP_INVENTORY_TAG = "keep_inventory";
 
-    // -- Waystones registry names ----------------------------------------------
+    // Waystones registry names
     private static final java.util.Set<String> WAYSTONE_BLOCK_IDS = java.util.Set.of(
             "waystones:waystone",
             "waystones:sharestone",
@@ -42,11 +40,15 @@ public class ACBlockProtectionListener {
             "waystones:attuned_shard"
     );
 
-    // -- no_build --------------------------------------------------------------
 
-    /** Returns true if the block change should be cancelled. */
+
+    // no_build
+
+    /** True = cancel the block change */
     public boolean checkBlockChange(ServerPlayer player, ServerLevel level, BlockPos pos) {
-        if (isExempt(player)) return false;
+        if (isExempt(player)) {
+            return false;
+        }
         if (isRestrictedAt(level, pos, NO_BUILD_TAG)) {
             notify(player, "message.abysscore.no_build_blocked");
             Constants.LOG.debug("[AbyssCore] Blocked block change by {} at {}", player.getName().getString(), pos);
@@ -55,24 +57,36 @@ public class ACBlockProtectionListener {
         return false;
     }
 
-    // -- no_interact -----------------------------------------------------------
 
-    /** Returns true if the right-click block should be cancelled. */
+
+    // no_interact
+
+    /** True = cancel the click */
     public boolean checkRightClickBlock(ServerPlayer player, ServerLevel level, BlockPos pos) {
-        if (isExempt(player)) return false;
-        if (!isRestrictedAt(level, pos, NO_INTERACT_TAG)) return false;
+        if (isExempt(player)) {
+            return false;
+        }
+        if (!isRestrictedAt(level, pos, NO_INTERACT_TAG)) {
+            return false;
+        }
 
         String blockId = BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString();
-        if (WAYSTONE_BLOCK_IDS.contains(blockId)) return false;
+        if (WAYSTONE_BLOCK_IDS.contains(blockId)) {
+            return false;
+        }
 
         notify(player, "message.abysscore.no_interact_blocked");
         return true;
     }
 
-    /** Returns true if the entity interaction should be cancelled. */
+    /** True = cancel the interaction */
     public boolean checkEntityInteract(ServerPlayer player) {
-        if (isExempt(player)) return false;
-        if (!(player.level() instanceof ServerLevel level)) return false;
+        if (isExempt(player)) {
+            return false;
+        }
+        if (!(player.level() instanceof ServerLevel level)) {
+            return false;
+        }
         BlockPos pos = player.blockPosition();
         if (isRestrictedAt(level, pos, NO_INTERACT_TAG)) {
             notify(player, "message.abysscore.no_interact_blocked");
@@ -81,12 +95,18 @@ public class ACBlockProtectionListener {
         return false;
     }
 
-    // -- no_fly + no_hunger ----------------------------------------------------
 
-    /** Called every server-side player tick by NeoForgeEventListeners. */
+
+    // no_fly + no_hunger
+
+    /** Loader hook: server-side player tick */
     public void onPlayerTick(ServerPlayer player) {
-        if (isExempt(player)) return;
-        if (!(player.level() instanceof ServerLevel level)) return;
+        if (isExempt(player)) {
+            return;
+        }
+        if (!(player.level() instanceof ServerLevel level)) {
+            return;
+        }
 
         BlockPos pos = player.blockPosition();
         String dimension = level.dimension().location().toString();
@@ -109,12 +129,18 @@ public class ACBlockProtectionListener {
         }
     }
 
-    // -- no_friendlyfire -------------------------------------------------------
 
-    /** Returns true if the player-vs-player attack should be cancelled. */
+
+    // no_friendlyfire
+
+    /** True = cancel the attack */
     public boolean checkAttackPlayer(ServerPlayer attacker) {
-        if (isExempt(attacker)) return false;
-        if (!(attacker.level() instanceof ServerLevel level)) return false;
+        if (isExempt(attacker)) {
+            return false;
+        }
+        if (!(attacker.level() instanceof ServerLevel level)) {
+            return false;
+        }
         BlockPos pos = attacker.blockPosition();
         if (isRestrictedAt(level, pos, NO_FRIENDLYFIRE_TAG)) {
             notify(attacker, "message.abysscore.no_friendlyfire_blocked");
@@ -123,12 +149,18 @@ public class ACBlockProtectionListener {
         return false;
     }
 
-    // -- no_tp -----------------------------------------------------------------
 
-    /** Returns true if the teleport should be cancelled (ender pearl, chorus fruit, others). */
+
+    // no_tp
+
+    /** True = cancel the teleport (ender pearl, chorus fruit...) */
     public boolean checkTeleport(ServerPlayer player) {
-        if (isExempt(player)) return false;
-        if (!(player.level() instanceof ServerLevel level)) return false;
+        if (isExempt(player)) {
+            return false;
+        }
+        if (!(player.level() instanceof ServerLevel level)) {
+            return false;
+        }
         BlockPos pos = player.blockPosition();
         if (isRestrictedAt(level, pos, NO_TP_TAG)) {
             notify(player, "message.abysscore.no_tp_blocked");
@@ -137,12 +169,18 @@ public class ACBlockProtectionListener {
         return false;
     }
 
-    /** Returns true if the waystone item use should be cancelled. */
+    /** True = cancel using the waystone item */
     public boolean checkRightClickItem(ServerPlayer player, ItemStack stack) {
-        if (isExempt(player)) return false;
+        if (isExempt(player)) {
+            return false;
+        }
         String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        if (!WAYSTONE_ITEM_IDS.contains(itemId)) return false;
-        if (!(player.level() instanceof ServerLevel level)) return false;
+        if (!WAYSTONE_ITEM_IDS.contains(itemId)) {
+            return false;
+        }
+        if (!(player.level() instanceof ServerLevel level)) {
+            return false;
+        }
         BlockPos pos = player.blockPosition();
         if (isRestrictedAt(level, pos, NO_TP_TAG)) {
             notify(player, "message.abysscore.no_tp_blocked");
@@ -151,9 +189,11 @@ public class ACBlockProtectionListener {
         return false;
     }
 
-    // -- no_mobspawning --------------------------------------------------------
 
-    /** Returns true if the mob spawn should be cancelled. */
+
+    // no_mobspawning
+
+    /** True = cancel the spawn */
     public boolean checkMobSpawn(ServerLevel level, BlockPos pos, MobCategory category) {
         String dimension = level.dimension().location().toString();
         if (category == MobCategory.MONSTER) {
@@ -169,7 +209,9 @@ public class ACBlockProtectionListener {
         return false;
     }
 
-    // -- Helpers ---------------------------------------------------------------
+
+
+    // Helpers
 
     private boolean isExempt(ServerPlayer player) {
         return player.hasPermissions(2);

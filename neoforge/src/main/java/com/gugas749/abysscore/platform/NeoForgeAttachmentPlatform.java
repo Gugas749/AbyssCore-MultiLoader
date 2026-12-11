@@ -16,13 +16,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
-/**
- * NeoForge 1.21.1: an AbyssSyncedAttachment is saved as a data attachment.
- * One DeferredRegister per namespace, on that mod's event bus.
- */
 public class NeoForgeAttachmentPlatform implements IAttachmentPlatform {
-
     private static final Map<String, DeferredRegister<AttachmentType<?>>> REGISTERS = new HashMap<>();
+
+
 
     @Override
     public <T> AttachmentStorage<T> createStorage(ResourceLocation id, T defaultValue, Codec<T> codec) {

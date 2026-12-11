@@ -9,14 +9,13 @@ import com.gugas749.abysscore.features.bulk.BulkCommandManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Handles SubmitBulkCommandPacket on the SERVER side. MODERATOR+ only. */
 public class SubmitBulkCommandHandler {
-
     public static void handle(SubmitBulkCommandPacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
-            if (!(ctx.player() instanceof ServerPlayer player)) return;
+            if (!(ctx.player() instanceof ServerPlayer player)) {
+                return;
+            }
 
-            // Security: MODERATOR+ can create bulk commands
             if (!AbyssPermissionHandler.require(player, AbyssPermissionLevel.MODERATOR)) {
                 Constants.LOG.warn(
                     "[AbyssCore] Player {} tried to create a bulk command without MODERATOR permissions!",
@@ -26,7 +25,6 @@ public class SubmitBulkCommandHandler {
             }
             String name = packet.name().trim().toLowerCase();
 
-            // Validate name
             if (name.isEmpty() || !name.matches("[a-z0-9_]+")) {
                 player.sendSystemMessage(
                     Component.translatable("message.abysscore.bulk.invalid_name")
@@ -34,7 +32,6 @@ public class SubmitBulkCommandHandler {
                 return;
             }
 
-            // Validate commands list
             if (packet.commands().isEmpty()) {
                 player.sendSystemMessage(
                     Component.translatable("message.abysscore.bulk.no_commands")
@@ -42,7 +39,6 @@ public class SubmitBulkCommandHandler {
                 return;
             }
 
-            // Save
             BulkCommandData data = new BulkCommandData(name, packet.permLevel(), packet.commands());
             boolean added = BulkCommandManager.add(data);
 

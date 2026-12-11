@@ -17,9 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.SequencedMap;
 
-/** CLIENT ONLY. 1.21.1 vertex / buffer calls. */
 public class NeoForgeClientRenderPlatform implements IClientRenderPlatform {
-
     @Override
     public void vertexTexColor(VertexConsumer vc, Matrix4f pose, float x, float y, float z, float u, float v,
                                int r, int g, int b, int a) {
@@ -34,7 +32,9 @@ public class NeoForgeClientRenderPlatform implements IClientRenderPlatform {
     @Override
     public MultiBufferSource.BufferSource fixedBuffers(List<RenderType> types) {
         SequencedMap<RenderType, ByteBufferBuilder> fixed = new LinkedHashMap<>();
-        for (RenderType type : types) fixed.put(type, new ByteBufferBuilder(type.bufferSize()));
+        for (RenderType type : types) {
+            fixed.put(type, new ByteBufferBuilder(type.bufferSize()));
+        }
         return MultiBufferSource.immediateWithBuffers(fixed, new ByteBufferBuilder(1 << 12));
     }
 

@@ -12,16 +12,17 @@ import java.util.List;
 
 import static com.gugas749.abysscore.api.gui.hud.HudPaint.*;
 
-/** CLIENT. The HUD layout editor of one {@link AbyssHud}. */
 public class HudEditorScreen extends Screen {
-
     private static final int HANDLE = 6, SNAP_RANGE = 4, EDGE_MARGIN = 4;
     private static final int NUDGE = 1, NUDGE_SHIFT = 5;
     private static final int PAD = 6, ROW = 12, TOOL_BUTTON = 64;
 
-    private enum Drag { NONE, MOVE, RESIZE }
 
-    /** A clickable area of the toolbar, rebuilt with each frame. */
+
+    private enum Drag {
+        NONE, MOVE, RESIZE
+    }
+
     private record Hit(int x, int y, int w, int h, Runnable action) {}
 
     private final AbyssHud hud;
@@ -33,7 +34,7 @@ public class HudEditorScreen extends Screen {
     private Drag drag = Drag.NONE;
     private float grabX, grabY;
     @Nullable private Float guideX, guideY;
-    /** True between opening and Done/Cancel, so a close from elsewhere can still be cleaned up. */
+    /** True between opening and Done/Cancel, so a close from elsewhere can still be cleaned up */
     private boolean sessionOpen;
 
     public HudEditorScreen(AbyssHud hud) {
@@ -45,7 +46,9 @@ public class HudEditorScreen extends Screen {
         return hud;
     }
 
-    // -- Session ----------------------------------------------------------------
+
+
+    // Session
 
     @Override
     public void added() {
@@ -55,7 +58,7 @@ public class HudEditorScreen extends Screen {
         }
     }
 
-    /** Closed without Done or Cancel (e.g. disconnected): treated as Cancel. */
+    /** Closed without Done or Cancel (e.g. disconnected): treated as Cancel */
     @Override
     public void removed() {
         if (sessionOpen) {
@@ -64,7 +67,7 @@ public class HudEditorScreen extends Screen {
         }
     }
 
-    /** Done and Esc save. */
+    /** Done and Esc save */
     @Override
     public void onClose() {
         hud.save();
@@ -88,7 +91,9 @@ public class HudEditorScreen extends Screen {
         return true;
     }
 
-    // -- Actions (also used by the popup) ---------------------------------------
+
+
+    // Actions (also used by the popup)
 
     void openPopup(AbyssHudElement element) {
         selected = element;
@@ -107,7 +112,7 @@ public class HudEditorScreen extends Screen {
         hud.resetElement(element);
     }
 
-    /** A setting changed the element's size: keep an ORIGIN-positioned element fully on screen. */
+    /** A setting changed the element's size: keep an ORIGIN-positioned element fully on screen */
     void settingChanged(AbyssHudElement element) {
         if (hud.positioning() == HudPositioning.ORIGIN && !hud.placement(element).isAuto()) {
             HudBox box = hud.box(element, true);
@@ -115,7 +120,7 @@ public class HudEditorScreen extends Screen {
         }
     }
 
-    /** Resizes about the element's centre. */
+    /** Resizes about the element's centre */
     void scaleAroundCentre(AbyssHudElement element, float scale) {
         HudBox box = hud.box(element, true);
         HudBounds bounds = element.bounds(true);
@@ -124,11 +129,13 @@ public class HudEditorScreen extends Screen {
         applyScale(element, snapped, box.x() + (box.w() - w) / 2f, box.y() + (box.h() - h) / 2f);
     }
 
-    /** An element still in its AUTO spot stays there; a placed one is re-pinned with its top-left at (x, y). */
+    /** AUTO elements stay in their spot, placed ones are re-pinned at (x, y) */
     private void applyScale(AbyssHudElement element, float scale, float x, float y) {
         HudPlacement placement = hud.placement(element).withScale(snapScale(scale));
         hud.setPlacement(element, placement);
-        if (!placement.isAuto()) moveTo(element, x, y);
+        if (!placement.isAuto()) {
+            moveTo(element, x, y);
+        }
     }
 
     private float snapScale(float scale) {
@@ -147,7 +154,9 @@ public class HudEditorScreen extends Screen {
         popup = null;
     }
 
-    // -- Rendering --------------------------------------------------------------
+
+
+    // Rendering
 
     @Override
     public void render(GuiGraphics g, int mx, int my, float partialTick) {
@@ -155,11 +164,19 @@ public class HudEditorScreen extends Screen {
         int accent = hud.accentColor();
 
         List<AbyssHudElement> elements = hud.availableElements();
-        if (selected != null && !elements.contains(selected)) selected = null;
-        if (popup != null && !elements.contains(popup.element)) popup = null;
+        if (selected != null && !elements.contains(selected)) {
+            selected = null;
+        }
+        if (popup != null && !elements.contains(popup.element)) {
+            popup = null;
+        }
 
-        if (guideX != null) g.fill(Math.round(guideX), 0, Math.round(guideX) + 1, height, withAlpha(accent, 170));
-        if (guideY != null) g.fill(0, Math.round(guideY), width, Math.round(guideY) + 1, withAlpha(accent, 170));
+        if (guideX != null) {
+            g.fill(Math.round(guideX), 0, Math.round(guideX) + 1, height, withAlpha(accent, 170));
+        }
+        if (guideY != null) {
+            g.fill(0, Math.round(guideY), width, Math.round(guideY) + 1, withAlpha(accent, 170));
+        }
 
         boolean idle = drag == Drag.NONE && popup == null;
         AbyssHudElement hovered = idle && !toolbar.contains(mx, my) ? elementAt(mx, my) : null;
@@ -196,14 +213,16 @@ public class HudEditorScreen extends Screen {
             drawHints(g, accent);
             drawToolbar(g, mx, my, accent);
         }
-        if (popup != null) popup.render(g, font, mx, my, width, height);
+        if (popup != null) {
+            popup.render(g, font, mx, my, width, height);
+        }
     }
 
-    /** No @Override: on 1.21.1 it replaces vanilla's blurred background with nothing (render() draws ours). */
+    /** No @Override: on 1.21.1 it replaces vanilla's blurred background with nothing (render() draws ours) */
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     }
 
-    /** Hidden elements stay on screen as ghosts, so they can be found and brought back. */
+    /** Hidden elements stay on screen as ghosts, so they can be found and brought back */
     private void drawGhostable(GuiGraphics g, AbyssHudElement element, HudBox box, float partialTick) {
         boolean hidden = !hud.placement(element).visible();
         if (hidden) {
@@ -217,12 +236,14 @@ public class HudEditorScreen extends Screen {
         }
     }
 
-    /** Label with name, scale % and "hidden" tag - below the element if there is room, above it otherwise. */
+    /** Label with name, scale % and "hidden" tag - below the element if there is room, above it otherwise */
     private void drawLabel(GuiGraphics g, AbyssHudElement element, HudBox box, Icons icons) {
         HudPlacement placement = hud.placement(element);
         MutableComponent label = Component.empty().append(element.displayName())
-                .append(" · " + Math.round(hud.scaleOf(element) * 100) + "%");
-        if (!placement.visible()) label.append(" · ").append(Component.translatable("gui.abysscore.hud.hidden"));
+                .append(" \u00b7 " + Math.round(hud.scaleOf(element) * 100) + "%");
+        if (!placement.visible()) {
+            label.append(" \u00b7 ").append(Component.translatable("gui.abysscore.hud.hidden"));
+        }
         int below = ceil(box.bottom()) + (icons.below ? ICON + 5 : 4);
         int above = floor(box.y()) - 11 - (icons.above ? ICON + 3 : 0);
         int ly = below + 9 <= height || above < 0 ? below : above;
@@ -241,7 +262,7 @@ public class HudEditorScreen extends Screen {
         g.drawCenteredString(font, Component.translatable("gui.abysscore.hud.hint.keys"), width / 2, 29, TEXT_DIM);
     }
 
-    /** Reset All | Cancel | Done, at the bottom (or wherever it doesn't cover the selected element). */
+    /** Reset All | Cancel | Done, at the bottom (or wherever it doesn't cover the selected element) */
     private void drawToolbar(GuiGraphics g, int mx, int my, int accent) {
         int w = TOOL_BUTTON * 3 + 4 + PAD * 2, h = ROW + PAD * 2;
         toolbar = placeToolbar(w, h);
@@ -260,9 +281,15 @@ public class HudEditorScreen extends Screen {
                 new HudBox(EDGE_MARGIN, height - h - EDGE_MARGIN, w, h),
                 new HudBox(width - w - EDGE_MARGIN, height - h - EDGE_MARGIN, w, h),
         };
-        if (selected == null) return spots[0];
+        if (selected == null) {
+            return spots[0];
+        }
         HudBox target = hud.box(selected, true);
-        for (HudBox spot : spots) if (!spot.overlaps(target)) return spot;
+        for (HudBox spot : spots) {
+            if (!spot.overlaps(target)) {
+                return spot;
+            }
+        }
         return spots[0];
     }
 
@@ -274,12 +301,13 @@ public class HudEditorScreen extends Screen {
         toolbarHits.add(new Hit(x, y, TOOL_BUTTON, ROW, action));
     }
 
-    // -- Icon positions (same maths for drawing and clicking) -------------------
 
-    /** Where an element's eye and gear go (both on one row), and whether that row is above/below the box. */
+
+    // Icon positions (same maths for drawing and clicking)
+
     private record Icons(int eyeX, int gearX, int y, boolean above, boolean below) {}
 
-    /** Just outside the element so they never cover it. */
+    /** Just outside the element so they never cover it */
     private Icons icons(HudBox box) {
         int left = floor(box.x()), top = floor(box.y()), right = ceil(box.right()), bottom = ceil(box.bottom());
         int row = ICON * 2 + 4;   // eye, gap, gear
@@ -288,30 +316,44 @@ public class HudEditorScreen extends Screen {
             return new Icons(gearX - ICON - 4, gearX, top - ICON - 3, true, false);
         }
         int y = Math.max(1, top);
-        if (right + 4 + row <= width - 1) return new Icons(right + 4, right + 4 + ICON + 4, y, false, false);
-        if (left - 4 - row >= 1) return new Icons(left - 4 - row, left - 4 - ICON, y, false, false);
+        if (right + 4 + row <= width - 1) {
+            return new Icons(right + 4, right + 4 + ICON + 4, y, false, false);
+        }
+        if (left - 4 - row >= 1) {
+            return new Icons(left - 4 - row, left - 4 - ICON, y, false, false);
+        }
         int gearX = Math.max(1 + ICON + 4, Math.min(right - ICON, width - ICON - 1));
         return new Icons(gearX - ICON - 4, gearX, bottom + 3, false, true);
     }
 
-    // -- Input ------------------------------------------------------------------
+
+
+    // Input
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (popup != null) return popup.mouseClicked(mx, my, button);
+        if (popup != null) {
+            return popup.mouseClicked(mx, my, button);
+        }
 
         if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
             AbyssHudElement target = elementAt(mx, my);
-            if (target == null) return false;
+            if (target == null) {
+                return false;
+            }
             selected = target;
             setVisible(target, !hud.placement(target).visible());
             return true;
         }
-        if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) return false;
+        if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            return false;
+        }
 
         if (toolbar.contains(mx, my)) {
             for (Hit hit : List.copyOf(toolbarHits)) {
-                if (inside(mx, my, hit.x, hit.y, hit.w, hit.h)) hit.action.run();
+                if (inside(mx, my, hit.x, hit.y, hit.w, hit.h)) {
+                    hit.action.run();
+                }
             }
             return true;
         }
@@ -348,8 +390,12 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        if (popup != null) return popup.mouseDragged(mx);
-        if (selected == null) return false;
+        if (popup != null) {
+            return popup.mouseDragged(mx);
+        }
+        if (selected == null) {
+            return false;
+        }
         switch (drag) {
             case MOVE -> dragMove((float) mx, (float) my);
             case RESIZE -> dragResize(mx, my);
@@ -360,18 +406,20 @@ public class HudEditorScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
-        if (popup != null) popup.mouseReleased();
+        if (popup != null) {
+            popup.mouseReleased();
+        }
         drag = Drag.NONE;
         guideX = guideY = null;
         return true;
     }
 
-    /** 1.21.1 signature (no @Override: on 1.20.1 this is just an extra method). */
+    /** 1.21.1 signature (no @Override: on 1.20.1 this is just an extra method) */
     public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
         return scroll(mx, my, scrollY);
     }
 
-    /** 1.20.1 signature (no @Override: on 1.21.1 this is just an extra method). */
+    /** 1.20.1 signature (no @Override: on 1.21.1 this is just an extra method) */
     public boolean mouseScrolled(double mx, double my, double delta) {
         return scroll(mx, my, delta);
     }
@@ -379,13 +427,19 @@ public class HudEditorScreen extends Screen {
     private boolean scroll(double mx, double my, double amount) {
         AbyssHudElement target;
         if (popup != null) {
-            if (!popup.contains(mx, my)) return false;
+            if (!popup.contains(mx, my)) {
+                return false;
+            }
             target = popup.element;
         } else {
             target = elementAt(mx, my);
-            if (target == null) target = selected;
+            if (target == null) {
+                target = selected;
+            }
         }
-        if (target == null || amount == 0) return false;
+        if (target == null || amount == 0) {
+            return false;
+        }
         selected = target;
         scaleAroundCentre(target, hud.scaleOf(target) + (float) Math.signum(amount) * hud.scaleStep());
         return true;
@@ -399,8 +453,18 @@ public class HudEditorScreen extends Screen {
         }
         if (selected != null) {
             int step = hasShiftDown() ? NUDGE_SHIFT : NUDGE;
-            int dx = key == GLFW.GLFW_KEY_LEFT ? -step : key == GLFW.GLFW_KEY_RIGHT ? step : 0;
-            int dy = key == GLFW.GLFW_KEY_UP ? -step : key == GLFW.GLFW_KEY_DOWN ? step : 0;
+            int dx = 0;
+            if (key == GLFW.GLFW_KEY_LEFT) {
+                dx = -step;
+            } else if (key == GLFW.GLFW_KEY_RIGHT) {
+                dx = step;
+            }
+            int dy = 0;
+            if (key == GLFW.GLFW_KEY_UP) {
+                dy = -step;
+            } else if (key == GLFW.GLFW_KEY_DOWN) {
+                dy = step;
+            }
             if (dx != 0 || dy != 0) {
                 HudBox box = hud.box(selected, true);
                 moveTo(selected, box.x() + dx, box.y() + dy);
@@ -413,13 +477,17 @@ public class HudEditorScreen extends Screen {
         }
         if (key == GLFW.GLFW_KEY_TAB && popup == null) {
             List<AbyssHudElement> elements = hud.availableElements();
-            if (!elements.isEmpty()) selected = elements.get((elements.indexOf(selected) + 1) % elements.size());
+            if (!elements.isEmpty()) {
+                selected = elements.get((elements.indexOf(selected) + 1) % elements.size());
+            }
             return true;
         }
         return super.keyPressed(key, scan, modifiers);
     }
 
-    // -- Moving and sizing ------------------------------------------------------
+
+
+    // Moving and sizing
 
     private void dragMove(float mx, float my) {
         HudBox box = hud.box(selected, true);
@@ -437,12 +505,14 @@ public class HudEditorScreen extends Screen {
         moveTo(selected, x, y);
     }
 
-    /** The screen's edges and centre, then the edges and centres of the other elements. */
+    /** The screen's edges and centre, then the edges and centres of the other elements */
     private List<Float> snapLines(boolean horizontal) {
         int size = horizontal ? width : height;
         List<Float> lines = new ArrayList<>(List.of((float) EDGE_MARGIN, size / 2f, (float) (size - EDGE_MARGIN)));
         for (AbyssHudElement element : hud.availableElements()) {
-            if (element == selected) continue;
+            if (element == selected) {
+                continue;
+            }
             HudBox other = hud.box(element, true);
             if (horizontal) {
                 lines.add(other.x());
@@ -457,7 +527,7 @@ public class HudEditorScreen extends Screen {
         return lines;
     }
 
-    /** Pulling the corner keeps the opposite corner where it is. */
+    /** Pulling the corner keeps the opposite corner where it is */
     private void dragResize(double mx, double my) {
         HudBox box = hud.box(selected, true);
         HudBounds bounds = selected.bounds(true);
@@ -466,12 +536,16 @@ public class HudEditorScreen extends Screen {
         applyScale(selected, scale, box.x(), box.y());
     }
 
-    // -- Lookups ----------------------------------------------------------------
 
-    /** The element under the point: the selected one wins (so it stays grabbable), then the smallest. */
+
+    // Lookups
+
+    /** The element under the point: the selected one wins (so it stays grabbable), then the smallest */
     @Nullable
     private AbyssHudElement elementAt(double mx, double my) {
-        if (selected != null && hud.box(selected, true).contains(mx, my)) return selected;
+        if (selected != null && hud.box(selected, true).contains(mx, my)) {
+            return selected;
+        }
         AbyssHudElement best = null;
         float bestArea = Float.MAX_VALUE;
         for (AbyssHudElement element : hud.availableElements()) {
@@ -488,10 +562,15 @@ public class HudEditorScreen extends Screen {
     @Nullable
     private AbyssHudElement gearAt(double mx, double my) {
         List<AbyssHudElement> elements = hud.availableElements();
-        if (selected != null && elements.remove(selected)) elements.add(0, selected);   // drawn last = on top
+        if (selected != null && elements.remove(selected)) {
+            // drawn last = on top
+            elements.add(0, selected);
+        }
         for (AbyssHudElement element : elements) {
             Icons icons = icons(hud.box(element, true));
-            if (inside(mx, my, icons.gearX - 1, icons.y - 1, ICON + 2, ICON + 2)) return element;
+            if (inside(mx, my, icons.gearX - 1, icons.y - 1, ICON + 2, ICON + 2)) {
+                return element;
+            }
         }
         return null;
     }

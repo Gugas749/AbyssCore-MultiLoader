@@ -11,17 +11,13 @@ import net.minecraft.network.chat.Component;
 
 import java.util.function.Consumer;
 
-/**
- * On/off switch with a label on its right. 20 tall so it lines up with buttons.
- *
- *   new AbyssToggle(x, y, Component.literal("Vanish"), isVanished, on -> sendVanish(on));
- */
 public class AbyssToggle extends AbstractButton {
-
     private static final int SWITCH_W = 24, SWITCH_H = 12, GAP = 4;
 
     private boolean value;
     private final Consumer<Boolean> onChange;
+
+
 
     public AbyssToggle(int x, int y, Component label, boolean initial, Consumer<Boolean> onChange) {
         super(x, y, SWITCH_W + GAP + Minecraft.getInstance().font.width(label), 20, label);
@@ -33,7 +29,7 @@ public class AbyssToggle extends AbstractButton {
         return value;
     }
 
-    /** Change it from code (does NOT call onChange - that's only for the user's clicks). */
+    /** Change it from code (does NOT call onChange - that's only for the user's clicks) */
     public void setValue(boolean value) {
         this.value = value;
     }
@@ -47,12 +43,20 @@ public class AbyssToggle extends AbstractButton {
     @Override
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         boolean hover = isHoveredOrFocused() && this.active;
-        AbyssTheme.Sprite sprite = value
-                ? (hover ? AbyssTheme.TOGGLE_ON_HOVER : AbyssTheme.TOGGLE_ON)
-                : (hover ? AbyssTheme.TOGGLE_OFF_HOVER : AbyssTheme.TOGGLE_OFF);
+        AbyssTheme.Sprite sprite;
+        if (value) {
+            sprite = hover ? AbyssTheme.TOGGLE_ON_HOVER : AbyssTheme.TOGGLE_ON;
+        } else {
+            sprite = hover ? AbyssTheme.TOGGLE_OFF_HOVER : AbyssTheme.TOGGLE_OFF;
+        }
         AbyssDraw.sprite(g, sprite, getX(), getY() + (getHeight() - SWITCH_H) / 2);
 
-        int color = !this.active ? AbyssTheme.TEXT_OFF : value ? AbyssTheme.TEXT : AbyssTheme.TEXT_DIM;
+        int color;
+        if (!this.active) {
+            color = AbyssTheme.TEXT_OFF;
+        } else {
+            color = value ? AbyssTheme.TEXT : AbyssTheme.TEXT_DIM;
+        }
         g.drawString(Minecraft.getInstance().font, getMessage(), getX() + SWITCH_W + GAP, getY() + 6, color, true);
     }
 

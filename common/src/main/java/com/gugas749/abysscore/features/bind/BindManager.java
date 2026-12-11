@@ -14,51 +14,45 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
-/**
- * Stored in: <game_dir>/config/abysscore_binds/<uuid>.json
- * Format: { "1": "morning_routine", "3": "time set day", ... }
- */
+// config/abysscore_binds/<uuid>.json: {"1": "morning_routine", "3": "time set day"}
 public class BindManager {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path BINDS_DIR =
             Services.PLATFORM.getConfigDir().resolve("abysscore_binds");
 
-    // Cache: uuid -> (slot -> command/bulk name)
+    // uuid -> (slot -> command or bulk name)
     private static final Map<UUID, Map<String, String>> cache = new HashMap<>();
 
-    // -- Public API -----------------------------------------------------------
 
-    /** Returns the binding for a slot, or null if not set. */
+
+    // Public API
+
+    /** null = not bound */
     public static String getBinding(UUID uuid, int slot) {
         Map<String, String> binds = getOrLoad(uuid);
         return binds.get(String.valueOf(slot));
     }
 
-    /** Sets a binding for a slot and saves to disk. */
     public static void setBinding(UUID uuid, int slot, String value) {
         Map<String, String> binds = getOrLoad(uuid);
         binds.put(String.valueOf(slot), value);
         save(uuid, binds);
     }
 
-    /** Clears a binding for a slot and saves to disk. */
     public static void clearBinding(UUID uuid, int slot) {
         Map<String, String> binds = getOrLoad(uuid);
         binds.remove(String.valueOf(slot));
         save(uuid, binds);
     }
 
-    /** Returns all bindings for a player as an unmodifiable map. */
+    /** Unmodifiable */
     public static Map<String, String> getAllBindings(UUID uuid) {
         return Collections.unmodifiableMap(getOrLoad(uuid));
     }
 
-    /** Evicts a player's bindings from the cache (call on player disconnect). */
-    public static void evict(UUID uuid) {
-        cache.remove(uuid);
-    }
 
-    // -- Internal -------------------------------------------------------------
+
+    // Internal
 
     private static Map<String, String> getOrLoad(UUID uuid) {
         return cache.computeIfAbsent(uuid, BindManager::load);
@@ -66,7 +60,9 @@ public class BindManager {
 
     private static Map<String, String> load(UUID uuid) {
         Path file = playerFile(uuid);
-        if (!Files.exists(file)) return new LinkedHashMap<>();
+        if (!Files.exists(file)) {
+            return new LinkedHashMap<>();
+        }
 
         try (Reader reader = Files.newBufferedReader(file)) {
             Type type = new TypeToken<LinkedHashMap<String, String>>() {}.getType();

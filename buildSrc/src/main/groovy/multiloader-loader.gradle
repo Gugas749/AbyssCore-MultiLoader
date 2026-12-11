@@ -16,10 +16,8 @@ dependencies {
         capabilities {
             requireCapability "$group:$mod_id"
         }
-        // common is compiled against Minecraft 1.21.1 (Java 21). The forge module targets
-        // Java 17, and Gradle would refuse a Java 21 library there. This jar is only on the
-        // classpath for the IDE: each loader compiles common's SOURCES itself (see compileJava
-        // below), so the forge build still checks common against Java 17 + Minecraft 1.20.1.
+        // This jar is only for the IDE (each loader compiles common's sources itself); without this,
+        // Gradle refuses a Java 21 library in the Java 17 forge module
         attributes {
             attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, Integer.parseInt(java_version))
         }

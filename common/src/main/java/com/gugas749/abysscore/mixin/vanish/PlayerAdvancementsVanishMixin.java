@@ -9,13 +9,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * "X has made the advancement [...]" -> only staff, see VanishMessages.
- */
 @Mixin(PlayerAdvancements.class)
 public abstract class PlayerAdvancementsVanishMixin {
-
     @Shadow private ServerPlayer player;
+
+
 
     @Inject(method = "award", at = @At("HEAD"))
     private void abysscore$awardStart(CallbackInfoReturnable<Boolean> cir) {

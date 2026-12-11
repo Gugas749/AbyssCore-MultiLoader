@@ -3,18 +3,13 @@ package com.gugas749.abysscore.features.bulk;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Represents a stored bulk command definition.
- *
- * name - For: /abysscore run <name>
- * permLevel - required permission level (0 = everyone, 2 = OP)
- * commands - list of commands to be executed in order
- */
+// permLevel 0 = everyone, 2 = OP
 public class BulkCommandData {
-
     public String name;
     public int permLevel;
     public List<String> commands;
+
+
 
     public BulkCommandData() {
         this.commands = new ArrayList<>();

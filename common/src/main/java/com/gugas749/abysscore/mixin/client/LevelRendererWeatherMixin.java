@@ -7,26 +7,28 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Hides clouds / rain and snow when the server's weather settings say so. The handlers take only CallbackInfo
- * because renderClouds has a different signature on 1.20.1 and 1.21.1.
- */
+// CallbackInfo only: renderClouds has a different signature on each version
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererWeatherMixin {
-
     @Inject(method = "renderClouds", at = @At("HEAD"), cancellable = true)
     private void abysscore$clouds(CallbackInfo ci) {
-        if (!AbyssWeatherClient.clouds()) ci.cancel();
+        if (!AbyssWeatherClient.clouds()) {
+            ci.cancel();
+        }
     }
 
     @Inject(method = "renderSnowAndRain", at = @At("HEAD"), cancellable = true)
     private void abysscore$precipitation(CallbackInfo ci) {
-        if (!AbyssWeatherClient.precipitation()) ci.cancel();
+        if (!AbyssWeatherClient.precipitation()) {
+            ci.cancel();
+        }
     }
 
-    /** Rain splashes and the rain sound. */
+    /** Rain splashes and the rain sound */
     @Inject(method = "tickRain", at = @At("HEAD"), cancellable = true)
     private void abysscore$rainTick(CallbackInfo ci) {
-        if (!AbyssWeatherClient.precipitation()) ci.cancel();
+        if (!AbyssWeatherClient.precipitation()) {
+            ci.cancel();
+        }
     }
 }

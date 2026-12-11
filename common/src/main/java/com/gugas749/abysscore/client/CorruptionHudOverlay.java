@@ -13,13 +13,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * CLIENT. ABY-16 - corruption bar (violet ribbons twisting around each other), left of the hotbar's offhand slot. Hidden while the player has no
- * corruption and during cinematics that hide the HUD.
- * /corruptionhud toggles it.
- */
 public final class CorruptionHudOverlay {
-
     private static boolean showBar = true;
 
     private static final ResourceLocation TEXTURE = Constants.asResource("textures/gui/corruption_bar.png");
@@ -30,16 +24,19 @@ public final class CorruptionHudOverlay {
     private static final int TEX_WIDTH  = 384;
     private static final int TEX_HEIGHT = 96;
     private static final float SCALE    = 1f / 3f;
-    /** The ribbons' span inside the texture: the fill runs from FILL_START (0%) to FILL_END (100%). */
+    /** The ribbons' span inside the texture: the fill runs from FILL_START (0%) to FILL_END (100%) */
     private static final int FILL_START = 6, FILL_END = 378;
-    /** Texture pixels over which the end of the fill fades out (no hard cut). */
+    /** Texture pixels over which the end of the fill fades out (no hard cut) */
     private static final int FILL_SOFT = 10;
-    /** Vanilla draws the offhand slot 29 px left of the hotbar (24 px wide plus the gap). */
+    /** Vanilla draws the offhand slot 29 px left of the hotbar (24 px wide plus the gap) */
     private static final int OFFHAND_SLOT_WIDTH = 29;
-    /** The % number is drawn at 0.75x the font size. */
+    /** The % number is drawn at 0.75x the font size */
     private static final float TEXT_SCALE = 0.75f;
 
-    private CorruptionHudOverlay() {}
+
+
+    private CorruptionHudOverlay() {
+    }
 
     public static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("corruptionhud").executes(ctx -> {
@@ -51,17 +48,22 @@ public final class CorruptionHudOverlay {
     }
 
     public static void render(GuiGraphics gfx) {
-        if (!showBar) return;
+        if (!showBar) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui || AbyssCinematicsClient.hudHidden()) return;
+        if (mc.player == null || mc.options.hideGui || AbyssCinematicsClient.hudHidden()) {
+            return;
+        }
 
         CorruptionData data = AbyssCorruption.data(mc.player);   // client copy, synced by the server
-        if (data.level() == 0 && data.progress() == 0) return;
+        if (data.level() == 0 && data.progress() == 0) {
+            return;
+        }
         int corruption = data.level();
 
         int hotbarLeft = (gfx.guiWidth() - 182) / 2;   // the hotbar is 182 px wide, centred
-        // Always leave room for the offhand slot (or the attack indicator, for left-handed players), so the bar never
-        // overlaps it and does not move when the offhand gets an item.
+        // Leave room for the offhand slot so the bar never moves when it gets an item
         int rightEdge = hotbarLeft - OFFHAND_SLOT_WIDTH;
         float scale = Math.min(SCALE, Math.max(1, rightEdge - 5) / (float) BAR_WIDTH);   // shrink on narrow windows
         int scaledWidth  = (int) (BAR_WIDTH  * scale);
@@ -76,12 +78,18 @@ public final class CorruptionHudOverlay {
         gfx.pose().translate(barX, barY, 0);
         gfx.pose().scale(scale, scale, 1.0f);
         gfx.blit(TEXTURE, 0, 0, 0, 0, BAR_WIDTH, BAR_HEIGHT, TEX_WIDTH, TEX_HEIGHT);           // empty bar
-        int fillWidth = corruption <= 0 ? 0
-                : FILL_START + (int) Math.ceil((corruption / (double) AbyssCorruption.MAX) * (FILL_END - FILL_START));
-        if (corruption >= AbyssCorruption.MAX) fillWidth = BAR_WIDTH;
+        int fillWidth = 0;
+        if (corruption >= AbyssCorruption.MAX) {
+            fillWidth = BAR_WIDTH;
+        } else if (corruption > 0) {
+            fillWidth = FILL_START + (int) Math.ceil((corruption / (double) AbyssCorruption.MAX) * (FILL_END - FILL_START));
+        }
         if (fillWidth > 0) {
             int solid = fillWidth >= BAR_WIDTH ? BAR_WIDTH : Math.max(0, fillWidth - FILL_SOFT);
-            if (solid > 0) gfx.blit(TEXTURE, 0, 0, 0, BAR_HEIGHT, solid, BAR_HEIGHT, TEX_WIDTH, TEX_HEIGHT); // filled part
+            if (solid > 0) {
+                // filled part
+                gfx.blit(TEXTURE, 0, 0, 0, BAR_HEIGHT, solid, BAR_HEIGHT, TEX_WIDTH, TEX_HEIGHT);
+            }
             for (int x = solid; x < Math.min(fillWidth, BAR_WIDTH); x++) {                       // soft edge
                 RenderSystem.setShaderColor(1f, 1f, 1f, 1f - (x - solid + 0.5f) / (fillWidth - solid));
                 gfx.blit(TEXTURE, x, 0, x, BAR_HEIGHT, 1, BAR_HEIGHT, TEX_WIDTH, TEX_HEIGHT);
@@ -101,12 +109,20 @@ public final class CorruptionHudOverlay {
         RenderSystem.disableBlend();
     }
 
-    /** white -> lavender -> violet -> magenta -> red at 100% (light shades: the ribbons behind are dark). */
+    /** white -> lavender -> violet -> magenta -> red at 100% (light shades: the ribbons behind are dark) */
     private static int textColor(int corruption) {
-        if (corruption >= 100) return 0xFFFF4060;
-        if (corruption >= 75)  return 0xFFFF7AE0;
-        if (corruption >= 50)  return 0xFFD58CFF;
-        if (corruption >= 25)  return 0xFFE0C8FF;
+        if (corruption >= 100) {
+            return 0xFFFF4060;
+        }
+        if (corruption >= 75) {
+            return 0xFFFF7AE0;
+        }
+        if (corruption >= 50) {
+            return 0xFFD58CFF;
+        }
+        if (corruption >= 25) {
+            return 0xFFE0C8FF;
+        }
         return 0xFFFFFFFF;
     }
 }

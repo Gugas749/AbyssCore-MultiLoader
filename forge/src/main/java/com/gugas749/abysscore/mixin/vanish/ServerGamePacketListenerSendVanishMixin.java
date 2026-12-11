@@ -13,14 +13,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import javax.annotation.Nullable;
 
-/**
- * Forge 1.20.1 copy of ServerCommonPacketListenerVanishMixin: filters tab-list packets
- * through VanishHooks.filterOutgoing.
- */
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerSendVanishMixin {
-
     @Shadow public ServerPlayer player;
+
+
 
     @Shadow
     public abstract void send(Packet<?> packet, @Nullable PacketSendListener listener);
@@ -29,7 +26,10 @@ public abstract class ServerGamePacketListenerSendVanishMixin {
             at = @At("HEAD"), cancellable = true)
     private void abysscore$filterVanished(Packet<?> packet, @Nullable PacketSendListener listener, CallbackInfo ci) {
         Packet<?> filtered = VanishHooks.filterOutgoing(this.player, packet);
-        if (filtered == packet) return;          // untouched -> vanilla continues
+        if (filtered == packet) {
+            // untouched -> vanilla continues
+            return;
+        }
 
         ci.cancel();                             // drop the original...
         if (filtered != null) {

@@ -13,14 +13,14 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-/** CLIENT: draws every active overlay (ABY-15). Use AbyssScreenOverlay instead of calling this. */
 public final class AbyssOverlayRenderer {
-
     public static final ResourceLocation LAYER_ID = Constants.asResource("screen_overlay");
 
     private static final float MS_PER_TICK = 50f;
 
     private static final Map<ResourceLocation, Timed> TIMED = new HashMap<>();
+
+
 
     private static final class Timed {
         final AbyssOverlaySpec spec;
@@ -38,9 +38,12 @@ public final class AbyssOverlayRenderer {
         }
     }
 
-    private AbyssOverlayRenderer() {}
+    private AbyssOverlayRenderer() {
+    }
 
-    // -- Packet handler --------------------------------------------------------
+
+
+    // Packet handler
 
     public static void handle(ScreenOverlayPacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
@@ -56,16 +59,20 @@ public final class AbyssOverlayRenderer {
         });
     }
 
-    /** Called by NeoForgeClientEventListeners on player logout. */
+    /** Loader hook: player logout */
     public static void onLoggingOut() {
         TIMED.clear();
     }
 
-    // -- Render (called by the loader's client listener after the HUD) ---------
+
+
+    // Render (called by the loader's client listener after the HUD)
 
     public static void render(GuiGraphics g) {
         var player = Minecraft.getInstance().player;
-        if (player == null) return;
+        if (player == null) {
+            return;
+        }
         long now = Util.getMillis();
 
         Iterator<Timed> it = TIMED.values().iterator();
@@ -73,7 +80,10 @@ public final class AbyssOverlayRenderer {
             Timed t = it.next();
             float elapsed = t.elapsedTicks(now);
             float remaining = t.durationTicks - elapsed;
-            if (remaining <= 0) { it.remove(); continue; }
+            if (remaining <= 0) {
+                it.remove();
+                continue;
+            }
 
             float fadeIn  = t.spec.fadeInTicks()  > 0 ? Math.min(1f, elapsed   / t.spec.fadeInTicks())  : 1f;
             float fadeOut = t.spec.fadeOutTicks() > 0 ? Math.min(1f, remaining / t.spec.fadeOutTicks()) : 1f;
@@ -81,12 +91,18 @@ public final class AbyssOverlayRenderer {
         }
 
         var bindings = AbyssScreenOverlay.effectOverlays();
-        if (bindings.isEmpty()) return;
+        if (bindings.isEmpty()) {
+            return;
+        }
         for (MobEffectInstance inst : player.getActiveEffects()) {
             ResourceLocation effectId = Services.PLATFORM.getEffectId(inst);
-            if (effectId == null) continue;
+            if (effectId == null) {
+                continue;
+            }
             AbyssOverlaySpec spec = bindings.get(effectId);
-            if (spec == null) continue;
+            if (spec == null) {
+                continue;
+            }
 
             float strength = spec.ampScaling() ? Math.min(1f, (inst.getAmplifier() + 1) / 4f) : 1f;
             float fadeOut = 1f;
@@ -98,7 +114,9 @@ public final class AbyssOverlayRenderer {
     }
 
     private static void draw(GuiGraphics g, AbyssOverlaySpec spec, float alpha) {
-        if (alpha <= 0.003f) return;
+        if (alpha <= 0.003f) {
+            return;
+        }
         int w = g.guiWidth(), h = g.guiHeight();
         int full = argb(spec.color(), alpha);
 

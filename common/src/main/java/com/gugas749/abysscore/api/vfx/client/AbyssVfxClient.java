@@ -25,14 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-/**
- * CLIENT. The VFX engine: owns the live effects, ticks them and draws them after particles.
- *
- *   AbyssVfxClient.register(MyMod.id("halo"), HaloEffect::new);   // custom type, once at client setup
- *   AbyssVfxClient.spawn(spec);                                     // client-only effect (no packet)
- */
 public final class AbyssVfxClient {
-
     private static final int MAX_EFFECTS = 320;
 
     private static final Map<ResourceLocation, Function<VfxSpec, VfxInstance>> FACTORIES = new HashMap<>();
@@ -40,6 +33,8 @@ public final class AbyssVfxClient {
     private static ClientLevel lastLevel;
     private static MultiBufferSource.BufferSource buffers;
     private static boolean reportedError;
+
+
 
     static {
         register(VfxType.SHOCKWAVE, LightEffects.Shockwave::new);
@@ -62,11 +57,14 @@ public final class AbyssVfxClient {
         register(VfxType.RIFT,      VoidEffects.Rift::new);
     }
 
-    private AbyssVfxClient() {}
+    private AbyssVfxClient() {
+    }
 
-    // -- Registry -------------------------------------------------------------
 
-    /** Registers (or replaces) the effect drawn for {@code type}. Call it on the client during setup. */
+
+    // Registry
+
+    /** Registers (or replaces) the effect drawn for type. Call it on the client during setup */
     public static void register(ResourceLocation type, Function<VfxSpec, VfxInstance> factory) {
         FACTORIES.put(type, factory);
     }
@@ -75,16 +73,20 @@ public final class AbyssVfxClient {
         register(type.id(), factory);
     }
 
-    public static boolean isRegistered(ResourceLocation type) { return FACTORIES.containsKey(type); }
+    public static boolean isRegistered(ResourceLocation type) {
+        return FACTORIES.containsKey(type);
+    }
 
-    // -- Spawning -------------------------------------------------------------
 
-    /** Packet handler for {@link VfxPacket}. */
+
+    // Spawning
+
+    /** Packet handler for VfxPacket */
     public static void handle(VfxPacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> spawn(packet.spec()));
     }
 
-    /** Plays an effect on this client only (also what the packet does). */
+    /** Plays an effect on this client only (also what the packet does) */
     public static void spawn(VfxSpec spec) {
         if (spec.has(AbyssVfx.STOP)) {
             boolean byColor = spec.extra() == 1f;
@@ -94,8 +96,7 @@ public final class AbyssVfxClient {
                     && !i.release());
             return;
         }
-        // A sustained effect is re-sent for players who missed it; whoever already shows it takes the
-        // copy as a heartbeat (one that stops hearing it closes itself)
+        // A re-sent SUSTAIN effect is a heartbeat for whoever already shows it
         if (spec.has(AbyssVfx.SUSTAIN)) {
             boolean showing = false;
             for (VfxInstance i : ACTIVE) {
@@ -104,42 +105,67 @@ public final class AbyssVfxClient {
                     showing = true;
                 }
             }
-            if (showing) return;
+            if (showing) {
+                return;
+            }
         }
-        if (ACTIVE.size() >= MAX_EFFECTS) return;
+        if (ACTIVE.size() >= MAX_EFFECTS) {
+            return;
+        }
         Function<VfxSpec, VfxInstance> factory = FACTORIES.get(spec.type());
         if (factory == null) {
             Constants.LOG.warn("[AbyssCore] Unknown VFX type {} (not registered on this client)", spec.type());
             return;
         }
         VfxInstance inst = factory.apply(spec);
-        if (inst != null) ACTIVE.add(inst);
+        if (inst != null) {
+            ACTIVE.add(inst);
+        }
     }
 
-    private static boolean samePlace(VfxSpec a, VfxSpec b) { return a.pos().distanceToSqr(b.pos()) < 1.0E-4; }
+    private static boolean samePlace(VfxSpec a, VfxSpec b) {
+        return a.pos().distanceToSqr(b.pos()) < 1.0E-4;
+    }
 
-    public static void clear() { ACTIVE.clear(); }
+    public static void clear() {
+        ACTIVE.clear();
+    }
 
-    public static int count() { return ACTIVE.size(); }
+    public static int count() {
+        return ACTIVE.size();
+    }
 
-    // -- Tick (loader client tick) --------------------------------------------
+
+
+    // Tick (loader client tick)
 
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) { ACTIVE.clear(); lastLevel = null; return; }
-        if (mc.level != lastLevel) { ACTIVE.clear(); lastLevel = mc.level; }   // new dimension: effects belong to the old one
-        if (mc.isPaused()) return;
+        if (mc.level == null) {
+            ACTIVE.clear();
+            lastLevel = null;
+            return;
+        }
+        if (mc.level != lastLevel) {
+            // new dimension: effects belong to the old one
+            ACTIVE.clear();
+            lastLevel = mc.level;
+        }
+        if (mc.isPaused()) {
+            return;
+        }
         ACTIVE.removeIf(i -> !i.tick());
     }
 
-    // -- Render (loader AFTER_PARTICLES stage) --------------------------------
 
-    /**
-     * @param pose camera rotation to apply to the vertices, or null when the model-view matrix already holds
-     *             it (NeoForge 1.21.1: null; Forge 1.20.1: the stage's PoseStack)
-     */
+
+    // Render (loader AFTER_PARTICLES stage)
+
+    /** pose = camera rotation for the vertices, or null when the model-view matrix has it (NeoForge) */
     public static void render(Camera camera, float partialTick, Matrix4f pose) {
-        if (ACTIVE.isEmpty() || !VfxShaders.ready()) return;
+        if (ACTIVE.isEmpty() || !VfxShaders.ready()) {
+            return;
+        }
         MultiBufferSource.BufferSource src = buffers();
 
         VfxCanvas canvas = new VfxCanvas(
@@ -151,7 +177,9 @@ public final class AbyssVfxClient {
         Vec3 cam = camera.getPosition();
         for (VfxInstance inst : ACTIVE) {
             double cull = inst.cullDistance();
-            if (inst.spec().follow() < 0 && inst.spec().pos().distanceToSqr(cam) > cull * cull) continue;
+            if (inst.spec().follow() < 0 && inst.spec().pos().distanceToSqr(cam) > cull * cull) {
+                continue;
+            }
             try {
                 inst.render(canvas, partialTick);
             } catch (Exception e) {
@@ -161,11 +189,15 @@ public final class AbyssVfxClient {
                 }
             }
         }
-        for (RenderType type : VfxRenderTypes.ORDER) src.endBatch(type);
+        for (RenderType type : VfxRenderTypes.ORDER) {
+            src.endBatch(type);
+        }
     }
 
     private static MultiBufferSource.BufferSource buffers() {
-        if (buffers == null) buffers = ClientServices.RENDER.fixedBuffers(VfxRenderTypes.ORDER);
+        if (buffers == null) {
+            buffers = ClientServices.RENDER.fixedBuffers(VfxRenderTypes.ORDER);
+        }
         return buffers;
     }
 }

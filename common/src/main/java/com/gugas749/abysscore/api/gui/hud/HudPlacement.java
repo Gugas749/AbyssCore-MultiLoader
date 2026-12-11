@@ -2,23 +2,14 @@ package com.gugas749.abysscore.api.gui.hud;
 
 import javax.annotation.Nullable;
 
-/**
- * Where one HUD element sits and how it is shown. Immutable.
- *
- * @param anchor  the screen point the offsets are measured from, or {@code null} for AUTO
- * @param offsetX horizontal offset from the anchor (ignored while AUTO)
- * @param offsetY vertical offset from the anchor (ignored while AUTO)
- * @param scale   size multiplier
- * @param visible false = hidden in game
- */
+// anchor null = AUTO (the offsets are ignored)
 public record HudPlacement(@Nullable HudAnchor anchor, int offsetX, int offsetY, float scale, boolean visible) {
-
-    /** In the element's default (AUTO) spot, size 100 %, shown. */
+    /** In the element's default (AUTO) spot, size 100 %, shown */
     public static HudPlacement auto() {
         return new HudPlacement(null, 0, 0, 1f, true);
     }
 
-    /** At an anchor + offset, size 100 %, shown. */
+    /** At an anchor + offset, size 100 %, shown */
     public static HudPlacement at(HudAnchor anchor, int offsetX, int offsetY) {
         return new HudPlacement(anchor, offsetX, offsetY, 1f, true);
     }

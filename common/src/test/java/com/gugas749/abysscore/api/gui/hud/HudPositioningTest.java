@@ -4,12 +4,12 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** The two positioning conventions must read saved numbers exactly as AbyssOrigins / AbyssMagic did. */
 class HudPositioningTest {
-
     private static final int SW = 427, SH = 240;   // a 1280x720 window at GUI scale 3
 
-    // -- ALIGNED (AbyssOrigins' convention) -------------------------------------
+
+
+    // ALIGNED (AbyssOrigins' convention)
 
     @Test
     void alignedMatchesTheOldOriginsFormula() {
@@ -54,7 +54,9 @@ class HudPositioningTest {
         assertEquals(SW + 100 - 40 - 6, bigger.x(), "6 px from the right edge, like before");
     }
 
-    // -- ORIGIN (AbyssMagic's convention) ---------------------------------------
+
+
+    // ORIGIN (AbyssMagic's convention)
 
     @Test
     void originMatchesTheOldMagicFormula() {
@@ -100,7 +102,9 @@ class HudPositioningTest {
                 () -> HudPositioning.ALIGNED.place(HudPlacement.auto(), HudBounds.ofSize(1, 1), 1f, SW, SH));
     }
 
-    // -- Anchors ----------------------------------------------------------------
+
+
+    // Anchors
 
     @Test
     void anchorsAreRowMajorSoModEnumsCanMapByOrdinal() {

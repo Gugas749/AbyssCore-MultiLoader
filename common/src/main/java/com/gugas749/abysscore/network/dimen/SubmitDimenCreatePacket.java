@@ -8,7 +8,6 @@ public record SubmitDimenCreatePacket(
         String style,     // "NORMAL", "SUPERFLAT", or "VOID"
         long   seed       // only used when style is NORMAL
 ) {
-
     public static final AbyssPacketCodec<SubmitDimenCreatePacket> CODEC = AbyssPacketCodec.of(
             (buf, pkt) -> {
                 buf.writeUtf(pkt.name());

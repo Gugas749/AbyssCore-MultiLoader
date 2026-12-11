@@ -10,6 +10,8 @@ public class KeyBindings {
 
     public static final KeyMapping[] SLOTS = new KeyMapping[SLOT_COUNT];
 
+
+
     static {
         for (int i = 0; i < SLOT_COUNT; i++) {
             SLOTS[i] = new KeyMapping(
@@ -21,7 +23,6 @@ public class KeyBindings {
         }
     }
 
-    /** Called by the NeoForge loader on RegisterKeyMappingsEvent to register all slots. */
     public static KeyMapping[] getAll() {
         return SLOTS;
     }

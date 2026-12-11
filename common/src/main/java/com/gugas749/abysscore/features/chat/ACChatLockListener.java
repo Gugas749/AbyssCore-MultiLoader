@@ -9,22 +9,25 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-/** Blocks chat and specific commands when chat lock is enabled. */
 public class ACChatLockListener {
-
     private static final Set<String> BLOCKED_COMMANDS = Set.of("say", "me");
     private static final Set<UUID> mutedAdmins = new HashSet<>();
 
+
+
     public static void toggleAdminMute(UUID uuid) {
-        if (mutedAdmins.contains(uuid)) mutedAdmins.remove(uuid);
-        else mutedAdmins.add(uuid);
+        if (mutedAdmins.contains(uuid)) {
+            mutedAdmins.remove(uuid);
+        } else {
+            mutedAdmins.add(uuid);
+        }
     }
 
     public static boolean isAdminMuted(UUID uuid) {
         return mutedAdmins.contains(uuid);
     }
 
-    /** Returns true if the chat message should be cancelled. */
+    /** True = cancel the message */
     public boolean onChat(ServerPlayer player) {
         if (AbyssPermissionHandler.has(player, AbyssPermissionLevel.MODERATOR)) {
             return isAdminMuted(player.getUUID());
@@ -32,11 +35,15 @@ public class ACChatLockListener {
         return AbysscoreServerConfig.isChatLockEnabled();
     }
 
-    /** Returns true if the command should be cancelled. Slash optional. */
+    /** True = cancel the command. Slash optional */
     public boolean onCommand(ServerPlayer player, String commandInput) {
-        if (player.hasPermissions(2)) return false;
+        if (player.hasPermissions(2)) {
+            return false;
+        }
         String input = commandInput.trim();
-        if (input.startsWith("/")) input = input.substring(1);
+        if (input.startsWith("/")) {
+            input = input.substring(1);
+        }
         String commandName = input.split(" ")[0].toLowerCase();
         return BLOCKED_COMMANDS.contains(commandName) && AbysscoreServerConfig.isChatLockEnabled();
     }

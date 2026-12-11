@@ -1,8 +1,6 @@
 package com.gugas749.abysscore.network.region;
 
 import com.gugas749.abysscore.api.network.AbyssPacketCodec;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 
 public record NoEntryPacket(
     double exitX,
@@ -10,8 +8,6 @@ public record NoEntryPacket(
     double exitZ,
     float  exitYaw  // 180 degrees from entry direction - player faces away from the region
 ) {
-
-
     public static final AbyssPacketCodec<NoEntryPacket> CODEC = AbyssPacketCodec.of(
         (buf, pkt) -> {
             buf.writeDouble(pkt.exitX());
@@ -26,5 +22,4 @@ public record NoEntryPacket(
             buf.readFloat()
         )
     );
-
 }

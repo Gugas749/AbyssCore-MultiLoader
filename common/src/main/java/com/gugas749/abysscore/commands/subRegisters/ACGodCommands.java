@@ -17,10 +17,13 @@ import java.util.Set;
 import java.util.UUID;
 
 public class ACGodCommands {
-
     private static final Set<UUID> godModePlayers = new HashSet<>();
 
-    public static Set<UUID> godModePlayers() { return godModePlayers; }
+
+
+    public static Set<UUID> godModePlayers() {
+        return godModePlayers;
+    }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
@@ -36,8 +39,6 @@ public class ACGodCommands {
                     )
                 )
         );
-
-        Constants.LOG.info("[AbyssCore] Registered: /abysscore god [player]");
     }
 
     private static int executeToggleSelf(CommandContext<CommandSourceStack> ctx) {
@@ -89,18 +90,26 @@ public class ACGodCommands {
         return 1;
     }
 
-    // -- Damage cancel ---------------------------------------------------------
 
-    /** Returns true if damage should be cancelled (called by NeoForgeEventListeners). */
+
+    // Damage cancel
+
+    /** Loader hook: true = cancel the damage */
     public boolean onIncomingDamage(LivingEntity entity) {
-        if (!(entity instanceof ServerPlayer player)) return false;
+        if (!(entity instanceof ServerPlayer player)) {
+            return false;
+        }
         return godModePlayers.contains(player.getUUID());
     }
 
-    /** Called every server-side player tick by NeoForgeEventListeners. */
+    /** Loader hook: server-side player tick */
     public void onPlayerTick(ServerPlayer player) {
-        if (!godModePlayers.contains(player.getUUID())) return;
-        if (player.tickCount % 20 != 0) return;
+        if (!godModePlayers.contains(player.getUUID())) {
+            return;
+        }
+        if (player.tickCount % 20 != 0) {
+            return;
+        }
 
         player.serverLevel().getEntitiesOfClass(
                 net.minecraft.world.entity.Mob.class,
@@ -109,7 +118,9 @@ public class ACGodCommands {
         ).forEach(mob -> mob.setTarget(null));
     }
 
-    // -- Helpers ---------------------------------------------------------------
+
+
+    // Helpers
 
     public static boolean hasGodMode(UUID uuid) {
         return godModePlayers.contains(uuid);

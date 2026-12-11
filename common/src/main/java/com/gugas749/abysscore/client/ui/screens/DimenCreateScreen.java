@@ -17,24 +17,33 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Random;
 
-/** Create a new dimension. Opened from the menu's Dimensions tab (or by the server). */
 public class DimenCreateScreen extends AbyssPanelScreen {
-
     private static final String[] STYLES = {"NORMAL", "SUPERFLAT", "VOID"};
 
     // Form state - fields, so resizing the window keeps what was typed
     private String name = "", displayName = "", seed = "0";
     private int style = 0;
 
+
+
     public DimenCreateScreen(@Nullable Screen parent) {
         super(Component.literal("\u2318  CREATE DIMENSION"), parent);
     }
 
-    /** Used when the server opens this screen directly. */
-    public DimenCreateScreen() { this(null); }
+    /** Used when the server opens this screen directly */
+    public DimenCreateScreen() {
+        this(null);
+    }
 
-    @Override protected int panelWidth()  { return 270; }
-    @Override protected int panelHeight() { return 210; }
+    @Override
+    protected int panelWidth() {
+        return 270;
+    }
+
+    @Override
+    protected int panelHeight() {
+        return 210;
+    }
 
     @Override
     protected void addTabs(List<AbyssTab> tabs) {
@@ -44,7 +53,10 @@ public class DimenCreateScreen extends AbyssPanelScreen {
     private class FormTab implements AbyssTab {
         private AbyssButton createButton;
 
-        @Override public Component title() { return Component.literal("Create"); }
+        @Override
+        public Component title() {
+            return Component.literal("Create");
+        }
 
         @Override
         public void init(TabContext ctx) {
@@ -53,7 +65,10 @@ public class DimenCreateScreen extends AbyssPanelScreen {
             var nameField = ctx.add(new AbyssTextField(ctx.x, ctx.y + 10, w, Component.literal("e.g. my_world")));
             nameField.setMaxLength(64);
             nameField.setValue(name);
-            nameField.setResponder(v -> { name = v; updateCreate(); });
+            nameField.setResponder(v -> {
+                name = v;
+                updateCreate();
+            });
 
             var displayField = ctx.add(new AbyssTextField(ctx.x, ctx.y + 42, w, Component.literal("e.g. My World")));
             displayField.setMaxLength(64);
@@ -91,7 +106,9 @@ public class DimenCreateScreen extends AbyssPanelScreen {
         }
 
         private void updateCreate() {
-            if (createButton != null) createButton.active = !sanitized().isEmpty();
+            if (createButton != null) {
+                createButton.active = !sanitized().isEmpty();
+            }
         }
 
         @Override
@@ -111,14 +128,16 @@ public class DimenCreateScreen extends AbyssPanelScreen {
         }
     }
 
-    /** Dimension ids may only contain a-z, 0-9 and _ . */
+    /** Dimension ids may only contain a-z, 0-9 and _ */
     private String sanitized() {
         return name.trim().toLowerCase().replaceAll("[^a-z0-9_]", "_");
     }
 
     private void create() {
         long seedValue = 0;
-        try { seedValue = Long.parseLong(seed.trim()); } catch (NumberFormatException ignored) {}
+        try {
+            seedValue = Long.parseLong(seed.trim());
+        } catch (NumberFormatException ignored) {}
         AbyssNetwork.sendToServer(new SubmitDimenCreatePacket(sanitized(), displayName.trim(), STYLES[style], seedValue));
         onClose();
     }

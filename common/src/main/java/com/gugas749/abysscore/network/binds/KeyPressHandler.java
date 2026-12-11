@@ -11,28 +11,30 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Optional;
 
-/**
- * Handles KeyPressPacket on the SERVER side.
- * Looks up what the player has bound to that slot and executes it.
- */
 public class KeyPressHandler {
     public static void handle(KeyPressPacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
-            if (!(ctx.player() instanceof ServerPlayer player)) return;
+            if (!(ctx.player() instanceof ServerPlayer player)) {
+                return;
+            }
 
             int slot = packet.slot();
-            if (slot < 1 || slot > 9) return;
+            if (slot < 1 || slot > 9) {
+                return;
+            }
 
             String binding = BindManager.getBinding(player.getUUID(), slot);
-            if (binding == null) return; // slot not bound, do nothing silently
+            if (binding == null) {
+                // not bound
+                return;
+            }
 
             CommandSourceStack source = player.createCommandSourceStack();
 
-            // Check if the binding matches a bulk command name first
+            // Bulk command names win over raw commands
             Optional<BulkCommandData> bulk = BulkCommandManager.get(binding);
 
             if (bulk.isPresent()) {
-                // It's a bulk command - check its permission level
                 BulkCommandData data = bulk.get();
                 if (!player.hasPermissions(data.permLevel)) {
                     player.sendSystemMessage(
@@ -41,7 +43,6 @@ public class KeyPressHandler {
                     return;
                 }
 
-                // Execute each sub-command
                 for (String cmd : data.commands) {
                     try {
                         player.getServer().getCommands().getDispatcher().execute(cmd, source);
@@ -53,7 +54,6 @@ public class KeyPressHandler {
                     }
                 }
             } else {
-                // It's a raw command - execute directly
                 try {
                     player.getServer().getCommands().getDispatcher().execute(binding, source);
                 } catch (Exception e) {

@@ -12,10 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerVanishMixin {
-
-    /**
-     * Core of vanish. 
-     */
     @Inject(method = "broadcastToPlayer", at = @At("HEAD"), cancellable = true)
     private void abysscore$hideFromViewer(ServerPlayer viewer, CallbackInfoReturnable<Boolean> cir) {
         if (!VanishManager.canSee(viewer, (ServerPlayer) (Object) this)) {
@@ -23,7 +19,6 @@ public abstract class ServerPlayerVanishMixin {
         }
     }
 
-    /** Death message -> only staff, see VanishMessages. */
     @Inject(method = "die", at = @At("HEAD"))
     private void abysscore$deathStart(DamageSource source, CallbackInfo ci) {
         VanishMessages.push((ServerPlayer) (Object) this);

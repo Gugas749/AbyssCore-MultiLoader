@@ -17,7 +17,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {
-
     @Override
     public String getPlatformName() {
         return "NeoForge";
@@ -38,7 +37,6 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
         return FMLPaths.CONFIGDIR.get();
     }
 
-    /** 1.21.1: computeIfAbsent takes a SavedData.Factory(constructor, loader(tag, registries), dataFixType). */
     @Override
     public <T extends SavedData> T getSavedData(ServerLevel level, String name, Supplier<T> factory,
                                                 Function<CompoundTag, T> loader) {
@@ -46,7 +44,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
                 new SavedData.Factory<>(factory, (tag, registries) -> loader.apply(tag), null), name);
     }
 
-    /** 1.21.1: getEffect() is a Holder; its key holds the id. */
+    /** 1.21.1: getEffect() is a Holder; its key holds the id */
     @Override
     public ResourceLocation getEffectId(MobEffectInstance effect) {
         return effect.getEffect().unwrapKey().map(ResourceKey::location).orElse(null);

@@ -1,6 +1,5 @@
 package com.gugas749.abysscore.commands;
 
-import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.AbysscoreServerConfig;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
@@ -19,11 +18,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 public class ACModCommands {
-
-    /** Called from the loader's RegisterCommandsEvent to register all common commands. */
+    /** Loader hook: RegisterCommandsEvent */
     public static void registerAll(CommandDispatcher<CommandSourceStack> dispatcher) {
-        Constants.LOG.info("[AbyssCore] Registering commands...");
-
         register(dispatcher);
 
         ACBindCommands.register(dispatcher);
@@ -48,7 +44,9 @@ public class ACModCommands {
                 Commands.literal("abysscore")
                         .requires(source -> AbyssPermissionHandler.sourceHas(source, AbyssPermissionLevel.MODERATOR))
                         .executes(ctx -> {
-                            if (!(ctx.getSource().getEntity() instanceof ServerPlayer player)) return 0;
+                            if (!(ctx.getSource().getEntity() instanceof ServerPlayer player)) {
+                                return 0;
+                            }
                             AbyssNetwork.sendToPlayer(player,
                                     MenuPacketHandlers.buildMenuPacket(player));
                             return 1;
@@ -75,18 +73,18 @@ public class ACModCommands {
                         .then(Commands.literal("chat")
                                 .requires(source -> AbyssPermissionHandler.sourceHas(source, AbyssPermissionLevel.ADMIN))
                                 .executes(ctx -> {
-                                    if (!(ctx.getSource().getEntity() instanceof ServerPlayer player)) return 0;
+                                    if (!(ctx.getSource().getEntity() instanceof ServerPlayer player)) {
+                                        return 0;
+                                    }
                                     ACChatLockListener.toggleAdminMute(player.getUUID());
                                     boolean muted = ACChatLockListener.isAdminMuted(player.getUUID());
                                     ctx.getSource().sendSuccess(
-                                            () -> Component.literal("[AbyssCore] Your chat is now " + (muted ? "muted" : "active") + "."),
+                                            () -> Component.literal("[AbyssCore] Your chat is now "
+                                                    + (muted ? "muted" : "active") + "."),
                                             false);
                                     return 1;
                                 })
                         )
         );
-
-        Constants.LOG.info("[AbyssCore] Registered: /abysscore");
     }
-
 }

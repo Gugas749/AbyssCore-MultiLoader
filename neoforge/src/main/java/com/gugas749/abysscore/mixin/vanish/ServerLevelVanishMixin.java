@@ -11,14 +11,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * NO_TRIGGERS. Drops game events caused by a vanished player, so sculk sensors, shriekers,
- * wardens and allays ignore them.
- */
 @Mixin(ServerLevel.class)
 public abstract class ServerLevelVanishMixin {
-
-    @Inject(method = "gameEvent(Lnet/minecraft/core/Holder;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/level/gameevent/GameEvent$Context;)V",
+    @Inject(method = "gameEvent(Lnet/minecraft/core/Holder;Lnet/minecraft/world/phys/Vec3;"
+            + "Lnet/minecraft/world/level/gameevent/GameEvent$Context;)V",
             at = @At("HEAD"), cancellable = true)
     private void abysscore$noVibrations(Holder<GameEvent> event, Vec3 pos, GameEvent.Context context, CallbackInfo ci) {
         if (VanishManager.isActive(context.sourceEntity(), VanishOption.NO_TRIGGERS)) {

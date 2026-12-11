@@ -1,6 +1,5 @@
 package com.gugas749.abysscore.commands.subRegisters;
 
-import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.network.AbyssNetwork;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
@@ -25,7 +24,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class ACRegionCommands {
-
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("abysscore")
@@ -33,7 +31,7 @@ public class ACRegionCommands {
 
                 .then(Commands.literal("region")
 
-                    // -- add via WorldEdit selection ---------------------------
+                    // add via WorldEdit selection
                     .then(Commands.literal("add")
                         .then(Commands.argument("name", StringArgumentType.word())
                             .executes(ACRegionCommands::executeAddFromWorldEdit)
@@ -45,7 +43,7 @@ public class ACRegionCommands {
                         )
                     )
 
-                    // -- tp to region ------------------------------------------
+                    // tp to region
                     .then(Commands.literal("tp")
                         .then(Commands.argument("name", StringArgumentType.word())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
@@ -55,17 +53,17 @@ public class ACRegionCommands {
                         )
                     )
 
-                    // -- open region manager screen ----------------------------
+                    // open region manager screen
                     .then(Commands.literal("screen")
                         .executes(ACRegionCommands::executeScreen)
                     )
                 )
         );
-
-        Constants.LOG.info("[AbyssCore] Registered: /abysscore region <add|tp|screen>");
     }
 
-    // -- screen ----------------------------------------------------------------
+
+
+    // screen
 
     private static int executeScreen(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -91,7 +89,9 @@ public class ACRegionCommands {
         return 1;
     }
 
-    // -- tp --------------------------------------------------------------------
+
+
+    // tp
 
     private static int executeTp(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -133,14 +133,18 @@ public class ACRegionCommands {
         return 1;
     }
 
-    // -- add -------------------------------------------------------------------
+
+
+    // add
 
     private static int executeAddFromWorldEdit(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
         String name = StringArgumentType.getString(ctx, "name");
 
         ServerPlayer player;
-        try { player = source.getPlayerOrException(); }
+        try {
+            player = source.getPlayerOrException();
+        }
         catch (Exception e) {
             source.sendFailure(Component.translatable("message.abysscore.region.player_required"));
             return 0;
@@ -150,11 +154,11 @@ public class ACRegionCommands {
         try {
             selection = ACWorldEditSelection.getSelection(player);
         } catch (ACWorldEditSelection.SelectionUnavailableException e) {
-            source.sendFailure(Component.translatable(
-                e.reason() == ACWorldEditSelection.SelectionUnavailableReason.INCOMPLETE
-                    ? "message.abysscore.region.worldedit_incomplete"
-                    : "message.abysscore.region.worldedit_error"
-            ));
+            String messageKey = "message.abysscore.region.worldedit_error";
+            if (e.reason() == ACWorldEditSelection.SelectionUnavailableReason.INCOMPLETE) {
+                messageKey = "message.abysscore.region.worldedit_incomplete";
+            }
+            source.sendFailure(Component.translatable(messageKey));
             return 0;
         }
 
@@ -194,7 +198,9 @@ public class ACRegionCommands {
         return 1;
     }
 
-    // -- Helpers ---------------------------------------------------------------
+
+
+    // Helpers
 
     private static List<String> getRegionNames(ServerLevel level) {
         return ACRegionSavedData.get(level).regions().stream()

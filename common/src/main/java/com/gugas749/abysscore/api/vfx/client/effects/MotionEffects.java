@@ -15,20 +15,24 @@ import java.util.List;
 
 import static com.gugas749.abysscore.api.vfx.client.VfxCanvas.UP;
 
-/** Effects defined by movement: beams, bolts, slashes, trails, sparks, marks and wings. */
 public final class MotionEffects {
+    private MotionEffects() {
+    }
 
-    private MotionEffects() {}
 
-    // -- Beam ------
 
-    /** An energy beam that extends from source to target, wavers, then fades. */
+    // Beam
+
     public static final class Beam extends VfxInstance {
         private boolean landed;
 
-        public Beam(VfxSpec s) { super(s, s.duration()); }
+        public Beam(VfxSpec s) {
+            super(s, s.duration());
+        }
 
-        private float travel(float t) { return easeOut(t / 0.3f); }
+        private float travel(float t) {
+            return easeOut(t / 0.3f);
+        }
 
         @Override
         protected void onTick() {
@@ -60,8 +64,11 @@ public final class MotionEffects {
                 wc[i] = width * 0.32f * taper;
                 a[i] = fade * (0.45f + 0.55f * f) * nearFade(c, pts[i], 1.2);
             }
-            if (spec.has(AbyssVfx.VOID)) c.ribbon(c.voidMatter, pts, scale(w, 1.6f), a, color(), -sec * 3, 0.5f);
-            else c.ribbon(c.band, pts, w, a, color(), -sec * 3, 0.5f);
+            if (spec.has(AbyssVfx.VOID)) {
+                c.ribbon(c.voidMatter, pts, scale(w, 1.6f), a, color(), -sec * 3, 0.5f);
+            } else {
+                c.ribbon(c.band, pts, w, a, color(), -sec * 3, 0.5f);
+            }
             c.ribbon(c.band, pts, wc, a, color2(), -sec * 5, 0.5f);
             c.glowDisc(head, width * 2.6, color2(), fade * nearFade(c, head, 1.5));
             c.glowDisc(from, width * 1.4, color(), fade * 0.6f * nearFade(c, from, 1.5));
@@ -69,14 +76,17 @@ public final class MotionEffects {
 
         private static float[] scale(float[] w, float k) {
             float[] o = new float[w.length];
-            for (int i = 0; i < w.length; i++) o[i] = w[i] * k;
+            for (int i = 0; i < w.length; i++) {
+                o[i] = w[i] * k;
+            }
             return o;
         }
     }
 
-    // -- Bolt ------
 
-    /** Forked lightning, re-struck every couple of ticks so it crackles. */
+
+    // Bolt
+
     public static final class Bolt extends VfxInstance {
         private final List<Vec3[]> branches = new ArrayList<>();
 
@@ -87,7 +97,11 @@ public final class MotionEffects {
         }
 
         @Override
-        protected void onTick() { if (age % 2 == 0) regenerate(); }
+        protected void onTick() {
+            if (age % 2 == 0) {
+                regenerate();
+            }
+        }
 
         private void regenerate() {
             branches.clear();
@@ -134,11 +148,14 @@ public final class MotionEffects {
         }
     }
 
-    // -- Slash ------
 
-    /** A crescent blade sweep with an afterimage - horizontal by default, upright with VERTICAL. */
+
+    // Slash
+
     public static final class Slash extends VfxInstance {
-        public Slash(VfxSpec s) { super(s, s.duration()); }
+        public Slash(VfxSpec s) {
+            super(s, s.duration());
+        }
 
         @Override
         protected void draw(VfxCanvas c, float t, float pt) {
@@ -176,12 +193,10 @@ public final class MotionEffects {
         }
     }
 
-    // -- Crescent ------
 
-    /**
-     * A flying crescent (sword-wave). The blade lies across its flight path, convex side forward, and travels
-     * out over the first ~60% of its life, leaving fading afterimages, then thins away.
-     */
+
+    // Crescent
+
     public static final class Crescent extends VfxInstance {
         private final Vec3 fwd, side;
         private boolean burst;
@@ -190,8 +205,7 @@ public final class MotionEffects {
             super(s, s.duration());
             Vec3 d = s.dir().lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : s.dir().normalize();
             this.fwd = d;
-            // A diagonal cut by default (a flat crescent at eye height would be seen edge-on by its own caster);
-            // VERTICAL stands it nearly upright, REVERSE leans it the other way.
+            // Diagonal by default: a flat crescent is seen edge-on by its caster
             Vec3 right = VfxCanvas.horizontal(d).cross(UP).normalize();          // horizontal, across the path
             Vec3 up = right.cross(d).normalize();                                   // across the path, mostly up
             double tilt = Math.toRadians((s.has(AbyssVfx.VERTICAL) ? 72 : 38) * (s.has(AbyssVfx.REVERSE) ? -1 : 1));
@@ -214,11 +228,7 @@ public final class MotionEffects {
 
         private static final int N = 26;
 
-        /**
-         * The blade's curve, leading point at {@code head}: it sweeps back along {@code side} and its two tips also
-         * curl back-and-across ({@code curl}), so the crescent has depth in every direction and never collapses to a
-         * line - seen from behind (the caster) it is a shallow arc, from the side a sickle.
-         */
+        /** The blade curve with its leading point at head, bent so it never collapses to a line */
         private Vec3[] curve(Vec3 head, double r, double sweepScale) {
             Vec3 curl = side.cross(fwd).normalize();
             double sweep = Math.toRadians(150) * sweepScale;
@@ -233,7 +243,9 @@ public final class MotionEffects {
 
         private static float[] taper(float max) {
             float[] w = new float[N];
-            for (int i = 0; i < N; i++) w[i] = max * (float) Math.pow(Math.sin(Math.PI * i / (N - 1)), 0.7);
+            for (int i = 0; i < N; i++) {
+                w[i] = max * (float) Math.pow(Math.sin(Math.PI * i / (N - 1)), 0.7);
+            }
             return w;
         }
 
@@ -245,12 +257,15 @@ public final class MotionEffects {
             // Camera-facing ribbons along the curve: afterimages first, the blade last
             for (int k = 3; k >= 0; k--) {
                 float lag = k * 0.07f;
-                if (t - lag < 0) continue;
+                if (t - lag < 0) {
+                    continue;
+                }
                 float a = fade * (k == 0 ? 1f : 0.42f / k);
                 Vec3[] pts = curve(at(t - lag), r, 1);
                 c.ribbon(c.band, pts, taper(r * (k == 0 ? 0.5f : 0.34f)), VfxCanvas.fill(N, a), color(), sec * 4 + k, 0.15f);
                 if (k == 0) {
-                    c.ribbon(c.band, curve(at(t), r * 0.97, 0.88), taper(r * 0.16f), VfxCanvas.fill(N, a), color2(), sec * 5, 0.15f);
+                    c.ribbon(c.band, curve(at(t), r * 0.97, 0.88), taper(r * 0.16f),
+                            VfxCanvas.fill(N, a), color2(), sec * 5, 0.15f);
                     c.ribbon(c.glow, pts, taper(r * 1.1f), VfxCanvas.fill(N, a * 0.28f), color(), 0, 0.15f);
                 }
             }
@@ -260,30 +275,43 @@ public final class MotionEffects {
         }
     }
 
-    // -- Trail ------
 
-    /** A comet tail that follows an entity (dashes, spectral arrows). */
+
+    // Trail
+
     public static final class Trail extends VfxInstance {
         private static final int LENGTH = 12;
         private final Deque<Vec3> history = new ArrayDeque<>();
 
-        public Trail(VfxSpec s) { super(s, s.duration()); }
+        public Trail(VfxSpec s) {
+            super(s, s.duration());
+        }
 
-        private Vec3 point(Entity e, float pt) { return e.getPosition(pt).add(0, e.getBbHeight() * 0.5, 0); }
+        private Vec3 point(Entity e, float pt) {
+            return e.getPosition(pt).add(0, e.getBbHeight() * 0.5, 0);
+        }
 
         @Override
         protected void onTick() {
             Entity e = followed();
-            if (e == null) return;
+            if (e == null) {
+                return;
+            }
             history.addLast(point(e, 1f));
-            while (history.size() > LENGTH) history.removeFirst();
-            if (age % 3 == 0) spawnSparks(point(e, 1f), 1, 0.05, Vec3.ZERO, color(), color2(), 12, 0.0);
+            while (history.size() > LENGTH) {
+                history.removeFirst();
+            }
+            if (age % 3 == 0) {
+                spawnSparks(point(e, 1f), 1, 0.05, Vec3.ZERO, color(), color2(), 12, 0.0);
+            }
         }
 
         @Override
         protected void draw(VfxCanvas c, float t, float pt) {
             Entity e = followed();
-            if (e == null || history.size() < 2) return;
+            if (e == null || history.size() < 2) {
+                return;
+            }
             List<Vec3> pts = new ArrayList<>(history);
             pts.add(point(e, pt));
             int n = pts.size();
@@ -299,32 +327,42 @@ public final class MotionEffects {
             Vec3[] arr = pts.toArray(new Vec3[0]);
             c.ribbon(c.band, arr, w, a, color(), seconds(pt) * 4, 0.3f);
             c.ribbon(c.band, arr, wc, a, color2(), seconds(pt) * 5, 0.3f);
-            if (!isLocalFirstPerson()) c.glowDisc(arr[n - 1], wid * 1.4, color2(), env);
+            if (!isLocalFirstPerson()) {
+                c.glowDisc(arr[n - 1], wid * 1.4, color2(), env);
+            }
         }
     }
 
-    // -- Sparks ------
 
-    /** Just a spray of the engine's glowing streaks. */
+
+    // Sparks
+
     public static final class SparkBurst extends VfxInstance {
         public SparkBurst(VfxSpec s) {
             super(s, 2);
             spawnSparks(s.pos(), Math.max(3, (int) (12 * s.scale())), 0.32, s.dir().scale(0.3), s.color(), s.color2(), 18, 0.015);
         }
 
-        @Override protected void draw(VfxCanvas c, float t, float pt) {}
+        @Override
+        protected void draw(VfxCanvas c, float t, float pt) {
+        }
     }
 
-    // -- Mark ------
 
-    /** A rotating reticle hovering over a marked creature. */
+
+    // Mark
+
     public static final class Mark extends VfxInstance {
-        public Mark(VfxSpec s) { super(s, s.duration()); }
+        public Mark(VfxSpec s) {
+            super(s, s.duration());
+        }
 
         @Override
         protected void draw(VfxCanvas c, float t, float pt) {
             Entity e = followed();
-            if (e == null) return;
+            if (e == null) {
+                return;
+            }
             float env = envelope(t, Math.min(0.3f, 5f / lifetime), Math.min(0.3f, 8f / lifetime));
             float sec = seconds(pt);
             Vec3 p = e.getPosition(pt).add(0, e.getBbHeight() + 0.65 + Math.sin(sec * 3) * 0.06, 0);
@@ -347,16 +385,16 @@ public final class MotionEffects {
         }
     }
 
-    // -- Wings ------
 
-    /**
-     * Wings of light attached to the follow entity: seven plasma feathers per side that open,
-     * flap and fold. VOID renders membranous bat wings of dark matter with burning edges.
-     */
+
+    // Wings
+
     public static final class Wings extends VfxInstance {
         private static final int FEATHERS = 7, SEGMENTS = 7;
 
-        public Wings(VfxSpec s) { super(s, s.duration()); }
+        public Wings(VfxSpec s) {
+            super(s, s.duration());
+        }
 
         @Override
         protected void onTick() {
@@ -372,11 +410,15 @@ public final class MotionEffects {
         @Override
         protected void draw(VfxCanvas c, float t, float pt) {
             Entity e = followed();
-            // Your own wings are behind the camera; near the shoulders they would only clip into view.
-            if (e == null || isLocalFirstPerson()) return;
+            // Your own wings are behind the camera; near the shoulders they would only clip into view
+            if (e == null || isLocalFirstPerson()) {
+                return;
+            }
             float age = this.age + pt;
             float open = Math.min(easeOut(age / 8f), smooth((lifetime - age) / 8f));
-            if (open <= 0.01f) return;
+            if (open <= 0.01f) {
+                return;
+            }
 
             boolean bat = spec.has(AbyssVfx.VOID);
             float sec = seconds(pt);
@@ -409,7 +451,9 @@ public final class MotionEffects {
                     }
                     if (bat) {
                         c.ribbon(c.voidMatter, pts, w, a, color(), sec, 0.4f);
-                        if (k % 2 == 0) c.ribbon(c.band, pts, wc, a, color2(), sec * 2, 0.4f);
+                        if (k % 2 == 0) {
+                            c.ribbon(c.band, pts, wc, a, color2(), sec * 2, 0.4f);
+                        }
                     } else {
                         c.ribbon(c.band, pts, w, a, color(), -sec * 2 + k, 0.45f);
                         c.ribbon(c.band, pts, wc, a, color2(), -sec * 3 + k, 0.45f);

@@ -3,12 +3,13 @@ package com.gugas749.abysscore.features.help;
 import java.util.UUID;
 
 public class ACHelpRequest {
-
     public final UUID playerUUID;
     public final String playerName;
     public final String reason;
     public final long createdAt;
     public boolean accepted = false;
+
+
 
     public ACHelpRequest(UUID playerUUID, String playerName, String reason) {
         this.playerUUID = playerUUID;

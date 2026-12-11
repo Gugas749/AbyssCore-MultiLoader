@@ -7,9 +7,7 @@
     "vanish.ServerCommonPacketListenerVanishMixin",
     "vanish.ServerLevelVanishMixin"
   ],
-  "client": [
-    "MixinTitleScreen"
-  ],
+  "client": [],
   "server": [],
   "injectors": {
     "defaultRequire": 1

@@ -11,23 +11,27 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * "keep_inventory" region tag: players who die inside keep their inventory and XP.
- * onDeath -> onExperienceDrop -> onClone.
- */
+// onDeath -> onExperienceDrop -> onClone
 public class ACKeepInventoryListener {
-
     private static final Map<UUID, ListTag> PENDING = new HashMap<>();
 
-    /** Player death. Runs at LOWEST priority. */
-    public void onDeath(ServerPlayer player) {
-        if (!(player.level() instanceof ServerLevel level)) return;
 
-        if (level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) return;
+
+    /** Runs at LOWEST priority */
+    public void onDeath(ServerPlayer player) {
+        if (!(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+
+        if (level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
+            return;
+        }
 
         String dimension = level.dimension().location().toString();
         if (!ACRegionSavedData.get(level).isRestrictedAt(
-                dimension, player.blockPosition(), ACBlockProtectionListener.KEEP_INVENTORY_TAG)) return;
+                dimension, player.blockPosition(), ACBlockProtectionListener.KEEP_INVENTORY_TAG)) {
+            return;
+        }
 
         PENDING.put(player.getUUID(), player.getInventory().save(new ListTag()));
         player.getInventory().clearContent();
@@ -36,17 +40,21 @@ public class ACKeepInventoryListener {
                 player.getName().getString());
     }
 
-    /** Returns true if XP drop should be cancelled. */
+    /** True = cancel the XP drop */
     public boolean onExperienceDrop(LivingEntity entity) {
         return entity instanceof ServerPlayer player && PENDING.containsKey(player.getUUID());
     }
 
-    /** Called on player clone (respawn). wasDeath must be true, else skip. */
+    /** Respawn. Skipped unless wasDeath */
     public void onClone(ServerPlayer newPlayer, ServerPlayer original, boolean wasDeath) {
-        if (!wasDeath) return;
+        if (!wasDeath) {
+            return;
+        }
 
         ListTag saved = PENDING.remove(newPlayer.getUUID());
-        if (saved == null) return;
+        if (saved == null) {
+            return;
+        }
 
         newPlayer.getInventory().load(saved);
 

@@ -9,19 +9,18 @@ import net.minecraft.world.phys.Vec3;
 
 import static com.gugas749.abysscore.api.vfx.client.VfxCanvas.UP;
 
-/** Dark-matter (VOID material) effects: vortexes, tendrils and rifts. */
 public final class VoidEffects {
+    private VoidEffects() {
+    }
 
-    private VoidEffects() {}
 
-    // -- Vortex ------
 
-    /**
-     * A collapsing rift: spiral accretion arms drawn inward, tilted lensing rings and a
-     * black core with a glowing rim that always faces the viewer.
-     */
+    // Vortex
+
     public static final class Vortex extends VfxInstance {
-        public Vortex(VfxSpec s) { super(s, s.duration()); }
+        public Vortex(VfxSpec s) {
+            super(s, s.duration());
+        }
 
         @Override
         protected void onTick() {
@@ -74,9 +73,10 @@ public final class VoidEffects {
         }
     }
 
-    // -- Tendrils ------
 
-    /** Shadow tendrils that burst from the ground, curl inward around the target, then sink. */
+
+    // Tendrils
+
     public static final class Tendrils extends VfxInstance {
         private final double[] offsets;
 
@@ -84,7 +84,9 @@ public final class VoidEffects {
             super(s, s.duration());
             int count = s.extra() > 0 ? (int) s.extra() : 5;
             offsets = new double[count];
-            for (int i = 0; i < count; i++) offsets[i] = rand.nextDouble() * 0.6;
+            for (int i = 0; i < count; i++) {
+                offsets[i] = rand.nextDouble() * 0.6;
+            }
         }
 
         @Override
@@ -123,16 +125,13 @@ public final class VoidEffects {
         }
     }
 
-    // -- Rift ------
 
-    /**
-     * A vertical portal slit that opens, holds and closes. With {@link Vfx#SUSTAIN} it opens just as fast
-     * but stays open for the whole duration (extra = 1: already open), closing over the last {@link #SEAL}
-     * ticks, as soon as it is stopped, or when the server's re-broadcasts stop arriving for
-     * {@link #ORPHANED} ticks (it was closed out of range).
-     */
+
+    // Rift
+
+    // SUSTAIN: closes when stopped or after ORPHANED ticks without a re-broadcast
     public static final class Rift extends VfxInstance {
-        /** Opening / closing time of a sustained rift: the same speed as the 40-tick one-shot. */
+        /** Opening / closing time of a sustained rift: the same speed as the 40-tick one-shot */
         private static final float TEAR = 0.22f * 40, SEAL = 0.45f * 40;
         private static final int ORPHANED = 60;
         private final boolean sustain, preOpened;
@@ -142,28 +141,42 @@ public final class VoidEffects {
             super(s, s.duration());
             sustain = s.has(AbyssVfx.SUSTAIN);
             preOpened = sustain && s.extra() == 1f;
-            if (!preOpened) spawnSparks(s.pos(), 14, 0.2, Vec3.ZERO, s.color(), s.color2(), 16, 0.0);
+            if (!preOpened) {
+                spawnSparks(s.pos(), 14, 0.2, Vec3.ZERO, s.color(), s.color2(), 16, 0.0);
+            }
         }
 
         @Override
         public boolean release() {
-            if (!sustain) return false;
-            if (sealing < 0) sealing = age;
+            if (!sustain) {
+                return false;
+            }
+            if (sealing < 0) {
+                sealing = age;
+            }
             return true;
         }
 
         @Override
-        public void refresh() { lastHeard = age; }
+        public void refresh() {
+            lastHeard = age;
+        }
 
         @Override
         public boolean tick() {
-            if (sustain && sealing < 0 && age - lastHeard > ORPHANED) sealing = age;
-            if (sealing >= 0 && age - sealing >= SEAL && age < lifetime) age = lifetime - 1;
+            if (sustain && sealing < 0 && age - lastHeard > ORPHANED) {
+                sealing = age;
+            }
+            if (sealing >= 0 && age - sealing >= SEAL && age < lifetime) {
+                age = lifetime - 1;
+            }
             return super.tick();
         }
 
         private float openness(float t, float pt) {
-            if (!sustain) return envelope(t, 0.22f, 0.45f);
+            if (!sustain) {
+                return envelope(t, 0.22f, 0.45f);
+            }
             float a = age + pt;
             float in = preOpened ? 1f : smooth(a / TEAR);
             float out = sealing >= 0 ? smooth(1f - (a - sealing) / SEAL) : smooth((lifetime - a) / SEAL);
@@ -185,7 +198,8 @@ public final class VoidEffects {
             Vec3[] rim = VfxCanvas.ellipse(ctr, right, UP, rx, ry, 0, Mth.TWO_PI, n);
             c.flatRibbon(c.band, rim, VfxCanvas.fill(n, 0.14f), VfxCanvas.fill(n, open), facing, color(), sec * 3, 8f / n);
             Vec3[] outer = VfxCanvas.ellipse(ctr, right, UP, rx * 1.5 + 0.15, ry * 1.15, 0, Mth.TWO_PI, n);
-            c.flatRibbon(c.band, outer, VfxCanvas.fill(n, 0.06f), VfxCanvas.fill(n, open * 0.5f), facing, color2(), -sec * 2, 8f / n);
+            c.flatRibbon(c.band, outer, VfxCanvas.fill(n, 0.06f), VfxCanvas.fill(n, open * 0.5f),
+                    facing, color2(), -sec * 2, 8f / n);
             c.glowDisc(ctr, ry * 1.2, color(), open * 0.35f);
         }
     }

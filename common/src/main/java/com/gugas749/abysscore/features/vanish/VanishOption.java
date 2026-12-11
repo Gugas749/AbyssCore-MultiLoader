@@ -2,10 +2,7 @@ package com.gugas749.abysscore.features.vanish;
 
 import java.util.Locale;
 
-/**
- * Every per-player vanish setting.
- * New options go at the END so saved bitmasks stay valid.
- */
+// New options go at the END so saved bitmasks stay valid
 public enum VanishOption {
     HUD_WARNING      (true),   // "You are vanished" text on your screen
     CHAT_NOTICE      (true),   // chat message when you vanish / reappear / join vanished
@@ -23,27 +20,36 @@ public enum VanishOption {
 
     public final boolean defaultValue;
 
+
+
     VanishOption(boolean defaultValue) {
         this.defaultValue = defaultValue;
     }
 
-    /** One bit per option, so the whole set fits in one int for packets. */
+    /** One bit per option, so the whole set fits in one int for packets */
     public int bit() {
         return 1 << ordinal();
     }
 
-    /** "silent_messages" - used in commands, the JSON save file and lang keys. */
+    /** "silent_messages" - used in commands, the JSON save file and lang keys */
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    public String labelKey()       { return "gui.abysscore.vanish.option." + id(); }
-    public String descriptionKey() { return "gui.abysscore.vanish.option." + id() + ".desc"; }
+    public String labelKey() {
+        return "gui.abysscore.vanish.option." + id();
+    }
 
-    /** Returns null for an unknown id (old save file, typo in a command). */
+    public String descriptionKey() {
+        return "gui.abysscore.vanish.option." + id() + ".desc";
+    }
+
+    /** Returns null for an unknown id (old save file, typo in a command) */
     public static VanishOption byId(String id) {
         for (VanishOption option : values()) {
-            if (option.id().equalsIgnoreCase(id)) return option;
+            if (option.id().equalsIgnoreCase(id)) {
+                return option;
+            }
         }
         return null;
     }

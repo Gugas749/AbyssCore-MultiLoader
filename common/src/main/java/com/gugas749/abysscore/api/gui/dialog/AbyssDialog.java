@@ -17,20 +17,10 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-/**
- * Pop-up dialogs drawn over the screen that opened them.
- *
- *   ctx.open(AbyssDialog.alert(screen, title, message));
- *   ctx.open(AbyssDialog.confirm(screen, title, message, () -> save()));
- *   ctx.open(AbyssDialog.confirmDanger(screen, title, message, () -> deleteRegion()));
- *   ctx.open(AbyssDialog.input(screen, title, message, "default", name -> !name.isBlank(), name -> rename(name)));
- *   ctx.open(AbyssDialog.choose(screen, title, message, List.of("Steve", "Alex"), "Steve", name -> apply(name)));
- *
- * The callback runs after returning to the parent. Enter = confirm.
- */
 public class AbyssDialog extends Screen {
-
-    private enum Kind { ALERT, CONFIRM, INPUT, CHOOSE }
+    private enum Kind {
+        ALERT, CONFIRM, INPUT, CHOOSE
+    }
 
     private static final int WIDTH = 220;
     private static final int PAD = 10;
@@ -70,7 +60,9 @@ public class AbyssDialog extends Screen {
         this.choices = choices;
     }
 
-    // -- Factories --------------------------------------------------------------
+
+
+    // Factories
 
     public static AbyssDialog alert(Screen parent, Component title, Component message) {
         return new AbyssDialog(parent, Kind.ALERT, title, message, false, null, null, s -> true, "", List.of());
@@ -80,21 +72,18 @@ public class AbyssDialog extends Screen {
         return new AbyssDialog(parent, Kind.CONFIRM, title, message, false, onConfirm, null, s -> true, "", List.of());
     }
 
-    /** Same as confirm, with a red DANGER confirm button - for delete/reset/ban. */
+    /** Same as confirm, with a red DANGER confirm button - for delete/reset/ban */
     public static AbyssDialog confirmDanger(Screen parent, Component title, Component message, Runnable onConfirm) {
         return new AbyssDialog(parent, Kind.CONFIRM, title, message, true, onConfirm, null, s -> true, "", List.of());
     }
 
-    /** @param validator the confirm button is only enabled while this returns true */
+    /** validator: the confirm button is only enabled while it returns true */
     public static AbyssDialog input(Screen parent, Component title, Component message, String initial,
                                     Predicate<String> validator, Consumer<String> onSubmit) {
         return new AbyssDialog(parent, Kind.INPUT, title, message, false, null, onSubmit, validator, initial, List.of());
     }
 
-    /**
-     * Pick one of {@code options} from a list. {@code initial} (may be null or missing from the list) starts selected.
-     * The confirm button is only enabled while something is selected; double-click also confirms.
-     */
+    /** Pick one option from a list. initial (null = none) starts selected */
     public static AbyssDialog choose(Screen parent, Component title, Component message, List<String> options,
                                      @Nullable String initial, Consumer<String> onPick) {
         String start = initial != null && options.contains(initial) ? initial : null;
@@ -102,7 +91,9 @@ public class AbyssDialog extends Screen {
                 s -> s != null && options.contains(s), start == null ? "" : start, List.copyOf(options));
     }
 
-    // -- Setup ------------------------------------------------------------------
+
+
+    // Setup
 
     @Override
     protected void init() {
@@ -110,8 +101,12 @@ public class AbyssDialog extends Screen {
         parent.init(this.minecraft, this.width, this.height);
 
         lines = this.font.split(message, WIDTH - 2 * PAD);
-        int inputH = kind == Kind.INPUT ? AbyssTextField.HEIGHT + 6
-                : kind == Kind.CHOOSE ? Math.max(1, Math.min(choices.size(), CHOICE_ROWS)) * CHOICE_ROW_H + 6 : 0;
+        int inputH = 0;
+        if (kind == Kind.INPUT) {
+            inputH = AbyssTextField.HEIGHT + 6;
+        } else if (kind == Kind.CHOOSE) {
+            inputH = Math.max(1, Math.min(choices.size(), CHOICE_ROWS)) * CHOICE_ROW_H + 6;
+        }
         boxH = 22 + 6 + lines.size() * LINE_H + 8 + inputH + AbyssButton.HEIGHT + PAD;
         boxX = (this.width - WIDTH) / 2;
         boxY = (this.height - boxH) / 2;
@@ -124,7 +119,9 @@ public class AbyssDialog extends Screen {
             field.setValue(inputValue);
             field.setResponder(value -> {
                 inputValue = value;
-                if (confirmButton != null) confirmButton.active = validator.test(value);
+                if (confirmButton != null) {
+                    confirmButton.active = validator.test(value);
+                }
             });
             setInitialFocus(field);
             contentY += inputH;
@@ -143,20 +140,25 @@ public class AbyssDialog extends Screen {
                 boolean doubleClick = name.equals(inputValue) && now - lastPick < 300;
                 lastPick = now;
                 inputValue = name;
-                if (confirmButton != null) confirmButton.active = validator.test(name);
-                if (doubleClick) confirm();
+                if (confirmButton != null) {
+                    confirmButton.active = validator.test(name);
+                }
+                if (doubleClick) {
+                    confirm();
+                }
             });
             contentY += inputH;
         }
 
-        // Buttons bottom-right: [Cancel] [Confirm]   (alert: just [OK])
+        // Buttons bottom-right: [Cancel] [Confirm], or just [OK] for an alert
         int buttonW = 70;
         var buttons = AbyssLayout.row(boxX + WIDTH - PAD - (kind == Kind.ALERT ? buttonW : 2 * buttonW + 4), contentY, 4);
         if (kind != Kind.ALERT) {
             buttons.add(addRenderableWidget(new AbyssButton(0, 0, buttonW,
                     Component.translatable("gui.abysscore.dialog.cancel"), b -> onClose())));
         }
-        Component confirmText = Component.translatable(kind == Kind.ALERT ? "gui.abysscore.dialog.ok" : "gui.abysscore.dialog.confirm");
+        String confirmKey = kind == Kind.ALERT ? "gui.abysscore.dialog.ok" : "gui.abysscore.dialog.confirm";
+        Component confirmText = Component.translatable(confirmKey);
         confirmButton = buttons.add(addRenderableWidget(new AbyssButton(0, 0, buttonW, confirmText,
                 danger ? AbyssButton.Style.DANGER : AbyssButton.Style.NORMAL, b -> confirm())));
         confirmButton.active = kind != Kind.INPUT || validator.test(inputValue);
@@ -165,10 +167,17 @@ public class AbyssDialog extends Screen {
     private long lastPick;
 
     private void confirm() {
-        if (!confirmButton.active) return;
+        if (!confirmButton.active) {
+            return;
+        }
         this.minecraft.setScreen(parent);                      // back first...
-        if (onConfirm != null) onConfirm.run();                // ...then the action
-        if (onSubmit != null) onSubmit.accept(inputValue);
+        if (onConfirm != null) {
+            // ...then the action
+            onConfirm.run();
+        }
+        if (onSubmit != null) {
+            onSubmit.accept(inputValue);
+        }
     }
 
     @Override
@@ -185,9 +194,11 @@ public class AbyssDialog extends Screen {
         this.minecraft.setScreen(parent);
     }
 
-    // -- Rendering --------------------------------------------------------------
 
-    /** Dark overlay + the dialog box - everything UNDER the buttons, inside the raised layer. */
+
+    // Rendering
+
+    /** Dark overlay + the dialog box - everything UNDER the buttons, inside the raised layer */
     protected void renderDialog(GuiGraphics g) {
         g.fill(0, 0, this.width, this.height, AbyssTheme.DIM_OVERLAY);
 
@@ -203,7 +214,7 @@ public class AbyssDialog extends Screen {
         }
     }
 
-    // Parent at Z = 0, then the whole dialog (box + widgets) raised in front of it.
+    // Parent at Z = 0, then the whole dialog (box + widgets) raised in front of it
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         parent.render(g, -1, -1, partialTick);         // -1,-1: nothing in the parent looks hovered
@@ -215,7 +226,7 @@ public class AbyssDialog extends Screen {
         g.pose().popPose();
     }
 
-    /** No @Override: replaces vanilla's blur on 1.21.1. */
+    /** No @Override: replaces vanilla's blur on 1.21.1 */
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
     }
 

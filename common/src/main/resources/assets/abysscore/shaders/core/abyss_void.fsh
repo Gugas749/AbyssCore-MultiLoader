@@ -1,8 +1,7 @@
 #version 150
 
-// "Void" material - dark translucent matter (rift cores, shadow tendrils, bat wings, smoke).
-// Rendered with normal translucency: deep near-black swirls with veins of the vertex colour.
-//   UV.y : 0..1 across; the rim (edges) glows with the vertex colour, the interior is dark.
+// Dark translucent matter, drawn with normal translucency
+// UV.y: 0..1 across; the edges glow with the vertex colour
 
 uniform vec4 ColorModulator;
 uniform float GameTime;

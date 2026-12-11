@@ -11,14 +11,17 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.*;
 
 public class ACHelpManager {
-
     // playerUUID -> active request
     private static final Map<UUID, ACHelpRequest> activeRequests = new LinkedHashMap<>();
 
-    // -- Submit ----------------------------------------------------------------
+
+
+    // Submit
 
     public static boolean submit(ServerPlayer player, String reason, MinecraftServer server) {
-        if (activeRequests.containsKey(player.getUUID())) return false;
+        if (activeRequests.containsKey(player.getUUID())) {
+            return false;
+        }
 
         ACHelpRequest request = new ACHelpRequest(
             player.getUUID(),
@@ -35,10 +38,6 @@ public class ACHelpManager {
         return activeRequests.remove(player.getUUID()) != null;
     }
 
-    public static Optional<ACHelpRequest> getRequest(UUID playerUUID) {
-        return Optional.ofNullable(activeRequests.get(playerUUID));
-    }
-
     public static Collection<ACHelpRequest> getAll() {
         return Collections.unmodifiableCollection(activeRequests.values());
     }
@@ -47,11 +46,15 @@ public class ACHelpManager {
         return activeRequests.containsKey(playerUUID);
     }
 
-    // -- Accept ----------------------------------------------------------------
+
+
+    // Accept
 
     public static boolean accept(ServerPlayer staff, UUID targetUUID) {
         ACHelpRequest request = activeRequests.get(targetUUID);
-        if (request == null) return false;
+        if (request == null) {
+            return false;
+        }
 
         ServerPlayer target = staff.getServer().getPlayerList().getPlayer(targetUUID);
         if (target == null) {
@@ -83,8 +86,12 @@ public class ACHelpManager {
         ).withStyle(ChatFormatting.GRAY);
 
         for (ServerPlayer other : staff.getServer().getPlayerList().getPlayers()) {
-            if (other.getUUID().equals(staff.getUUID())) continue;
-            if (!other.hasPermissions(2)) continue;
+            if (other.getUUID().equals(staff.getUUID())) {
+                continue;
+            }
+            if (!other.hasPermissions(2)) {
+                continue;
+            }
             other.sendSystemMessage(broadcastMsg);
         }
 
@@ -92,23 +99,26 @@ public class ACHelpManager {
         return true;
     }
 
-    // -- Staff notification ----------------------------------------------------
+
+
+    // Staff notification
 
     private static void notifyStaff(ACHelpRequest request, MinecraftServer server) {
         List<ServerPlayer> staffOnline = server.getPlayerList().getPlayers().stream()
             .filter(p -> p.hasPermissions(2))
             .toList();
 
-        if (staffOnline.isEmpty()) return;
+        if (staffOnline.isEmpty()) {
+            return;
+        }
 
-        // Build the notification message with clickable [TP] button
         MutableComponent message = Component.translatable(
             "message.abysscore.help.notification",
             request.playerName,
             request.reason
         );
 
-        // [TP] button - clicking runs /abysscore helpaccept <playerName>
+        // [TP] runs /abysscore helpaccept <playerName>
         MutableComponent tpButton = Component.translatable("message.abysscore.help.tp_button")
             .withStyle(Style.EMPTY
                 .withColor(ChatFormatting.GREEN)

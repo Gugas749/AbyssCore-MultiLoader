@@ -16,9 +16,7 @@ import net.minecraft.network.chat.Component;
 import java.util.Comparator;
 import java.util.List;
 
-/** Shows every part of the AbyssCore GUI API. Open with /abyssgui (staff only). */
 public class AbyssGuiDemoScreen extends AbyssPanelScreen {
-
     public AbyssGuiDemoScreen() {
         super(Component.literal("ABYSS GUI DEMO"));
     }
@@ -31,13 +29,19 @@ public class AbyssGuiDemoScreen extends AbyssPanelScreen {
         tabs.add(AbyssTab.of(Component.literal("Grid"), GridTab::build));   // a tab without its own class
     }
 
-    // -- Widgets: buttons, toggle, slider, text field. State lives in FIELDS (see AbyssTab). --
+
+
+    // Widgets: buttons, toggle, slider, text field. State lives in FIELDS (see AbyssTab).
+
     private static class WidgetsTab implements AbyssTab {
         private boolean vanish = true;
         private double radius = 0.5;
         private String name = "spawn_region_01";
 
-        @Override public Component title() { return Component.literal("Widgets"); }
+        @Override
+        public Component title() {
+            return Component.literal("Widgets");
+        }
 
         // Section title y-positions (relative to the content area), used by init() AND render()
         private static final int BUTTONS_Y = 0, TOGGLES_Y = 38, FIELD_Y = 100;
@@ -58,7 +62,8 @@ public class AbyssGuiDemoScreen extends AbyssPanelScreen {
                     v -> Component.literal("Radius: " + (int) (v * 128)), v -> radius = v)));
 
             // Text field under the third title
-            AbyssTextField field = ctx.add(new AbyssTextField(ctx.x, ctx.y + FIELD_Y + 12, 150, Component.literal("Region name...")));
+            AbyssTextField field = ctx.add(new AbyssTextField(ctx.x, ctx.y + FIELD_Y + 12, 150,
+                    Component.literal("Region name...")));
             field.setValue(name);
             field.setResponder(text -> name = text);
         }
@@ -71,12 +76,18 @@ public class AbyssGuiDemoScreen extends AbyssPanelScreen {
         }
     }
 
-    // -- Players: AbyssScrollList with a custom row renderer + selection --
+
+
+    // Players: AbyssScrollList with a custom row renderer + selection
+
     private static class PlayersTab implements AbyssTab {
         private String selected;
         private AbyssLabel info;
 
-        @Override public Component title() { return Component.literal("Players"); }
+        @Override
+        public Component title() {
+            return Component.literal("Players");
+        }
 
         @Override
         public void init(TabContext ctx) {
@@ -97,18 +108,26 @@ public class AbyssGuiDemoScreen extends AbyssPanelScreen {
 
         private static List<String> onlinePlayers() {
             var connection = Minecraft.getInstance().getConnection();
-            if (connection == null) return List.of();
+            if (connection == null) {
+                return List.of();
+            }
             return connection.getOnlinePlayers().stream()
                     .map(PlayerInfo::getProfile).map(p -> p.getName())
                     .sorted(Comparator.naturalOrder()).toList();
         }
     }
 
-    // -- Dialogs: every kind --
+
+
+    // Dialogs: every kind
+
     private static class DialogsTab implements AbyssTab {
         private String lastResult = "-";
 
-        @Override public Component title() { return Component.literal("Dialogs"); }
+        @Override
+        public Component title() {
+            return Component.literal("Dialogs");
+        }
 
         @Override
         public void init(TabContext ctx) {
@@ -134,7 +153,10 @@ public class AbyssGuiDemoScreen extends AbyssPanelScreen {
         }
     }
 
-    // -- Grid layout --
+
+
+    // Grid layout
+
     private static class GridTab {
         static void build(TabContext ctx) {
             var grid = AbyssLayout.grid(ctx.x, ctx.y, 3, 64, 20, 4, 4);

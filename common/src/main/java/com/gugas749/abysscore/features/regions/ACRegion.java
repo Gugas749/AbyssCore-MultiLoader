@@ -18,13 +18,16 @@ public record ACRegion(
         Set<String> tags,
         String entryFilterTag
 ) {
-
     public ACRegion {
         tags = new LinkedHashSet<>(tags);
-        if (entryFilterTag == null) entryFilterTag = "";
+        if (entryFilterTag == null) {
+            entryFilterTag = "";
+        }
     }
 
-    // -- Constructors ----------------------------------------------------------
+
+
+    // Constructors
 
     public static ACRegion fromCorners(String name, String dimension, BlockPos first, BlockPos second) {
         return new ACRegion(
@@ -40,12 +43,16 @@ public record ACRegion(
         );
     }
 
-    // -- NBT -------------------------------------------------------------------
+
+
+    // Nbt
 
     public static ACRegion load(CompoundTag tag) {
         Set<String> tags = new LinkedHashSet<>();
         ListTag tagList = tag.getList("tags", Tag.TAG_STRING);
-        for (int i = 0; i < tagList.size(); i++) tags.add(tagList.getString(i));
+        for (int i = 0; i < tagList.size(); i++) {
+            tags.add(tagList.getString(i));
+        }
 
         return new ACRegion(
                 tag.getString("name"),
@@ -61,11 +68,17 @@ public record ACRegion(
         CompoundTag tag = new CompoundTag();
         tag.putString("name", name);
         tag.putString("dimension", dimension);
-        tag.putInt("minX", minX); tag.putInt("minY", minY); tag.putInt("minZ", minZ);
-        tag.putInt("maxX", maxX); tag.putInt("maxY", maxY); tag.putInt("maxZ", maxZ);
+        tag.putInt("minX", minX);
+        tag.putInt("minY", minY);
+        tag.putInt("minZ", minZ);
+        tag.putInt("maxX", maxX);
+        tag.putInt("maxY", maxY);
+        tag.putInt("maxZ", maxZ);
 
         ListTag tagList = new ListTag();
-        for (String t : tags) tagList.add(StringTag.valueOf(t));
+        for (String t : tags) {
+            tagList.add(StringTag.valueOf(t));
+        }
         tag.put("tags", tagList);
 
         if (entryFilterTag != null && !entryFilterTag.isBlank()) {
@@ -74,7 +87,9 @@ public record ACRegion(
         return tag;
     }
 
-    // -- Queries ---------------------------------------------------------------
+
+
+    // Queries
 
     public boolean contains(String dimension, BlockPos pos) {
         return this.dimension.equals(dimension)
@@ -83,17 +98,23 @@ public record ACRegion(
                 && pos.getZ() >= minZ && pos.getZ() <= maxZ;
     }
 
-    public boolean hasTag(String tag) { return tags.contains(tag); }
+    public boolean hasTag(String tag) {
+        return tags.contains(tag);
+    }
 
-    public Set<String> tags() { return Collections.unmodifiableSet(tags); }
+    public Set<String> tags() {
+        return Collections.unmodifiableSet(tags);
+    }
 
     public ACRegion withTag(String tag) {
-        Set<String> n = new LinkedHashSet<>(tags); n.add(tag);
+        Set<String> n = new LinkedHashSet<>(tags);
+        n.add(tag);
         return new ACRegion(name, dimension, minX, minY, minZ, maxX, maxY, maxZ, n, entryFilterTag);
     }
 
     public ACRegion withoutTag(String tag) {
-        Set<String> n = new LinkedHashSet<>(tags); n.remove(tag);
+        Set<String> n = new LinkedHashSet<>(tags);
+        n.remove(tag);
         return new ACRegion(name, dimension, minX, minY, minZ, maxX, maxY, maxZ, n, entryFilterTag);
     }
 

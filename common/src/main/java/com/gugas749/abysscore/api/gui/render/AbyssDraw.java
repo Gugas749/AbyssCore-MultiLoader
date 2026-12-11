@@ -12,28 +12,27 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.util.Random;
 
-/** Drawing helpers for the Abyss sheet (and, with the texture overloads, for your own textures). */
 public final class AbyssDraw {
+    private AbyssDraw() {
+    }
 
-    private AbyssDraw() {}
-
-    /** Sprite (from the Abyss sheet) at its own size. */
+    /** Sprite (from the Abyss sheet) at its own size */
     public static void sprite(GuiGraphics g, AbyssTheme.Sprite s, int x, int y) {
         sprite(g, AbyssTheme.SHEET, AbyssTheme.SHEET_SIZE, AbyssTheme.SHEET_SIZE, s, x, y);
     }
 
-    /** Sprite from YOUR texture at its own size. {@code s} gives the (u, v, width, height) inside it. */
+    /** Sprite from YOUR texture at its own size. s gives the (u, v, width, height) inside it */
     public static void sprite(GuiGraphics g, ResourceLocation texture, int texWidth, int texHeight,
                               AbyssTheme.Sprite s, int x, int y) {
         region(g, texture, texWidth, texHeight, s.u(), s.v(), s.width(), s.height(), x, y);
     }
 
-    /** Nine-slice: corners copied once, edges + middle repeated to fill w x h. */
+    /** Nine-slice: corners copied once, edges + middle repeated to fill w x h */
     public static void nineSlice(GuiGraphics g, AbyssTheme.Sprite s, int border, int x, int y, int w, int h) {
         nineSlice(g, AbyssTheme.SHEET, AbyssTheme.SHEET_SIZE, AbyssTheme.SHEET_SIZE, s, border, x, y, w, h);
     }
 
-    /** Nine-slice from YOUR texture ({@code texWidth} x {@code texHeight} pixels). */
+    /** Nine-slice from YOUR texture (texWidth x texHeight pixels) */
     public static void nineSlice(GuiGraphics g, ResourceLocation texture, int texWidth, int texHeight,
                                  AbyssTheme.Sprite s, int border, int x, int y, int w, int h) {
         ResourceLocation t = texture;
@@ -53,7 +52,7 @@ public final class AbyssDraw {
         tile(g, t, tw, th, u + b, v + b, midU, midV, x + b, y + b, midW, midH);
     }
 
-    /** 1px outline INSIDE the rectangle. */
+    /** 1px outline INSIDE the rectangle */
     public static void outline(GuiGraphics g, int x, int y, int w, int h, int argb) {
         g.fill(x, y, x + w, y + 1, argb);
         g.fill(x, y + h - 1, x + w, y + h, argb);
@@ -61,7 +60,7 @@ public final class AbyssDraw {
         g.fill(x + w - 1, y, x + w, y + h, argb);
     }
 
-    /** Faint stars scattered over an area. A fixed seed keeps them in place. */
+    /** Faint stars scattered over an area. A fixed seed keeps them in place */
     public static void stars(GuiGraphics g, int x, int y, int w, int h, long seed) {
         Random random = new Random(seed);
         int count = Math.max(1, w * h / 450);
@@ -74,10 +73,12 @@ public final class AbyssDraw {
         }
     }
 
-    /** Horizontal gradient (left colour -> right colour), ARGB. */
+    /** Horizontal gradient (left colour -> right colour), ARGB */
     public static void gradientH(GuiGraphics g, int x0, int y0, int x1, int y1, int left, int right) {
         int w = x1 - x0;
-        if (w <= 0) return;
+        if (w <= 0) {
+            return;
+        }
         int steps = Math.min(w, 24);
         for (int i = 0; i < steps; i++) {
             int sx = x0 + w * i / steps, ex = x0 + w * (i + 1) / steps;
@@ -85,10 +86,12 @@ public final class AbyssDraw {
         }
     }
 
-    /** Screen edges darkened towards {@code rgb} over {@code depth} pixels; strength 0..1. */
+    /** Screen edges darkened towards rgb over depth pixels; strength 0..1 */
     public static void vignette(GuiGraphics g, int w, int h, int rgb, int depth, float strength) {
         int a = (int) (200 * Math.max(0f, Math.min(1f, strength)));
-        if (a <= 0 || depth <= 0) return;
+        if (a <= 0 || depth <= 0) {
+            return;
+        }
         int solid = (a << 24) | (rgb & 0xFFFFFF), clear = rgb & 0xFFFFFF;
         g.fillGradient(0, 0, w, depth, solid, clear);
         g.fillGradient(0, h - depth, w, h, clear, solid);
@@ -96,7 +99,7 @@ public final class AbyssDraw {
         gradientH(g, w - depth, 0, w, h, clear, solid);
     }
 
-    /** Mixes two ARGB colours (t = 0 -> a, 1 -> b). */
+    /** Mixes two ARGB colours (t = 0 -> a, 1 -> b) */
     public static int mix(int a, int b, float t) {
         t = Math.max(0f, Math.min(1f, t));
         int aa = (a >>> 24) & 0xFF, ar = (a >> 16) & 0xFF, ag = (a >> 8) & 0xFF, ab = a & 0xFF;
@@ -105,33 +108,37 @@ public final class AbyssDraw {
                 | ((int) (ag + (bg - ag) * t) << 8) | (int) (ab + (bb - ab) * t);
     }
 
-    /** Section heading in the accent color, e.g. "BUTTONS". */
+    /** Section heading in the accent color, e.g. "BUTTONS" */
     public static void sectionTitle(GuiGraphics g, Font font, Component text, int x, int y) {
         g.drawString(font, text, x, y, AbyssTheme.TITLE, true);
     }
 
-    /** Text cut to maxWidth with "..." - keeps colors/styles (works on FormattedText, not String). */
+    /** Text cut to maxWidth with "..." - keeps colors/styles (works on FormattedText, not String) */
     public static FormattedCharSequence trimmed(Font font, Component text, int maxWidth) {
-        if (font.width(text) <= maxWidth) return text.getVisualOrderText();
-        FormattedText cut = font.substrByWidth(text, Math.max(0, maxWidth - font.width("…")));
-        return Language.getInstance().getVisualOrder(FormattedText.composite(cut, FormattedText.of("…")));
+        if (font.width(text) <= maxWidth) {
+            return text.getVisualOrderText();
+        }
+        FormattedText cut = font.substrByWidth(text, Math.max(0, maxWidth - font.width("\u2026")));
+        return Language.getInstance().getVisualOrder(FormattedText.composite(cut, FormattedText.of("\u2026")));
     }
 
-    //-----------------------------------------------------------------------------------
-
-    /** Copies w x h pixels from (u, v) of the texture to (x, y). */
+    /** Copies w x h pixels from (u, v) of the texture to (x, y) */
     private static void region(GuiGraphics g, ResourceLocation texture, int texW, int texH,
                                int u, int v, int w, int h, int x, int y) {
-        if (w <= 0 || h <= 0) return;
+        if (w <= 0 || h <= 0) {
+            return;
+        }
         RenderSystem.enableBlend();            // textures may have transparent parts
         RenderSystem.defaultBlendFunc();
         g.blit(texture, x, y, (float) u, (float) v, w, h, texW, texH);
     }
 
-    /** Repeats a (pieceW x pieceH) piece until it covers w x h. */
+    /** Repeats a (pieceW x pieceH) piece until it covers w x h */
     private static void tile(GuiGraphics g, ResourceLocation texture, int texW, int texH,
                              int u, int v, int pieceW, int pieceH, int x, int y, int w, int h) {
-        if (w <= 0 || h <= 0 || pieceW <= 0 || pieceH <= 0) return;
+        if (w <= 0 || h <= 0 || pieceW <= 0 || pieceH <= 0) {
+            return;
+        }
         for (int dy = 0; dy < h; dy += pieceH) {
             for (int dx = 0; dx < w; dx += pieceW) {
                 region(g, texture, texW, texH, u, v, Math.min(pieceW, w - dx), Math.min(pieceH, h - dy), x + dx, y + dy);

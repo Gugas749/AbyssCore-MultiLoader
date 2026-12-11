@@ -49,17 +49,18 @@ import com.gugas749.abysscore.network.weather.WeatherPanelHandlers;
 import com.gugas749.abysscore.network.weather.WeatherPanelPacket;
 
 public class PacketHandler {
-
-    public static final String PROTOCOL_VERSION = "11";  // 7: vfx, cinematic, sky, sky panel; 8: weather; 9: voices; 10: sky "Apply to", cinematic freeze; 11: menu player movement settings
+    public static final String PROTOCOL_VERSION = "11";  // bump when a packet changes
 
     public static final AbyssChannel CHANNEL =
             AbyssNetworking.createChannel(Constants.MOD_ID, PROTOCOL_VERSION, PacketHandler::register);
 
-    public static void init() {}
+
+
+    public static void init() {
+    }
 
     private static void register(AbyssPacketRegistrar r) {
-
-        // -- S2C --------------------------------------------------------------
+        // S2c
         r.s2c("vanish_state", VanishStateSyncPacket.class, VanishStateSyncPacket.CODEC,
                 () -> ACVanishHudHandler::handleSync);
         r.s2c("no_entry", NoEntryPacket.class, NoEntryPacket.CODEC,
@@ -73,7 +74,7 @@ public class PacketHandler {
         r.s2c("open_main_menu", OpenMainMenuPacket.class, OpenMainMenuPacket.CODEC,
                 () -> ClientPacketHandler::handleOpenMainMenu);
 
-        // -- C2S --------------------------------------------------------------
+        // C2s
         r.c2s("key_press", KeyPressPacket.class, KeyPressPacket.CODEC, KeyPressHandler::handle);
         r.c2s("submit_bulk_command", SubmitBulkCommandPacket.class, SubmitBulkCommandPacket.CODEC,
                 SubmitBulkCommandHandler::handle);
@@ -88,31 +89,31 @@ public class PacketHandler {
         r.c2s("request_region_screen", RequestRegionScreenPacket.class, RequestRegionScreenPacket.CODEC,
                 RegionScreenPacketHandlers::handleRequest);
 
-        // -- GUI API ----------------------------------------------------------
+        // Gui api
         r.s2c("permission_sync", PermissionSyncPacket.class, PermissionSyncPacket.CODEC,
                 () -> AbyssClientPermission::handle);
 
-        // -- Screen overlays (ABY-15) -----------------------------------------
+        // Screen overlays (ABY-15)
         r.s2c("screen_overlay", ScreenOverlayPacket.class, ScreenOverlayPacket.CODEC,
                 () -> AbyssOverlayRenderer::handle);
 
-        // -- Synced attachments (one API for both loaders now) ----------------
+        // Synced attachments (one API for both loaders now)
         r.s2c("sync_attachment", SyncAttachmentPacket.class, SyncAttachmentPacket.CODEC,
                 () -> SyncAttachmentClientHandler::handle);
 
-        // -- VFX, cinematics, sky (0.2.0) -------------------------------------
+        // VFX, cinematics, sky (0.2.0)
         r.s2c("vfx", VfxPacket.class, VfxPacket.CODEC, () -> AbyssVfxClient::handle);
         r.s2c("cinematic", CinematicPacket.class, CinematicPacket.CODEC, () -> AbyssCinematicsClient::handle);
         r.s2c("sky", SkyPacket.class, SkyPacket.CODEC, () -> AbyssSkyClient::handle);
         r.s2c("sky_panel", SkyPanelPacket.class, SkyPanelPacket.CODEC, () -> SkyPanelScreen::handle);
         r.c2s("sky_edit", SkyEditPacket.class, SkyEditPacket.CODEC, SkyPanelHandlers::handleEdit);
 
-        // -- Weather ----------------------------------------------------------
+        // Weather
         r.s2c("weather_sync", WeatherSyncPacket.class, WeatherSyncPacket.CODEC, () -> AbyssWeatherClient::handle);
         r.s2c("weather_panel", WeatherPanelPacket.class, WeatherPanelPacket.CODEC, () -> WeatherTab::handle);
         r.c2s("weather_edit", WeatherEditPacket.class, WeatherEditPacket.CODEC, WeatherPanelHandlers::handleEdit);
 
-        // -- Voices -----------------------------------------------------------
+        // Voices
         r.s2c("voice", VoicePacket.class, VoicePacket.CODEC, () -> AbyssVoicesClient::handle);
         r.c2s("voice_send", VoiceSendPacket.class, VoiceSendPacket.CODEC, VoiceSendPacket::handle);
     }

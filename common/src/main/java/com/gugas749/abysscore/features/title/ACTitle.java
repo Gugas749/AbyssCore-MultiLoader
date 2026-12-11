@@ -2,11 +2,7 @@ package com.gugas749.abysscore.features.title;
 
 import com.google.gson.JsonObject;
 
-/**
- * Represents a saved title configuration.
- */
 public class ACTitle {
-
     public String id;           // unique internal ID (UUID string)
     public String name;         // display name for the list
     public String titleText;    // main title text (supports color codes)
@@ -15,7 +11,10 @@ public class ACTitle {
     public int stay     = 70;   // ticks
     public int fadeOut  = 20;   // ticks
 
-    public ACTitle() {}
+
+
+    public ACTitle() {
+    }
 
     public ACTitle(String id, String name, String titleText, String subtitleText,
                    int fadeIn, int stay, int fadeOut) {

@@ -10,16 +10,14 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.function.Function;
 
-/**
- * Hides join / leave / death / advancement messages of vanished players (SILENT_MESSAGES).
- * Mixins push(player) the "subject" around the methods that send them; handleBroadcast()
- * then sends the message only to who can see them.
- */
+// Mixins push(player) around vanilla's senders, handleBroadcast() then filters the message
 public final class VanishMessages {
-
     private static final Deque<ServerPlayer> subjects = new ArrayDeque<>();
 
-    private VanishMessages() {}
+
+
+    private VanishMessages() {
+    }
 
     public static void push(ServerPlayer player) {
         subjects.push(player);
@@ -33,30 +31,42 @@ public final class VanishMessages {
         subjects.clear();
     }
 
-    /** HEAD of PlayerList.broadcastSystemMessage(Component, Function, boolean). True = cancel vanilla. */
+    /** HEAD of PlayerList.broadcastSystemMessage(Component, Function, boolean). True = cancel vanilla */
     public static boolean handleBroadcast(PlayerList list, Component consoleMessage,
                                           Function<ServerPlayer, Component> perPlayer, boolean bypassHiddenChat) {
         ServerPlayer who = subjects.peek();
-        if (!VanishManager.isActive(who, VanishOption.SILENT_MESSAGES)) return false;
+        if (!VanishManager.isActive(who, VanishOption.SILENT_MESSAGES)) {
+            return false;
+        }
 
         list.getServer().sendSystemMessage(withSuffix(consoleMessage));   // server log, like vanilla
         for (ServerPlayer viewer : list.getPlayers()) {
-            if (!VanishManager.canSee(viewer, who)) continue;
+            if (!VanishManager.canSee(viewer, who)) {
+                continue;
+            }
             Component message = perPlayer.apply(viewer);
-            if (message != null) viewer.sendSystemMessage(withSuffix(message), bypassHiddenChat);
+            if (message != null) {
+                viewer.sendSystemMessage(withSuffix(message), bypassHiddenChat);
+            }
         }
         return true;
     }
 
-    /** HEAD of broadcastSystemToTeam / broadcastSystemToAllExceptTeam. */
+    /** HEAD of broadcastSystemToTeam / broadcastSystemToAllExceptTeam */
     public static boolean handleTeamBroadcast(PlayerList list, Player who, Component message, boolean onlyTeam) {
-        if (!VanishManager.isActive(who, VanishOption.SILENT_MESSAGES)) return false;
+        if (!VanishManager.isActive(who, VanishOption.SILENT_MESSAGES)) {
+            return false;
+        }
 
         list.getServer().sendSystemMessage(withSuffix(message));
         for (ServerPlayer viewer : list.getPlayers()) {
-            if (viewer == who || !VanishManager.canSee(viewer, who)) continue;
+            if (viewer == who || !VanishManager.canSee(viewer, who)) {
+                continue;
+            }
             boolean sameTeam = who.getTeam() != null && viewer.getTeam() == who.getTeam();
-            if (sameTeam == onlyTeam) viewer.sendSystemMessage(withSuffix(message));
+            if (sameTeam == onlyTeam) {
+                viewer.sendSystemMessage(withSuffix(message));
+            }
         }
         return true;
     }

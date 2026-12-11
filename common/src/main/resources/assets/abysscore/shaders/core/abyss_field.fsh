@@ -1,8 +1,6 @@
 #version 150
 
-// "Field" material - energy membranes (domes, shells, orbs).
-// Vertex alpha already carries a fresnel rim from the CPU; this adds drifting cells,
-// rising scan-lines and a fine lattice so surfaces read as solid barriers.
+// Energy membranes; vertex alpha already carries a fresnel rim from the CPU
 
 uniform vec4 ColorModulator;
 uniform float GameTime;

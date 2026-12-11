@@ -1,7 +1,6 @@
 #version 150
 
-// Shared vertex stage for every AbyssCore VFX material.
-// Positions arrive camera-relative, so their length is the fog distance.
+// Positions arrive camera-relative, so their length is the fog distance
 
 in vec3 Position;
 in vec2 UV0;

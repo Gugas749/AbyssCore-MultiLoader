@@ -20,12 +20,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/**
- * Forge 1.20.1 implementation of the AbyssCore network API.
- * One SimpleChannel per AbyssChannel; packets are identified by registration index.
- */
+// Packets are numbered by registration order
 public class ForgeNetworkPlatform implements INetworkPlatform {
-
     @Override
     public AbyssChannel createChannel(String modId, String channelName, String version,
                                       Consumer<AbyssPacketRegistrar> register) {
@@ -40,7 +36,6 @@ public class ForgeNetworkPlatform implements INetworkPlatform {
     }
 
     private static final class Channel implements AbyssChannel, AbyssPacketRegistrar {
-
         private final SimpleChannel channel;
         private int nextId = 0;
 
@@ -51,10 +46,14 @@ public class ForgeNetworkPlatform implements INetworkPlatform {
         @Override
         public <T> void s2c(String name, Class<T> type, AbyssPacketCodec<T> codec,
                             Supplier<BiConsumer<T, AbyssPacketContext>> clientHandler) {
-            // Dedicated server: client handler classes don't exist, so use a do-nothing handler.
-            BiConsumer<T, AbyssPacketContext> handler = FMLEnvironment.dist == Dist.CLIENT
-                    ? clientHandler.get()
-                    : (pkt, ctx) -> {};
+            // Dedicated server: client handler classes don't exist, so use a do-nothing handler
+            BiConsumer<T, AbyssPacketContext> handler;
+            if (FMLEnvironment.dist == Dist.CLIENT) {
+                handler = clientHandler.get();
+            } else {
+                handler = (pkt, ctx) -> {
+                };
+            }
             register(type, codec, handler, NetworkDirection.PLAY_TO_CLIENT);
         }
 
@@ -78,8 +77,7 @@ public class ForgeNetworkPlatform implements INetworkPlatform {
                     .add();
         }
 
-        // -- Sending -----------------------------------------------------------
-
+        // Sending
         @Override
         public void sendToPlayer(ServerPlayer player, Object packet) {
             channel.send(PacketDistributor.PLAYER.with(() -> player), packet);

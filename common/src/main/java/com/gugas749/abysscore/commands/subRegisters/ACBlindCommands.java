@@ -1,6 +1,5 @@
 package com.gugas749.abysscore.commands.subRegisters;
 
-import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
 import com.gugas749.abysscore.features.blind.ACBlindManager;
@@ -13,7 +12,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 public class ACBlindCommands {
-
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("abysscore")
@@ -31,15 +29,14 @@ public class ACBlindCommands {
                     )
                 )
         );
-
-        Constants.LOG.info("[AbyssCore] Registered: /abysscore blind|unblind <player>");
     }
 
     private static int executeBlind(CommandContext<CommandSourceStack> ctx) {
         try {
             ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
             ACBlindManager.blind(target);
-            ctx.getSource().sendSuccess(() -> Component.translatable("message.abysscore.blind.enabled", target.getName().getString()),
+            ctx.getSource().sendSuccess(() -> Component.translatable("message.abysscore.blind.enabled",
+                target.getName().getString()),
                 true
             );
             target.sendSystemMessage(

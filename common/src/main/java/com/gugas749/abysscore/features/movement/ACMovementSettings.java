@@ -5,20 +5,16 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Abilities;
 
-/**
- * Per-player fly speed, walk speed and flight, set from the Players tab of /abysscore menu.
- * Speeds are percent of the vanilla default (100 = normal), clamped to MIN_PERCENT - MAX_PERCENT.
- * Everything lives in the player's own abilities / attributes, so it is saved with the player
- * and synced by onUpdateAbilities() - no storage of our own.
- */
 public final class ACMovementSettings {
-
     public static final float DEFAULT_FLY_SPEED  = 0.05f;   // vanilla Abilities.flyingSpeed
     public static final float DEFAULT_WALK_SPEED = 0.1f;    // vanilla Abilities.walkingSpeed / MOVEMENT_SPEED base
     public static final int MIN_PERCENT = 10;
     public static final int MAX_PERCENT = 1000;
 
-    private ACMovementSettings() {}
+
+
+    private ACMovementSettings() {
+    }
 
     public static int flySpeedPercent(ServerPlayer player) {
         return Math.round(player.getAbilities().getFlyingSpeed() / DEFAULT_FLY_SPEED * 100f);
@@ -33,25 +29,24 @@ public final class ACMovementSettings {
         player.onUpdateAbilities();
     }
 
-    /**
-     * Sets both the abilities walk speed (what the client's FOV maths divides by, and what
-     * Player.aiStep copies into the attribute on some versions) and the MOVEMENT_SPEED base
-     * (what actually moves the player). Setting only one of them either does nothing or
-     * zooms the FOV.
-     */
+    /** Sets both walkingSpeed and MOVEMENT_SPEED: only one does nothing or zooms the FOV */
     public static void setWalkSpeed(ServerPlayer player, int percent) {
         float speed = DEFAULT_WALK_SPEED * clamp(percent) / 100f;
         player.getAbilities().setWalkingSpeed(speed);
         AttributeInstance attribute = player.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (attribute != null) attribute.setBaseValue(speed);
+        if (attribute != null) {
+            attribute.setBaseValue(speed);
+        }
         player.onUpdateAbilities();
     }
 
-    /** Creative and spectator players always keep flight. Turning it off also stops them flying. */
+    /** Creative and spectator players always keep flight. Turning it off also stops them flying */
     public static void setMayFly(ServerPlayer player, boolean mayFly) {
         Abilities abilities = player.getAbilities();
         abilities.mayfly = mayFly || player.isCreative() || player.isSpectator();
-        if (!abilities.mayfly) abilities.flying = false;
+        if (!abilities.mayfly) {
+            abilities.flying = false;
+        }
         player.onUpdateAbilities();
     }
 

@@ -14,21 +14,23 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 
 public class AbyssHelpWebhook {
-
     private static final Logger LOGGER = LogManager.getLogger();
 
+
+
     public static void sendDCMessage(String playerName, String playerUUID, String reason) {
-        if (!AbysscoreServerConfig.isHelpWebhookEnabled()) return;
+        if (!AbysscoreServerConfig.isHelpWebhookEnabled()) {
+            return;
+        }
         String webhookUrl = AbysscoreServerConfig.getHelpWebhookUrl();
         if (webhookUrl.isBlank()) {
             LOGGER.warn("[Abysshelp] Discord webhook URL not configured, skipping log.");
             return;
         }
 
-        // Background thread so the HTTP call never freezes the server.
+        // Background thread so the HTTP call never freezes the server
         Thread thread = new Thread(() -> {
             try {
-                // Build JSON safely with Gson
                 JsonObject field1 = new JsonObject();
                 field1.addProperty("name", "Player");
                 field1.addProperty("value", "`" + playerName + "`");
@@ -45,7 +47,9 @@ public class AbyssHelpWebhook {
                 field3.addProperty("inline", false);
 
                 JsonArray fields = new JsonArray();
-                fields.add(field1); fields.add(field2); fields.add(field3);
+                fields.add(field1);
+                fields.add(field2);
+                fields.add(field3);
 
                 JsonObject footer = new JsonObject();
                 footer.addProperty("text", "AbyssCore");

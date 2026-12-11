@@ -8,10 +8,9 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
-/** /abyssgui - a CLIENT command that opens the GUI demo for staff. */
 public final class AbyssGuiDemoCommand {
-
-    private AbyssGuiDemoCommand() {}
+    private AbyssGuiDemoCommand() {
+    }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("abyssgui").executes(ctx -> {
@@ -19,7 +18,7 @@ public final class AbyssGuiDemoCommand {
                 ctx.getSource().sendFailure(Component.translatable("gui.abysscore.no_permission"));
                 return 0;
             }
-            // The chat screen closes after the command; tell() opens ours next frame.
+            // The chat screen closes after the command; tell() opens ours next frame
             Minecraft mc = Minecraft.getInstance();
             mc.tell(() -> mc.setScreen(new AbyssGuiDemoScreen()));
             return 1;

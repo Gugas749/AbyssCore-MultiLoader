@@ -17,9 +17,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Create a bulk command: a name, who may run it, and up to 10 commands. */
 public class BulkCommandScreen extends AbyssPanelScreen {
-
     private static final int MAX_COMMANDS = 10;
     private static final int VISIBLE_ROWS = 4;
     private static final int ROW = 24;
@@ -30,14 +28,25 @@ public class BulkCommandScreen extends AbyssPanelScreen {
     private final List<String> commands = new ArrayList<>(List.of(""));
     private int scroll = 0;
 
+
+
     public BulkCommandScreen(@Nullable Screen parent) {
         super(Component.literal("\u2630  BULK COMMAND"), parent);
     }
 
-    public BulkCommandScreen() { this(null); }
+    public BulkCommandScreen() {
+        this(null);
+    }
 
-    @Override protected int panelWidth()  { return 320; }
-    @Override protected int panelHeight() { return 250; }
+    @Override
+    protected int panelWidth() {
+        return 320;
+    }
+
+    @Override
+    protected int panelHeight() {
+        return 250;
+    }
 
     @Override
     protected void addTabs(List<AbyssTab> tabs) {
@@ -47,7 +56,10 @@ public class BulkCommandScreen extends AbyssPanelScreen {
     private class FormTab implements AbyssTab {
         private AbyssButton saveButton;
 
-        @Override public Component title() { return Component.literal("Bulk"); }
+        @Override
+        public Component title() {
+            return Component.literal("Bulk");
+        }
 
         @Override
         public void init(TabContext ctx) {
@@ -56,10 +68,13 @@ public class BulkCommandScreen extends AbyssPanelScreen {
             var nameField = ctx.add(new AbyssTextField(ctx.x, ctx.y + 10, w, Component.literal("Bulk command name...")));
             nameField.setMaxLength(64);
             nameField.setValue(name);
-            nameField.setResponder(v -> { name = v; updateSave(); });
+            nameField.setResponder(v -> {
+                name = v;
+                updateSave();
+            });
 
-            ctx.add(new AbyssButton(ctx.x, ctx.y + 38, w, Component.literal(permLevel == 0
-                    ? "Permission: Everyone" : "Permission: OP only"), b -> {
+            String permLabel = permLevel == 0 ? "Permission: Everyone" : "Permission: OP only";
+            ctx.add(new AbyssButton(ctx.x, ctx.y + 38, w, Component.literal(permLabel), b -> {
                 permLevel = permLevel == 0 ? 2 : 0;
                 ctx.rebuild();
             }));
@@ -73,7 +88,10 @@ public class BulkCommandScreen extends AbyssPanelScreen {
                 var field = ctx.add(new AbyssTextField(ctx.x, y, fieldW, Component.literal("/command " + (index + 1))));
                 field.setMaxLength(256);
                 field.setValue(commands.get(index));
-                field.setResponder(v -> { commands.set(index, v); updateSave(); });
+                field.setResponder(v -> {
+                    commands.set(index, v);
+                    updateSave();
+                });
 
                 AbyssButton remove = ctx.add(new AbyssButton(ctx.x + fieldW + 4, y, 20, Component.literal("\u00d7"),
                         AbyssButton.Style.DANGER, b -> {
@@ -86,10 +104,14 @@ public class BulkCommandScreen extends AbyssPanelScreen {
             if (commands.size() > VISIBLE_ROWS) {
                 int arrowsX = ctx.x + w - 20;
                 AbyssButton up = ctx.add(new AbyssButton(arrowsX, ctx.y + LIST_Y, 20, Component.literal("\u25B2"), b -> {
-                    scroll--; ctx.rebuild();
+                    scroll--;
+                    ctx.rebuild();
                 }));
                 AbyssButton down = ctx.add(new AbyssButton(arrowsX, ctx.y + LIST_Y + (VISIBLE_ROWS - 1) * ROW, 20,
-                        Component.literal("\u25BC"), b -> { scroll++; ctx.rebuild(); }));
+                        Component.literal("\u25BC"), b -> {
+                            scroll++;
+                            ctx.rebuild();
+                        }));
                 up.active = scroll > 0;
                 down.active = scroll < commands.size() - VISIBLE_ROWS;
             }
@@ -106,7 +128,7 @@ public class BulkCommandScreen extends AbyssPanelScreen {
             updateSave();
         }
 
-        /** Needs a name and at least one non-empty command. */
+        /** Needs a name and at least one non-empty command */
         private void updateSave() {
             if (saveButton != null) {
                 saveButton.active = !name.isBlank() && commands.stream().anyMatch(c -> !c.isBlank());

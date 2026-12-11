@@ -29,7 +29,6 @@ import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.living.LivingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -44,7 +43,6 @@ import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 public class NeoForgeEventListeners {
-
     private final ACGodCommands godCommands              = new ACGodCommands();
     private final ACBlockProtectionListener blockProtect = new ACBlockProtectionListener();
     private final ACVanishStateListener vanishState      = new ACVanishStateListener();
@@ -53,12 +51,16 @@ public class NeoForgeEventListeners {
     private final ACChatLockListener chatLock            = new ACChatLockListener();
     private final AbyssEffectHandler effectHandler       = new AbyssEffectHandler();
 
-    // -- Player tick ----------------------------------------------------------
+
+
+    // Player tick
 
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent.Post event) {
         Player p = event.getEntity();
-        if (!(p instanceof ServerPlayer player)) return;
+        if (!(p instanceof ServerPlayer player)) {
+            return;
+        }
 
         godCommands.onPlayerTick(player);
         blockProtect.onPlayerTick(player);
@@ -66,7 +68,9 @@ public class NeoForgeEventListeners {
         noEntry.onPlayerTick(player);
     }
 
-    // -- Server tick ----------------------------------------------------------
+
+
+    // Server tick
 
     @SubscribeEvent
     public void onServerTick(ServerTickEvent.Post event) {
@@ -75,7 +79,9 @@ public class NeoForgeEventListeners {
         AbyssWeather.onServerTick(event.getServer());
     }
 
-    // -- Entity tick ----------------------------------------------------------
+
+
+    // Entity tick
 
     @SubscribeEvent
     public void onEntityTick(EntityTickEvent.Post event) {
@@ -90,7 +96,9 @@ public class NeoForgeEventListeners {
         effectHandler.onEntityLeaveLevel(event.getEntity());
     }
 
-    // -- God mode - cancel incoming damage ------------------------------------
+
+
+    // God mode - cancel incoming damage
 
     @SubscribeEvent
     public void onIncomingDamage(LivingIncomingDamageEvent event) {
@@ -103,15 +111,23 @@ public class NeoForgeEventListeners {
     // Players watching a protecting cinematic don't get knocked back
     @SubscribeEvent
     public void onKnockBack(LivingKnockBackEvent event) {
-        if (AbyssCinematics.cancelKnockback(event.getEntity())) event.setCanceled(true);
+        if (AbyssCinematics.cancelKnockback(event.getEntity())) {
+            event.setCanceled(true);
+        }
     }
 
-    // -- Block protection -----------------------------------------------------
+
+
+    // Block protection
 
     @SubscribeEvent
     public void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (!(event.getPlayer() instanceof ServerPlayer player)) return;
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (!(event.getPlayer() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
         if (blockProtect.checkBlockChange(player, level, event.getPos())) {
             event.setCanceled(true);
         }
@@ -120,8 +136,12 @@ public class NeoForgeEventListeners {
     // no_build also blocks placing
     @SubscribeEvent
     public void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
         if (blockProtect.checkBlockChange(player, level, event.getPos())) {
             event.setCanceled(true);
         }
@@ -129,8 +149,12 @@ public class NeoForgeEventListeners {
 
     @SubscribeEvent
     public void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
         if (blockProtect.checkRightClickBlock(player, level, event.getPos())) {
             event.setCanceled(true);
         }
@@ -138,7 +162,9 @@ public class NeoForgeEventListeners {
 
     @SubscribeEvent
     public void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         if (blockProtect.checkEntityInteract(player)) {
             event.setCanceled(true);
         }
@@ -146,8 +172,12 @@ public class NeoForgeEventListeners {
 
     @SubscribeEvent
     public void onAttackEntity(AttackEntityEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!(event.getTarget() instanceof Player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!(event.getTarget() instanceof Player)) {
+            return;
+        }
         if (blockProtect.checkAttackPlayer(player)) {
             event.setCanceled(true);
         }
@@ -155,7 +185,9 @@ public class NeoForgeEventListeners {
 
     @SubscribeEvent
     public void onEntityTeleport(EntityTeleportEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         if (blockProtect.checkTeleport(player)) {
             event.setCanceled(true);
         }
@@ -163,7 +195,9 @@ public class NeoForgeEventListeners {
 
     @SubscribeEvent
     public void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         if (blockProtect.checkRightClickItem(player, event.getItemStack())) {
             event.setCanceled(true);
         }
@@ -171,7 +205,9 @@ public class NeoForgeEventListeners {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public void onMobSpawn(FinalizeSpawnEvent event) {
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
         BlockPos pos = event.getEntity().blockPosition();
         MobCategory category = event.getEntity().getType().getCategory();
         if (blockProtect.checkMobSpawn(level, pos, category)) {
@@ -179,8 +215,11 @@ public class NeoForgeEventListeners {
         }
     }
 
-    // -- Screen overlays bound to a damage type (AbyssScreenOverlay.bindDamageType) --
-    // Post = after armor / resistance, only if damage went through.
+
+
+    // Screen overlays bound to a damage type (AbyssScreenOverlay.bindDamageType)
+
+    // Post = after armor / resistance, only if damage went through
     @SubscribeEvent
     public void onDamage(LivingDamageEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player) {
@@ -188,12 +227,18 @@ public class NeoForgeEventListeners {
         }
     }
 
-    // -- Keep inventory -------------------------------------------------------
+
+
+    // Keep inventory
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onPlayerDeath(LivingDeathEvent event) {
-        if (event.isCanceled()) return;
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (event.isCanceled()) {
+            return;
+        }
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         keepInventory.onDeath(player);
     }
 
@@ -206,13 +251,19 @@ public class NeoForgeEventListeners {
 
     @SubscribeEvent
     public void onPlayerClone(PlayerEvent.Clone event) {
-        if (!(event.getEntity() instanceof ServerPlayer newPlayer)) return;
-        if (!(event.getOriginal() instanceof ServerPlayer original)) return;
+        if (!(event.getEntity() instanceof ServerPlayer newPlayer)) {
+            return;
+        }
+        if (!(event.getOriginal() instanceof ServerPlayer original)) {
+            return;
+        }
         keepInventory.onClone(newPlayer, original, event.isWasDeath());
         AbyssSyncedAttachment.onPlayerClone(original, newPlayer);   // corruption etc. survive death
     }
 
-    // -- Chat lock ------------------------------------------------------------
+
+
+    // Chat lock
 
     @SubscribeEvent
     public void onServerChat(ServerChatEvent event) {
@@ -224,18 +275,24 @@ public class NeoForgeEventListeners {
     @SubscribeEvent
     public void onCommand(CommandEvent event) {
         var source = event.getParseResults().getContext().getSource();
-        if (!(source.getEntity() instanceof ServerPlayer player)) return;
+        if (!(source.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         String command = event.getParseResults().getReader().getString();
         if (chatLock.onCommand(player, command)) {
             event.setCanceled(true);
         }
     }
 
-    // -- Player login / logout ------------------------------------------------
+
+
+    // Player login / logout
 
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         ACBlindManager.onPlayerJoin(player);
         AbyssPermissionHandler.onPlayerJoin(player);
         AbyssPermissionSync.onLogin(player);
@@ -247,14 +304,18 @@ public class NeoForgeEventListeners {
 
     @SubscribeEvent
     public void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         AbyssSyncedAttachment.onRespawn(player);
         AbyssSky.sync(player);
     }
 
     @SubscribeEvent
     public void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         AbyssSyncedAttachment.onChangeDimension(player);
         AbyssSky.sync(player);
     }

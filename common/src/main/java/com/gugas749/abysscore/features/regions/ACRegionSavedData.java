@@ -16,10 +16,11 @@ import java.util.Map;
 import java.util.Optional;
 
 public class ACRegionSavedData extends SavedData {
-
     private static final String DATA_NAME = Constants.MOD_ID + "_regions";
 
     private final Map<String, ACRegion> regions = new LinkedHashMap<>();
+
+
 
     public static ACRegionSavedData get(ServerLevel level) {
         return Services.PLATFORM.getSavedData(level, DATA_NAME, ACRegionSavedData::new, ACRegionSavedData::load);
@@ -37,7 +38,7 @@ public class ACRegionSavedData extends SavedData {
         return data;
     }
 
-    // save() differs between 1.20.1 and 1.21.1: both written, no @Override.
+    // save() differs between 1.20.1 and 1.21.1: both written, no @Override
 
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
         return save(tag);
@@ -54,17 +55,23 @@ public class ACRegionSavedData extends SavedData {
         return tag;
     }
 
-    // -- Region CRUD -----------------------------------------------------------
+
+
+    // Region CRUD
 
     public boolean addRegion(String name, String dimension, BlockPos first, BlockPos second) {
-        if (regions.containsKey(name)) return false;
+        if (regions.containsKey(name)) {
+            return false;
+        }
         regions.put(name, ACRegion.fromCorners(name, dimension, first, second));
         setDirty();
         return true;
     }
 
     public boolean removeRegion(String name) {
-        if (regions.remove(name) == null) return false;
+        if (regions.remove(name) == null) {
+            return false;
+        }
         setDirty();
         return true;
     }
@@ -73,12 +80,18 @@ public class ACRegionSavedData extends SavedData {
         return Optional.ofNullable(regions.get(name));
     }
 
-    // -- Tag management --------------------------------------------------------
+
+
+    // Tag management
 
     public boolean addTagToRegion(String regionName, String tag) {
         ACRegion region = regions.get(regionName);
-        if (region == null) return false;
-        if (region.hasTag(tag)) return false;
+        if (region == null) {
+            return false;
+        }
+        if (region.hasTag(tag)) {
+            return false;
+        }
 
         regions.put(regionName, region.withTag(tag));
         setDirty();
@@ -87,15 +100,21 @@ public class ACRegionSavedData extends SavedData {
 
     public boolean removeTagFromRegion(String regionName, String tag) {
         ACRegion region = regions.get(regionName);
-        if (region == null) return false;
-        if (!region.hasTag(tag)) return false;
+        if (region == null) {
+            return false;
+        }
+        if (!region.hasTag(tag)) {
+            return false;
+        }
 
         regions.put(regionName, region.withoutTag(tag));
         setDirty();
         return true;
     }
 
-    // -- Protection queries ----------------------------------------------------
+
+
+    // Protection queries
 
     public boolean isRestrictedAt(String dimension, BlockPos pos, String tag) {
         for (ACRegion region : regions.values()) {
@@ -106,21 +125,15 @@ public class ACRegionSavedData extends SavedData {
         return false;
     }
 
-    /** Legacy: true if the position is inside ANY region. */
-    public boolean isProtected(String dimension, BlockPos pos) {
-        for (ACRegion region : regions.values()) {
-            if (region.contains(dimension, pos)) return true;
-        }
-        return false;
-    }
-
     public Collection<ACRegion> regions() {
         return regions.values();
     }
 
     public boolean setEntryFilterTag(String regionName, String filterTag) {
         ACRegion region = regions.get(regionName);
-        if (region == null) return false;
+        if (region == null) {
+            return false;
+        }
         regions.put(regionName, region.withEntryFilterTag(filterTag != null ? filterTag : ""));
         setDirty();
         return true;

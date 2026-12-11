@@ -9,12 +9,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * NO_COLLISION.
- */
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityVanishMixin {
-
     @Inject(method = "isPushable", at = @At("HEAD"), cancellable = true)
     private void abysscore$notPushable(CallbackInfoReturnable<Boolean> cir) {
         if (VanishManager.isActive((LivingEntity) (Object) this, VanishOption.NO_COLLISION)) {

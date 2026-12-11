@@ -41,9 +41,7 @@ import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-/** Bridges Forge 1.20.1 events to the common listener classes. */
 public class ForgeEventListeners {
-
     private final ACGodCommands godCommands              = new ACGodCommands();
     private final ACBlockProtectionListener blockProtect = new ACBlockProtectionListener();
     private final ACVanishStateListener vanishState      = new ACVanishStateListener();
@@ -52,13 +50,21 @@ public class ForgeEventListeners {
     private final ACChatLockListener chatLock            = new ACChatLockListener();
     private final AbyssEffectHandler effectHandler       = new AbyssEffectHandler();
 
-    // -- Player tick ----------------------------------------------------------
+
+
+    // Player tick
 
     @SubscribeEvent
     public void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        if (!(event.player instanceof ServerPlayer player)) return;
-        if (player instanceof FakePlayer) return;
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+        if (!(event.player instanceof ServerPlayer player)) {
+            return;
+        }
+        if (player instanceof FakePlayer) {
+            return;
+        }
 
         godCommands.onPlayerTick(player);
         blockProtect.onPlayerTick(player);
@@ -66,17 +72,23 @@ public class ForgeEventListeners {
         noEntry.onPlayerTick(player);
     }
 
-    // -- Server tick ----------------------------------------------------------
+
+
+    // Server tick
 
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
         AbyssPermissionSync.onServerTick(event.getServer());
         AbyssCinematics.onServerTick(event.getServer());
         AbyssWeather.onServerTick(event.getServer());
     }
 
-    // -- Entity tick ----------------------------------------------------------
+
+
+    // Entity tick
 
     @SubscribeEvent
     public void onLivingTick(LivingEvent.LivingTickEvent event) {
@@ -89,7 +101,9 @@ public class ForgeEventListeners {
         effectHandler.onEntityLeaveLevel(event.getEntity());
     }
 
-    // -- God mode -------------------------------------------------------------
+
+
+    // God mode
 
     @SubscribeEvent
     public void onLivingAttack(LivingAttackEvent event) {
@@ -102,15 +116,23 @@ public class ForgeEventListeners {
     // Players watching a protecting cinematic don't get knocked back
     @SubscribeEvent
     public void onKnockBack(LivingKnockBackEvent event) {
-        if (AbyssCinematics.cancelKnockback(event.getEntity())) event.setCanceled(true);
+        if (AbyssCinematics.cancelKnockback(event.getEntity())) {
+            event.setCanceled(true);
+        }
     }
 
-    // -- Block protection -----------------------------------------------------
+
+
+    // Block protection
 
     @SubscribeEvent
     public void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (!(event.getPlayer() instanceof ServerPlayer player)) return;
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (!(event.getPlayer() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
         if (blockProtect.checkBlockChange(player, level, event.getPos())) {
             event.setCanceled(true);
         }
@@ -119,8 +141,12 @@ public class ForgeEventListeners {
     // no_build also blocks placing
     @SubscribeEvent
     public void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
         if (blockProtect.checkBlockChange(player, level, event.getPos())) {
             event.setCanceled(true);
         }
@@ -128,8 +154,12 @@ public class ForgeEventListeners {
 
     @SubscribeEvent
     public void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
         if (blockProtect.checkRightClickBlock(player, level, event.getPos())) {
             event.setCanceled(true);
         }
@@ -137,7 +167,9 @@ public class ForgeEventListeners {
 
     @SubscribeEvent
     public void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         if (blockProtect.checkEntityInteract(player)) {
             event.setCanceled(true);
         }
@@ -146,35 +178,45 @@ public class ForgeEventListeners {
     // Only cancel PvP
     @SubscribeEvent
     public void onAttackEntity(AttackEntityEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!(event.getTarget() instanceof Player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        if (!(event.getTarget() instanceof Player)) {
+            return;
+        }
         if (blockProtect.checkAttackPlayer(player)) {
             event.setCanceled(true);
         }
     }
 
-    // Catches ender pearls, chorus fruit, and other teleport sources.
+    // Catches ender pearls, chorus fruit, and other teleport sources
     @SubscribeEvent
     public void onEntityTeleport(EntityTeleportEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         if (blockProtect.checkTeleport(player)) {
             event.setCanceled(true);
         }
     }
 
-    // Blocks waystone item uses (warp_stone, warp_scroll, etc.) inside no_tp regions.
+    // Blocks waystone item uses (warp_stone, warp_scroll, etc.) inside no_tp regions
     @SubscribeEvent
     public void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         if (blockProtect.checkRightClickItem(player, event.getItemStack())) {
             event.setCanceled(true);
         }
     }
 
-    // Blocks mob spawning inside no_mobspawning_* regions.
+    // Blocks mob spawning inside no_mobspawning_* regions
     @SubscribeEvent(priority = EventPriority.HIGH)
     public void onMobSpawn(MobSpawnEvent.FinalizeSpawn event) {
-        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
         BlockPos pos = BlockPos.containing(event.getX(), event.getY(), event.getZ());
         MobCategory category = event.getEntity().getType().getCategory();
         if (blockProtect.checkMobSpawn(level, pos, category)) {
@@ -182,8 +224,11 @@ public class ForgeEventListeners {
         }
     }
 
-    // -- Screen overlays bound to a damage type (AbyssScreenOverlay.bindDamageType) --
-    // LOWEST priority so other mods have changed / cancelled it already.
+
+
+    // Screen overlays bound to a damage type (AbyssScreenOverlay.bindDamageType)
+
+    // LOWEST priority so other mods have changed / cancelled it already
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onDamage(LivingDamageEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
@@ -191,13 +236,20 @@ public class ForgeEventListeners {
         }
     }
 
-    // -- Keep inventory -------------------------------------------------------
-    // LOWEST priority so mods that cancel death (PlayerRevive) run first.
+
+
+    // Keep inventory
+
+    // LOWEST priority so mods that cancel death (PlayerRevive) run first
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onPlayerDeath(LivingDeathEvent event) {
-        if (event.isCanceled()) return;
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (event.isCanceled()) {
+            return;
+        }
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         keepInventory.onDeath(player);
     }
 
@@ -210,13 +262,19 @@ public class ForgeEventListeners {
 
     @SubscribeEvent
     public void onPlayerClone(PlayerEvent.Clone event) {
-        if (!(event.getEntity() instanceof ServerPlayer newPlayer)) return;
-        if (!(event.getOriginal() instanceof ServerPlayer original)) return;
+        if (!(event.getEntity() instanceof ServerPlayer newPlayer)) {
+            return;
+        }
+        if (!(event.getOriginal() instanceof ServerPlayer original)) {
+            return;
+        }
         keepInventory.onClone(newPlayer, original, event.isWasDeath());
         AbyssSyncedAttachment.onPlayerClone(original, newPlayer);   // corruption etc. survive death
     }
 
-    // -- Chat lock ------------------------------------------------------------
+
+
+    // Chat lock
 
     @SubscribeEvent
     public void onServerChat(ServerChatEvent event) {
@@ -228,19 +286,26 @@ public class ForgeEventListeners {
     @SubscribeEvent
     public void onCommand(CommandEvent event) {
         var source = event.getParseResults().getContext().getSource();
-        if (!(source.getEntity() instanceof ServerPlayer player)) return;
+        if (!(source.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         String command = event.getParseResults().getReader().getString();
         if (chatLock.onCommand(player, command)) {
             event.setCanceled(true);
         }
     }
 
-    // -- Player login / logout ------------------------------------------------
-    // AbyssPermissionHandler.onPlayerJoin must run BEFORE AbyssPermissionSync.onLogin.
+
+
+    // Player login / logout
+
+    // AbyssPermissionHandler.onPlayerJoin must run BEFORE AbyssPermissionSync.onLogin
 
     @SubscribeEvent
     public void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         ACBlindManager.onPlayerJoin(player);
         AbyssPermissionHandler.onPlayerJoin(player);
         AbyssPermissionSync.onLogin(player);
@@ -252,14 +317,18 @@ public class ForgeEventListeners {
 
     @SubscribeEvent
     public void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         AbyssSyncedAttachment.onRespawn(player);
         AbyssSky.sync(player);
     }
 
     @SubscribeEvent
     public void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
         AbyssSyncedAttachment.onChangeDimension(player);
         AbyssSky.sync(player);
     }

@@ -7,7 +7,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class HudLayoutMathTest {
-
     @Test
     void scaleIsClampedAndSnappedToTheStep() {
         assertEquals(1.05f, HudLayoutMath.snapToStep(1.07f, 0.5f, 2f, 0.05f), 1e-5);

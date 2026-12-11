@@ -1,6 +1,5 @@
 package com.gugas749.abysscore.commands.subRegisters;
 
-import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
 import com.mojang.brigadier.CommandDispatcher;
@@ -42,8 +41,6 @@ public class ACPermissionCommands {
                                 )
                         )
         );
-
-        Constants.LOG.info("[AbyssCore] Registered: /abysscore permissions");
     }
 
     private static int executeGrant(CommandContext<CommandSourceStack> ctx){
@@ -61,7 +58,8 @@ public class ACPermissionCommands {
             }
 
             AbyssPermissionHandler.grant(player.getUUID(), level);
-            source.sendSuccess(() -> Component.translatable("message.abysscore.permission.grant", StringArgumentType.getString(ctx, "level"), player.getName()), true);
+            source.sendSuccess(() -> Component.translatable("message.abysscore.permission.grant",
+                    StringArgumentType.getString(ctx, "level"), player.getName()), true);
             return 1;
         } catch (Exception e) {
             source.sendFailure(Component.translatable("message.abysscore.god.player_not_found"));

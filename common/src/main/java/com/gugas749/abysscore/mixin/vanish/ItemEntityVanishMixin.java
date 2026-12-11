@@ -9,10 +9,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** NO_PICKUP: playerTouch() is where an item on the ground goes into the touching player's inventory. */
 @Mixin(ItemEntity.class)
 public abstract class ItemEntityVanishMixin {
-
     @Inject(method = "playerTouch", at = @At("HEAD"), cancellable = true)
     private void abysscore$noPickup(Player player, CallbackInfo ci) {
         if (VanishManager.isActive(player, VanishOption.NO_PICKUP)) {

@@ -9,9 +9,7 @@ import com.gugas749.abysscore.network.menu.packets.OpenMainMenuPacket;
 import com.gugas749.abysscore.network.region.OpenRegionScreenPacket;
 import net.minecraft.client.Minecraft;
 
-/** CLIENT-side handlers for S2C packets that open screens. */
 public class ClientPacketHandler {
-
     public static void handleOpenDimenCreate(OpenDimenCreateScreenPacket pkt, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> Minecraft.getInstance().setScreen(new DimenCreateScreen()));
     }

@@ -9,16 +9,10 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 
-/**
- * A line of text as a widget - so it can go into a layout next to buttons.
- * Too long for its width -> cut with "...". Not clickable.
- *
- *   AbyssLabel status = ctx.add(new AbyssLabel(0, 0, 150, Component.literal("Ready")));
- *   status.setText(Component.literal("Saved!"));
- */
 public class AbyssLabel extends AbstractWidget {
-
-    public enum Align { LEFT, CENTER, RIGHT }
+    public enum Align {
+        LEFT, CENTER, RIGHT
+    }
 
     private Component text;
     private int color = AbyssTheme.TEXT;
@@ -30,9 +24,21 @@ public class AbyssLabel extends AbstractWidget {
         this.active = false;   // display only
     }
 
-    public AbyssLabel setText(Component text) { this.text = text; setMessage(text); return this; }
-    public AbyssLabel color(int argb) { this.color = argb; return this; }
-    public AbyssLabel align(Align align) { this.align = align; return this; }
+    public AbyssLabel setText(Component text) {
+        this.text = text;
+        setMessage(text);
+        return this;
+    }
+
+    public AbyssLabel color(int argb) {
+        this.color = argb;
+        return this;
+    }
+
+    public AbyssLabel align(Align align) {
+        this.align = align;
+        return this;
+    }
 
     @Override
     protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {

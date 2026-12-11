@@ -5,9 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.network.NetworkEvent;
 
-/** Wraps Forge 1.20.1's NetworkEvent.Context as AbyssPacketContext. */
 public record ForgePacketContext(NetworkEvent.Context ctx) implements AbyssPacketContext {
-
     @Override
     public void enqueueWork(Runnable runnable) {
         ctx.enqueueWork(runnable);
@@ -21,7 +19,7 @@ public record ForgePacketContext(NetworkEvent.Context ctx) implements AbyssPacke
         return ClientSide.localPlayer();
     }
 
-    /** Separate class so Minecraft (client-only) is only loaded on the client. */
+    // Separate class so Minecraft (client-only) only loads on the client
     private static final class ClientSide {
         static Player localPlayer() {
             return Minecraft.getInstance().player;

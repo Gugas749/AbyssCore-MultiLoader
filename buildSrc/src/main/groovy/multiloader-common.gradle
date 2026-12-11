@@ -58,29 +58,24 @@ repositories {
 }
 
 dependencies {
-    // Simple Voice Chat API, for the vanish compat (features/vanish/compat/VanishVoiceChatPlugin).
-    // compileOnly = we compile against it but don't ship it: AbyssCore still runs without the mod.
-    // Here (and not in common/build.gradle) because each loader recompiles the common sources too.
+    // For the vanish compat; not shipped, the mod is optional
+    // Not in common/build.gradle because each loader recompiles the common sources
     compileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
 }
 
-// The javadoc jar is an optional extra (nobody needs it to play). Javadoc is very strict:
-// a comment like "/abysscore vanish toggle <players>" is read as a broken HTML tag and FAILS
-// the whole build. Turn its checks off and never let it fail the build.
+// Javadoc reads "<players>" in a comment as broken HTML and would fail the build
 tasks.withType(Javadoc).configureEach {
     failOnError = false
     options.addStringOption('Xdoclint:none', '-quiet')
     options.encoding = 'UTF-8'
 }
 
-// The source files are saved as UTF-8, but without this javac reads them with the
-// computer's default encoding (Windows-1252 here): a color code sign inside a string got an extra junk char in front and
-// players saw a stray "A" with a hat before every color code.
+// Otherwise javac uses the computer's default encoding and breaks non-ASCII strings
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-// Declare capabilities on the outgoing configurations.
+// Declare capabilities on the outgoing configurations
 // Read more about capabilities here: https://docs.gradle.org/current/userguide/component_capabilities.html#sec:declaring-additional-capabilities-for-a-local-component
 ['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements'].each { variant ->
     configurations."$variant".outgoing {
@@ -117,7 +112,7 @@ jar {
 
 processResources {
     var expandProps = ['version'                        : version,
-                       'group'                          : project.group, //Else we target the task's group.
+                       'group'                          : project.group, // else it targets the task's group
                        'minecraft_version'              : minecraft_version,
                        'minecraft_version_range'        : minecraft_version_range,
                        'fabric_version'                 : fabric_version,

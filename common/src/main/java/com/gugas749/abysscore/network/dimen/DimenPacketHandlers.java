@@ -12,11 +12,15 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.Random;
 
 public class DimenPacketHandlers {
-
     public static void handleCreate(SubmitDimenCreatePacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
-            if (!(ctx.player() instanceof ServerPlayer player)) return;
-            if (!AbyssPermissionHandler.require(player, AbyssPermissionLevel.ADMIN)) return;   // same as /abysscore dimen
+            if (!(ctx.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            if (!AbyssPermissionHandler.require(player, AbyssPermissionLevel.ADMIN)) {
+                // same as /abysscore dimen
+                return;
+            }
 
             String name = packet.name().trim().toLowerCase().replaceAll("[^a-z0-9_]", "_");
             if (name.isEmpty()) {
@@ -30,7 +34,7 @@ public class DimenPacketHandlers {
                 return;
             }
 
-            // Use a random seed if the user left it at 0
+            // Seed 0 = random
             long seed = packet.seed() == 0 ? new Random().nextLong() : packet.seed();
 
             String displayName = packet.displayName().isBlank() ? name : packet.displayName().trim();

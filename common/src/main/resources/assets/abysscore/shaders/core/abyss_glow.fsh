@@ -1,6 +1,6 @@
 #version 150
 
-// "Glow" material: plain vertex colour, drawn additively (rgb is light added to the scene, alpha the fade).
+// Additive: rgb is light added to the scene, alpha is the fade
 
 uniform vec4 ColorModulator;
 uniform float FogStart;

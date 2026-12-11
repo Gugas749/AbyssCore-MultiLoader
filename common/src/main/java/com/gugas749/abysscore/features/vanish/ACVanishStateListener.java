@@ -2,9 +2,7 @@ package com.gugas749.abysscore.features.vanish;
 
 import net.minecraft.server.level.ServerPlayer;
 
-/** Vanish events, called by the loader listeners. */
 public class ACVanishStateListener {
-
     public void onPlayerJoin(ServerPlayer player) {
         VanishManager.onJoin(player);
     }
@@ -19,12 +17,12 @@ public class ACVanishStateListener {
         VanishManager.onTick(player);
     }
 
-    /** Returns true if the chat message must be cancelled (BLOCK_CHAT option). */
+    /** True = cancel the message (BLOCK_CHAT) */
     public boolean onChat(ServerPlayer player) {
         return VanishManager.onChat(player);
     }
 
-    /** Kept for old callers. */
+    /** Kept for old callers */
     public static boolean isVanished(ServerPlayer player) {
         return VanishManager.isVanished(player);
     }

@@ -7,12 +7,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 
-/** CLIENT: renders the vanish HUD warning and handles VanishStateSyncPacket. */
 public class ACVanishHudHandler {
-
     private static boolean isVanished = false;
     private static boolean showHud = true;     // the player's HUD_WARNING option
     private static long vanishedSince = 0;
+
+
 
     public static void handleSync(VanishStateSyncPacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
@@ -25,11 +25,17 @@ public class ACVanishHudHandler {
         });
     }
 
-    /** Called by the loader on RenderGuiEvent.Post. */
+    /** Loader hook: RenderGuiEvent.Post */
     public void render(GuiGraphics graphics, Minecraft mc) {
-        if (!isVanished || !showHud) return;
-        if (mc.player == null || mc.options.hideGui) return;
-        if (mc.screen != null || AbyssCinematicsClient.hudHidden()) return;
+        if (!isVanished || !showHud) {
+            return;
+        }
+        if (mc.player == null || mc.options.hideGui) {
+            return;
+        }
+        if (mc.screen != null || AbyssCinematicsClient.hudHidden()) {
+            return;
+        }
 
         int screenWidth  = mc.getWindow().getGuiScaledWidth();
         int screenHeight = mc.getWindow().getGuiScaledHeight();
@@ -57,5 +63,7 @@ public class ACVanishHudHandler {
         graphics.drawString(mc.font, text, x, y, color, false);
     }
 
-    public static boolean isVanished() { return isVanished; }
+    public static boolean isVanished() {
+        return isVanished;
+    }
 }

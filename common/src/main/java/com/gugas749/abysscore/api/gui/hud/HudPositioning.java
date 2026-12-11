@@ -1,15 +1,15 @@
 package com.gugas749.abysscore.api.gui.hud;
 
-/** How a {@link HudPlacement}'s anchor + offset become a box on screen. */
 public enum HudPositioning {
-
-    /** The element's box lines up with the anchor. Good default for new HUDs. */
+    /** The element's box lines up with the anchor. Good default for new HUDs */
     ALIGNED,
 
-    /** The element's drawing origin sits at the anchor point plus the offset. */
+    /** The element's drawing origin sits at the anchor point plus the offset */
     ORIGIN;
 
-    /** Scaled width/height of an element: whole pixels for ALIGNED, exact for ORIGIN. */
+
+
+    /** Scaled width/height of an element: whole pixels for ALIGNED, exact for ORIGIN */
     public float scaledWidth(HudBounds bounds, float scale) {
         float w = bounds.width() * scale;
         return this == ALIGNED ? (float) Math.ceil(w) : w;
@@ -20,13 +20,12 @@ public enum HudPositioning {
         return this == ALIGNED ? (float) Math.ceil(h) : h;
     }
 
-    /**
-     * The box of an anchored element on a screen of sw x sh GUI pixels.
-     * @throws IllegalArgumentException if the placement is AUTO
-     */
+    /** Box of an anchored element on a sw x sh screen. Throws if the placement is AUTO */
     public HudBox place(HudPlacement placement, HudBounds bounds, float scale, int sw, int sh) {
         HudAnchor anchor = placement.anchor();
-        if (anchor == null) throw new IllegalArgumentException("AUTO placements are placed by their element");
+        if (anchor == null) {
+            throw new IllegalArgumentException("AUTO placements are placed by their element");
+        }
         float w = scaledWidth(bounds, scale), h = scaledHeight(bounds, scale);
         if (this == ALIGNED) {
             int x = Math.round(anchor.fx * (sw - w)) + placement.offsetX();
@@ -38,7 +37,7 @@ public enum HudPositioning {
         return new HudBox(ox + bounds.x0() * scale, oy + bounds.y0() * scale, w, h);
     }
 
-    /** The placement that puts the box top-left at (boxX, boxY), from the nearest anchor. */
+    /** The placement that puts the box top-left at (boxX, boxY), from the nearest anchor */
     public HudPlacement moveTo(HudPlacement placement, HudBounds bounds, float scale, float boxX, float boxY, int sw, int sh) {
         float w = scaledWidth(bounds, scale), h = scaledHeight(bounds, scale);
         if (this == ALIGNED) {

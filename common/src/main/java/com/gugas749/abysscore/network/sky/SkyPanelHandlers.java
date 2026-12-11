@@ -15,10 +15,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** SERVER. Opens the sky panel and runs its buttons (ADMIN only). */
 public final class SkyPanelHandlers {
-
-    private SkyPanelHandlers() {}
+    private SkyPanelHandlers() {
+    }
 
     public static void open(ServerPlayer player) {
         AbyssNetwork.sendToPlayer(player, data(player, true));
@@ -36,8 +35,12 @@ public final class SkyPanelHandlers {
 
     public static void handleEdit(SkyEditPacket pkt, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
-            if (!(ctx.player() instanceof ServerPlayer player)) return;
-            if (!AbyssPermissionHandler.require(player, AbyssPermissionLevel.ADMIN)) return;
+            if (!(ctx.player() instanceof ServerPlayer player)) {
+                return;
+            }
+            if (!AbyssPermissionHandler.require(player, AbyssPermissionLevel.ADMIN)) {
+                return;
+            }
             if (pkt.action() == SkyEditPacket.Action.OPEN) {
                 open(player);
                 return;
@@ -47,13 +50,19 @@ public final class SkyPanelHandlers {
             String arg = pkt.arg();
             switch (pkt.action()) {
                 case APPLY_SELF:
-                    if (spec != null) AbyssSky.set(player, spec, 0);
+                    if (spec != null) {
+                        AbyssSky.set(player, spec, 0);
+                    }
                     break;
                 case APPLY_ALL:
-                    if (spec != null && server != null) AbyssSky.set(server.getPlayerList().getPlayers(), spec, 0);
+                    if (spec != null && server != null) {
+                        AbyssSky.set(server.getPlayerList().getPlayers(), spec, 0);
+                    }
                     break;
                 case SET_DIMENSION:
-                    if (spec != null) AbyssSky.setDimension(server, dimension(player, arg), spec);
+                    if (spec != null) {
+                        AbyssSky.setDimension(server, dimension(player, arg), spec);
+                    }
                     break;
                 case CLEAR_SELF:
                     AbyssSky.clear(player);
@@ -62,7 +71,8 @@ public final class SkyPanelHandlers {
                     ServerPlayer target = online(server, player, arg);
                     if (target != null && spec != null) {
                         AbyssSky.set(target, spec, 0);
-                        player.sendSystemMessage(Component.translatable("message.abysscore.sky.applied_to", target.getGameProfile().getName()));
+                        player.sendSystemMessage(Component.translatable("message.abysscore.sky.applied_to",
+                                target.getGameProfile().getName()));
                     }
                     break;
                 }
@@ -70,12 +80,17 @@ public final class SkyPanelHandlers {
                     ServerPlayer target = online(server, player, arg);
                     if (target != null) {
                         AbyssSky.clear(target);
-                        player.sendSystemMessage(Component.translatable("message.abysscore.sky.cleared_for", target.getGameProfile().getName()));
+                        player.sendSystemMessage(Component.translatable("message.abysscore.sky.cleared_for",
+                                target.getGameProfile().getName()));
                     }
                     break;
                 }
                 case CLEAR_ALL:
-                    if (server != null) for (ServerPlayer p : server.getPlayerList().getPlayers()) AbyssSky.clear(p);
+                    if (server != null) {
+                        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+                            AbyssSky.clear(p);
+                        }
+                    }
                     break;
                 case CLEAR_DIMENSION:
                     AbyssSky.clearDimension(server, dimension(player, arg));
@@ -95,10 +110,15 @@ public final class SkyPanelHandlers {
         });
     }
 
-    /** The online player called {@code name}, or null (and tells {@code admin} so). */
+    /** The online player called name, or null (and tells admin so) */
     private static ServerPlayer online(MinecraftServer server, ServerPlayer admin, String name) {
-        ServerPlayer target = server == null || name == null || name.isEmpty() ? null : server.getPlayerList().getPlayerByName(name);
-        if (target == null) admin.sendSystemMessage(Component.translatable("message.abysscore.sky.no_player", name));
+        ServerPlayer target = null;
+        if (server != null && name != null && !name.isEmpty()) {
+            target = server.getPlayerList().getPlayerByName(name);
+        }
+        if (target == null) {
+            admin.sendSystemMessage(Component.translatable("message.abysscore.sky.no_player", name));
+        }
         return target;
     }
 

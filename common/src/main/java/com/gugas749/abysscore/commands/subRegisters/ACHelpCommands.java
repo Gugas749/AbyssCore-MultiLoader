@@ -1,6 +1,5 @@
 package com.gugas749.abysscore.commands.subRegisters;
 
-import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.features.help.ACHelpManager;
 import com.gugas749.abysscore.network.AbyssHelpWebhook;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
@@ -17,10 +16,8 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.UUID;
 
 public class ACHelpCommands {
-
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-
-        // -- /abysshelp --------------------------------------------------------
+        // /abysshelp
         dispatcher.register(
             Commands.literal("abysshelp")
 
@@ -38,7 +35,7 @@ public class ACHelpCommands {
                 )
         );
 
-        // -- /abysscore helpaccept <player> ------------------------------------
+        // /abysscore helpaccept <player>
         dispatcher.register(
                 Commands.literal("abysscore")
                         .requires(source -> AbyssPermissionHandler.sourceHas(source, AbyssPermissionLevel.MODERATOR))
@@ -54,11 +51,11 @@ public class ACHelpCommands {
                                 )
                         )
         );
-
-        Constants.LOG.info("[AbyssCore] Registered: /abysshelp and /abysscore helpaccept");
     }
 
-    // -- /abysshelp <reason> ---------------------------------------------------
+
+
+    // /abysshelp <reason>
 
     private static int executeHelp(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -94,7 +91,9 @@ public class ACHelpCommands {
         return submitted ? 1 : 0;
     }
 
-    // -- /abysshelp cancel ----------------------------------------------------
+
+
+    // /abysshelp cancel
 
     private static int executeCancel(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -117,7 +116,9 @@ public class ACHelpCommands {
         return cancelled ? 1 : 0;
     }
 
-    // -- /abysshelp list -------------------------------------------------------
+
+
+    // /abysshelp list
 
     private static int executeList(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -137,14 +138,16 @@ public class ACHelpCommands {
         );
 
         all.forEach(req -> source.sendSuccess(
-            () -> Component.literal("  §e" + req.playerName + "§7: §f" + req.reason),
+            () -> Component.literal("  \u00a7e" + req.playerName + "\u00a77: \u00a7f" + req.reason),
             false
         ));
 
         return all.size();
     }
 
-    // -- /abysscore helpaccept <player> ----------------------------------------
+
+
+    // /abysscore helpaccept <player>
 
     private static int executeAccept(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();

@@ -31,15 +31,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Sky panel (/abysscore sky panel, ADMIN): edit sky colours and settings with a live preview, apply them to
- * yourself / one player ("Apply to...") / everyone / the dimension, and manage presets and dimension skies.
- */
 public class SkyPanelScreen extends AbyssPanelScreen {
-
     private static final int SKY = 0, FOG = 1, CLOUDS = 2;
 
-    /** Editor state survives closing the panel while the game runs. */
+    /** Editor state survives closing the panel while the game runs */
     private static AbyssSkySpec edit = AbyssSkySpec.tint(0x9B6BFF, 0.85f);
     private static int target = SKY;
     private static boolean previewOn = true;
@@ -48,8 +43,10 @@ public class SkyPanelScreen extends AbyssPanelScreen {
             new LinkedHashMap<>(), new LinkedHashMap<>(), List.of());
 
     private TabContext current;
-    /** Where the next panel opened by the server goes back to (set by {@link #openFrom}). */
+    /** Where the next panel opened by the server goes back to (set by openFrom) */
     private static Screen pendingParent;
+
+
 
     public SkyPanelScreen() {
         this(null);
@@ -59,13 +56,15 @@ public class SkyPanelScreen extends AbyssPanelScreen {
         super(Component.translatable("gui.abysscore.sky.title"), parent);
     }
 
-    /** Asks the server for the panel; closing it comes back to {@code parent}. */
+    /** Asks the server for the panel; closing it comes back to parent */
     public static void openFrom(Screen parent) {
         pendingParent = parent;
         send(SkyEditPacket.Action.OPEN, null, "");
     }
 
-    // -- Packet ---------------------------------------------------------------
+
+
+    // Packet
 
     public static void handle(SkyPanelPacket packet, AbyssPacketContext ctx) {
         ctx.enqueueWork(() -> {
@@ -74,8 +73,9 @@ public class SkyPanelScreen extends AbyssPanelScreen {
             if (packet.open()) {
                 mc.setScreen(new SkyPanelScreen(pendingParent));
                 pendingParent = null;
+            } else if (mc.screen instanceof SkyPanelScreen s && s.current != null) {
+                s.current.rebuild();
             }
-            else if (mc.screen instanceof SkyPanelScreen s && s.current != null) s.current.rebuild();
         });
     }
 
@@ -83,7 +83,9 @@ public class SkyPanelScreen extends AbyssPanelScreen {
         AbyssNetwork.sendToServer(new SkyEditPacket(action, spec, arg));
     }
 
-    // -- Screen ---------------------------------------------------------------
+
+
+    // Screen
 
     @Override
     protected void addTabs(List<AbyssTab> tabs) {
@@ -92,12 +94,26 @@ public class SkyPanelScreen extends AbyssPanelScreen {
         tabs.add(new ActiveTab());
     }
 
-    @Override protected int panelWidth()  { return 372; }
-    @Override protected int panelHeight() { return 262; }
-    @Override protected AbyssPermissionLevel requiredLevel() { return AbyssPermissionLevel.ADMIN; }
+    @Override
+    protected int panelWidth() {
+        return 372;
+    }
 
-    /** Light dim so the previewed sky shows around the panel. */
-    @Override protected int backgroundDim() { return previewOn ? 0x28000000 : 0x90000000; }
+    @Override
+    protected int panelHeight() {
+        return 262;
+    }
+
+    @Override
+    protected AbyssPermissionLevel requiredLevel() {
+        return AbyssPermissionLevel.ADMIN;
+    }
+
+    /** Light dim so the previewed sky shows around the panel */
+    @Override
+    protected int backgroundDim() {
+        return previewOn ? 0x28000000 : 0x90000000;
+    }
 
     @Override
     protected void init() {
@@ -120,7 +136,9 @@ public class SkyPanelScreen extends AbyssPanelScreen {
         updatePreview();
     }
 
-    // -- Helpers --------------------------------------------------------------
+
+
+    // Helpers
 
     private static int targetColor() {
         switch (target) {
@@ -130,30 +148,40 @@ public class SkyPanelScreen extends AbyssPanelScreen {
         }
     }
 
-    /** The colour actually used for the target (AUTO resolves to the sky colour). */
+    /** The colour actually used for the target (AUTO resolves to the sky colour) */
     private static int resolved(int which) {
-        int c = which == FOG ? edit.fog() : which == CLOUDS ? edit.clouds() : edit.sky();
+        int c = edit.sky();
+        if (which == FOG) {
+            c = edit.fog();
+        } else if (which == CLOUDS) {
+            c = edit.clouds();
+        }
         return c == AbyssSkySpec.AUTO ? edit.sky() : c;
     }
 
     private static void setTargetColor(int rgb) {
         switch (target) {
-            case FOG:    setEdit(edit.withFog(rgb)); break;
-            case CLOUDS: setEdit(edit.withClouds(rgb)); break;
-            default:     setEdit(edit.withSky(rgb)); break;
+            case FOG:
+                setEdit(edit.withFog(rgb));
+                break;
+            case CLOUDS:
+                setEdit(edit.withClouds(rgb));
+                break;
+            default:
+                setEdit(edit.withSky(rgb));
+                break;
         }
     }
 
-    private static int channel(int rgb, int shift) { return (rgb >> shift) & 0xFF; }
+    private static int channel(int rgb, int shift) {
+        return (rgb >> shift) & 0xFF;
+    }
 
     private static Component tr(String key, Object... args) {
         return Component.translatable("gui.abysscore.sky." + key, args);
     }
 
-    /**
-     * "Apply to..." / "Clear for...": pick an online player, then send {@code action} with their name. The player
-     * under the crosshair (if any) starts selected.
-     */
+    /** Picks an online player and sends the action with their name */
     private static void pickPlayer(TabContext ctx, String key, SkyEditPacket.Action action, AbyssSkySpec spec) {
         String looking = Minecraft.getInstance().crosshairPickEntity instanceof Player p ? p.getGameProfile().getName() : null;
         ctx.open(AbyssDialog.choose(ctx.screen(), tr(key), tr("pick_player"), data.players(), looking,
@@ -165,10 +193,15 @@ public class SkyPanelScreen extends AbyssPanelScreen {
         AbyssDraw.outline(g, x, y, w, h, 0xFF46506E);
     }
 
-    // -- Editor tab -----------------------------------------------------------
+
+
+    // Editor tab
 
     private class EditorTab implements AbyssTab {
-        @Override public Component title() { return tr("tab.editor"); }
+        @Override
+        public Component title() {
+            return tr("tab.editor");
+        }
 
         @Override
         public void init(TabContext ctx) {
@@ -251,7 +284,8 @@ public class SkyPanelScreen extends AbyssPanelScreen {
             ctx.add(new AbyssButton(x, y + 146, third, tr("apply_self"),
                     b -> send(SkyEditPacket.Action.APPLY_SELF, edit, "")));
             ctx.add(new AbyssButton(x + third + 4, y + 146, third, tr("apply_to"),
-                    b -> pickPlayer(ctx, "apply_to", SkyEditPacket.Action.APPLY_PLAYER, edit))).active = !data.players().isEmpty();
+                    b -> pickPlayer(ctx, "apply_to", SkyEditPacket.Action.APPLY_PLAYER, edit)))
+                    .active = !data.players().isEmpty();
             ctx.add(new AbyssButton(x + 2 * (third + 4), y + 146, third, tr("apply_all"),
                     b -> send(SkyEditPacket.Action.APPLY_ALL, edit, "")));
             ctx.add(new AbyssButton(x, y + 170, third, tr("set_dimension"),
@@ -268,7 +302,8 @@ public class SkyPanelScreen extends AbyssPanelScreen {
             ctx.add(new AbyssButton(x, y + 194, third, tr("clear_self"),
                     b -> send(SkyEditPacket.Action.CLEAR_SELF, null, "")));
             ctx.add(new AbyssButton(x + third + 4, y + 194, third, tr("clear_for"),
-                    b -> pickPlayer(ctx, "clear_for", SkyEditPacket.Action.CLEAR_PLAYER, null))).active = !data.players().isEmpty();
+                    b -> pickPlayer(ctx, "clear_for", SkyEditPacket.Action.CLEAR_PLAYER, null)))
+                    .active = !data.players().isEmpty();
         }
 
         @Override
@@ -277,18 +312,25 @@ public class SkyPanelScreen extends AbyssPanelScreen {
             int sx = ctx.x + ctx.width - 3 * 22, sy = ctx.y + 26;
             for (int i = 0; i < 3; i++) {
                 swatch(g, sx + i * 22, sy, 18, 16, resolved(i));
-                if (i == target) g.fill(sx + i * 22, sy + 17, sx + i * 22 + 18, sy + 18, AbyssTheme.ACCENT);
+                if (i == target) {
+                    g.fill(sx + i * 22, sy + 17, sx + i * 22 + 18, sy + 18, AbyssTheme.ACCENT);
+                }
             }
             g.drawString(ctx.font(), tr("hint"), ctx.x + 78, ctx.y + 30, AbyssTheme.TEXT_DIM, false);
         }
     }
 
-    // -- Presets tab ----------------------------------------------------------
+
+
+    // Presets tab
 
     private class PresetsTab implements AbyssTab {
         private String selected;
 
-        @Override public Component title() { return tr("tab.presets"); }
+        @Override
+        public Component title() {
+            return tr("tab.presets");
+        }
 
         @Override
         public void init(TabContext ctx) {
@@ -299,12 +341,17 @@ public class SkyPanelScreen extends AbyssPanelScreen {
             AbyssScrollList<String> list = ctx.add(new AbyssScrollList<String>(ctx.x, ctx.y, listW, ctx.height, 14,
                     (g, name, x, y, w, h, hovered, isSelected) -> {
                         AbyssSkySpec s = presets.get(name);
-                        if (s != null) swatch(g, x, y + 2, 10, 9, s.sky());
+                        if (s != null) {
+                            swatch(g, x, y + 2, 10, 9, s.sky());
+                        }
                         g.drawString(font, name, x + 14, y + 3, isSelected ? AbyssTheme.TEXT_BRIGHT : AbyssTheme.TEXT, false);
                     }));
             list.setItems(new ArrayList<>(presets.keySet()));
             list.setSelected(selected);
-            list.onSelect(name -> { selected = name; ctx.rebuild(); });
+            list.onSelect(name -> {
+                selected = name;
+                ctx.rebuild();
+            });
 
             int bx = ctx.x + listW + 8, bw = ctx.width - listW - 8;
             var col = AbyssLayout.column(bx, ctx.y + 40, 4);
@@ -325,8 +372,13 @@ public class SkyPanelScreen extends AbyssPanelScreen {
                     b -> send(SkyEditPacket.Action.SET_DIMENSION, spec, data.dimension())))));
             buttons.add(col.add(ctx.add(new AbyssButton(0, 0, bw, tr("delete"), AbyssButton.Style.DANGER, b -> ctx.open(
                     AbyssDialog.confirmDanger(ctx.screen(), tr("delete_title"), tr("delete_message", selected),
-                            () -> { send(SkyEditPacket.Action.DELETE_PRESET, null, selected); selected = null; }))))));
-            for (AbyssButton b : buttons) b.active = spec != null;
+                            () -> {
+                                send(SkyEditPacket.Action.DELETE_PRESET, null, selected);
+                                selected = null;
+                            }))))));
+            for (AbyssButton b : buttons) {
+                b.active = spec != null;
+            }
         }
 
         @Override
@@ -349,12 +401,17 @@ public class SkyPanelScreen extends AbyssPanelScreen {
         return tr("summary", Math.round(s.strength() * 100), Math.round(s.stars() * 100), Math.round(s.starField() * 100));
     }
 
-    // -- Active tab -----------------------------------------------------------
+
+
+    // Active tab
 
     private class ActiveTab implements AbyssTab {
         private String selected;
 
-        @Override public Component title() { return tr("tab.active"); }
+        @Override
+        public Component title() {
+            return tr("tab.active");
+        }
 
         @Override
         public void init(TabContext ctx) {
@@ -365,17 +422,25 @@ public class SkyPanelScreen extends AbyssPanelScreen {
             AbyssScrollList<String> list = ctx.add(new AbyssScrollList<String>(ctx.x, listY, ctx.width, listH, 14,
                     (g, dim, x, y, w, h, hovered, isSelected) -> {
                         AbyssSkySpec s = dims.get(dim);
-                        if (s != null) swatch(g, x, y + 2, 10, 9, s.sky());
+                        if (s != null) {
+                            swatch(g, x, y + 2, 10, 9, s.sky());
+                        }
                         g.drawString(font, dim, x + 14, y + 3, isSelected ? AbyssTheme.TEXT_BRIGHT : AbyssTheme.TEXT, false);
                     }));
             list.setItems(new ArrayList<>(dims.keySet()));
             list.setSelected(selected);
             list.emptyText(tr("no_dimension_skies"));
-            list.onSelect(dim -> { selected = dim; ctx.rebuild(); });
+            list.onSelect(dim -> {
+                selected = dim;
+                ctx.rebuild();
+            });
 
             int third = (ctx.width - 8) / 3, by = ctx.y + ctx.height - 20;
             AbyssButton clearDim = ctx.add(new AbyssButton(ctx.x, by, third, tr("clear_dimension"), AbyssButton.Style.DANGER,
-                    b -> { send(SkyEditPacket.Action.CLEAR_DIMENSION, null, selected); selected = null; }));
+                    b -> {
+                        send(SkyEditPacket.Action.CLEAR_DIMENSION, null, selected);
+                        selected = null;
+                    }));
             clearDim.active = selected != null;
             ctx.add(new AbyssButton(ctx.x + third + 4, by, third, tr("clear_self"),
                     b -> send(SkyEditPacket.Action.CLEAR_SELF, null, "")));

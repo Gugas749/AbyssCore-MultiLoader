@@ -1,6 +1,5 @@
 package com.gugas749.abysscore.commands.subRegisters;
 
-import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.network.AbyssNetwork;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
@@ -22,7 +21,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class ACDimenCommands {
-
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("abysscore")
@@ -30,7 +28,7 @@ public class ACDimenCommands {
 
                 .then(Commands.literal("dimen")
 
-                    // -- tp ----------------------------------------------------
+                    // tp
                     .then(Commands.literal("tp")
                         .then(Commands.argument("dimension", ResourceLocationArgument.id())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
@@ -40,17 +38,17 @@ public class ACDimenCommands {
                         )
                     )
 
-                    // -- list --------------------------------------------------
+                    // list
                     .then(Commands.literal("list")
                         .executes(ACDimenCommands::executeList)
                     )
 
-                    // -- create ------------------------------------------------
+                    // create
                     .then(Commands.literal("create")
                         .executes(ACDimenCommands::executeCreate)
                     )
 
-                    // -- unload ------------------------------------------------
+                    // unload
                     .then(Commands.literal("unload")
                         .then(Commands.argument("dimension", ResourceLocationArgument.id())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
@@ -60,7 +58,7 @@ public class ACDimenCommands {
                         )
                     )
 
-                    // -- load --------------------------------------------------
+                    // load
                     .then(Commands.literal("load")
                         .then(Commands.argument("dimension", ResourceLocationArgument.id())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
@@ -70,7 +68,7 @@ public class ACDimenCommands {
                         )
                     )
 
-                    // -- remove ------------------------------------------------
+                    // remove
                     .then(Commands.literal("remove")
                         .then(Commands.argument("dimension", ResourceLocationArgument.id())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
@@ -81,11 +79,11 @@ public class ACDimenCommands {
                     )
                 )
         );
-
-        Constants.LOG.info("[AbyssCore] Registered: /abysscore dimen <tp|list|create|unload|load|remove>");
     }
 
-    // -- /abysscore dimen tp <dimension> --------------------------------------
+
+
+    // /abysscore dimen tp <dimension>
 
     private static int executeTp(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -106,7 +104,6 @@ public class ACDimenCommands {
             return 0;
         }
 
-        // Teleport to dimension
         net.minecraft.core.BlockPos spawn = target.getSharedSpawnPos();
         player.teleportTo(
             target,
@@ -125,7 +122,9 @@ public class ACDimenCommands {
         return 1;
     }
 
-    // -- /abysscore dimen list -------------------------------------------------
+
+
+    // /abysscore dimen list
 
     private static int executeList(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -141,7 +140,6 @@ public class ACDimenCommands {
             String key = level.dimension().location().toString();
             String stateTag = "";
 
-            // Check if it's AbyssCore-managed
             String name = level.dimension().location().getPath();
             Optional<ACDimensionData> managed = ACDimensionManager.get(name);
             if (managed.isPresent()) {
@@ -157,10 +155,8 @@ public class ACDimenCommands {
             if (data.state == ACDimensionData.State.PENDING_CREATE
                     || data.state == ACDimensionData.State.UNLOADED
                     || data.state == ACDimensionData.State.PENDING_REMOVE) {
-                String line = "  abysscore:" + data.name
-                    + " [" + data.state.name().toLowerCase() + "]"
-                    + (data.state == ACDimensionData.State.PENDING_CREATE
-                        ? " (restart required)" : "");
+                String note = data.state == ACDimensionData.State.PENDING_CREATE ? " (restart required)" : "";
+                String line = "  abysscore:" + data.name + " [" + data.state.name().toLowerCase() + "]" + note;
                 source.sendSuccess(() -> Component.literal(line), false);
             }
         });
@@ -168,7 +164,9 @@ public class ACDimenCommands {
         return 1;
     }
 
-    // -- /abysscore dimen create -----------------------------------------------
+
+
+    // /abysscore dimen create
 
     private static int executeCreate(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -178,12 +176,13 @@ public class ACDimenCommands {
             return 0;
         }
 
-        // Send packet to open the creation screen
         AbyssNetwork.sendToPlayer(player, new OpenDimenCreateScreenPacket());
         return 1;
     }
 
-    // -- /abysscore dimen unload <dimension> ----------------------------------
+
+
+    // /abysscore dimen unload <dimension>
 
     private static int executeUnload(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -195,7 +194,6 @@ public class ACDimenCommands {
             return 0;
         }
 
-        // Check if it's an AbyssCore-managed dim
         if (ACDimensionManager.exists(dimName)) {
             boolean success = ACDimensionManager.unload(dimName, source.getServer());
             if (!success) {
@@ -211,7 +209,9 @@ public class ACDimenCommands {
         return 0;
     }
 
-    // -- /abysscore dimen load <dimension> ------------------------------------
+
+
+    // /abysscore dimen load <dimension>
 
     private static int executeLoad(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -231,7 +231,9 @@ public class ACDimenCommands {
         return 1;
     }
 
-    // -- /abysscore dimen remove <dimension> ----------------------------------
+
+
+    // /abysscore dimen remove <dimension>
 
     private static int executeRemove(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
@@ -275,7 +277,9 @@ public class ACDimenCommands {
         return 1;
     }
 
-    // -- Helpers ---------------------------------------------------------------
+
+
+    // Helpers
 
     private static ServerLevel findLevel(MinecraftServer server, String dimArg) {
         for (ServerLevel level : server.getAllLevels()) {

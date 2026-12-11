@@ -1,6 +1,5 @@
 package com.gugas749.abysscore.commands.subRegisters;
 
-import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.api.corruption.AbyssCorruption;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
@@ -14,12 +13,8 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
-/**
- * ABY-16 - /abysscore corruption check|set|add|reset <player> [value]   (ADMIN)
- * .requires() is on the "corruption" node: Brigadier keeps only the first root requirement.
- */
+// .requires() is on the sub-node: Brigadier keeps only the first root requirement
 public class ACCorruptionCommands {
-
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("abysscore")
@@ -37,7 +32,8 @@ public class ACCorruptionCommands {
 
                                 .then(Commands.literal("add")
                                         .then(Commands.argument("player", EntityArgument.player())
-                                                .then(Commands.argument("value", IntegerArgumentType.integer(-AbyssCorruption.MAX, AbyssCorruption.MAX))
+                                                .then(Commands.argument("value",
+                                                        IntegerArgumentType.integer(-AbyssCorruption.MAX, AbyssCorruption.MAX))
                                                         .executes(ACCorruptionCommands::executeAdd))))
 
                                 .then(Commands.literal("reset")
@@ -45,8 +41,6 @@ public class ACCorruptionCommands {
                                                 .executes(ACCorruptionCommands::executeReset)))
                         )
         );
-
-        Constants.LOG.info("[AbyssCore] Registered: /abysscore corruption <check|set|add|reset>");
     }
 
     private static int executeCheck(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

@@ -30,43 +30,41 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * AbyssCore's own vanish: who is vanished, each player's options, and {@link #canSee}.
- * Saved in config/abysscore/abysscore_vanish.json.
- */
 public final class VanishManager {
-
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path SAVE_PATH =
             Services.PLATFORM.getConfigDir().resolve("abysscore/abysscore_vanish.json");
 
-    // Concurrent: Simple Voice Chat calls canSee() from its own thread.
+    // Concurrent: Simple Voice Chat calls canSee() from its own thread
 
-    /** Players who are vanished (online or not). */
+    /** Players who are vanished (online or not) */
     private static final Set<UUID> vanished = ConcurrentHashMap.newKeySet();
 
-    /** Each player's options. Missing player or missing option = the option's default. */
+    /** Each player's options. Missing player or missing option = the option's default */
     private static final Map<UUID, EnumSet<VanishOption>> options = new ConcurrentHashMap<>();
 
-    /** For each online vanished player: which viewers we last told "you can see them". */
+    /** For each online vanished player: which viewers we last told "you can see them" */
     private static final Map<UUID, Set<UUID>> lastVisibleTo = new HashMap<>();
 
-    private VanishManager() {}
 
-    //-----------------------------------------------------------------------------------
-    //                                    QUERIES
-    //-----------------------------------------------------------------------------------
+
+    private VanishManager() {
+    }
+
+
+
+    // Queries
 
     public static boolean isVanished(UUID uuid) {
         return vanished.contains(uuid);
     }
 
-    /** True only for a SERVER player that is vanished (client entities are never "vanished"). */
+    /** True only for a SERVER player that is vanished (client entities are never "vanished") */
     public static boolean isVanished(@Nullable Entity entity) {
         return entity instanceof ServerPlayer && vanished.contains(entity.getUUID());
     }
 
-    /** True if nobody is vanished. Mixins check this first so they cost nothing normally. */
+    /** True if nobody is vanished. Mixins check this first so they cost nothing normally */
     public static boolean nobodyVanished() {
         return vanished.isEmpty();
     }
@@ -75,17 +73,19 @@ public final class VanishManager {
         return Collections.unmodifiableSet(vanished);
     }
 
-    /** The option's value for this player, vanished or not. */
+    /** The option's value for this player, vanished or not */
     public static boolean getOption(UUID uuid, VanishOption option) {
         EnumSet<VanishOption> set = options.get(uuid);
         return set == null ? option.defaultValue : set.contains(option);
     }
 
-    /** All options of a player packed into an int (one bit each) for the GUI packet. */
+    /** All options of a player packed into an int (one bit each) for the GUI packet */
     public static int getOptionBits(UUID uuid) {
         int bits = 0;
         for (VanishOption option : VanishOption.values()) {
-            if (getOption(uuid, option)) bits |= option.bit();
+            if (getOption(uuid, option)) {
+                bits |= option.bit();
+            }
         }
         return bits;
     }
@@ -95,37 +95,47 @@ public final class VanishManager {
         return isVanished(entity) && getOption(entity.getUUID(), option);
     }
 
-    /**
-     * Can {@code viewer} see {@code target}?
-     * Order: not vanished, self, per-player exception, see level, team visibility.
-     */
+    /** Order: not vanished, self, per-player exception, see level, team visibility */
     public static boolean canSee(@Nullable Entity viewer, Entity target) {
-        if (!isVanished(target)) return true;
-        if (!(viewer instanceof ServerPlayer viewerPlayer)) return true;   // console, command blocks...
-        if (viewer == target) return true;
+        if (!isVanished(target)) {
+            return true;
+        }
+        if (!(viewer instanceof ServerPlayer viewerPlayer)) {
+            // console, command blocks...
+            return true;
+        }
+        if (viewer == target) {
+            return true;
+        }
 
         Boolean exception = ACVanishExtras.checkException(target.getUUID(), viewer.getUUID());
-        if (exception != null) return exception;
+        if (exception != null) {
+            return exception;
+        }
 
-        if (AbyssPermissionHandler.has(viewerPlayer, AbysscoreServerConfig.getVanishSeeLevel())) return true;
+        if (AbyssPermissionHandler.has(viewerPlayer, AbysscoreServerConfig.getVanishSeeLevel())) {
+            return true;
+        }
 
         return ACVanishExtras.isTeamVisibilityEnabled()
                 && target.getTeam() != null
                 && target.getTeam() == viewer.getTeam();
     }
 
-    /** Online players that can NOT see target. */
+    /** Online players that can NOT see target */
     public static List<ServerPlayer> hiddenFrom(ServerPlayer target) {
         List<ServerPlayer> list = new ArrayList<>();
         for (ServerPlayer viewer : target.getServer().getPlayerList().getPlayers()) {
-            if (!canSee(viewer, target)) list.add(viewer);
+            if (!canSee(viewer, target)) {
+                list.add(viewer);
+            }
         }
         return list;
     }
 
-    //-----------------------------------------------------------------------------------
-    //                                    CHANGES
-    //-----------------------------------------------------------------------------------
+
+
+    // Changes
 
     public static boolean toggle(ServerPlayer player) {
         setVanished(player, !isVanished(player.getUUID()));
@@ -134,7 +144,9 @@ public final class VanishManager {
 
     public static void setVanished(ServerPlayer player, boolean vanish) {
         UUID uuid = player.getUUID();
-        if (vanish == vanished.contains(uuid)) return;
+        if (vanish == vanished.contains(uuid)) {
+            return;
+        }
 
         if (vanish) {
             vanished.add(uuid);
@@ -166,8 +178,11 @@ public final class VanishManager {
 
     public static void setOption(ServerPlayer player, VanishOption option, boolean value) {
         EnumSet<VanishOption> set = options.computeIfAbsent(player.getUUID(), uuid -> defaults());
-        if (value) set.add(option);
-        else set.remove(option);
+        if (value) {
+            set.add(option);
+        } else {
+            set.remove(option);
+        }
         save();
 
         // Options whose effect has to be applied right away
@@ -181,34 +196,39 @@ public final class VanishManager {
     private static EnumSet<VanishOption> defaults() {
         EnumSet<VanishOption> set = EnumSet.noneOf(VanishOption.class);
         for (VanishOption option : VanishOption.values()) {
-            if (option.defaultValue) set.add(option);
+            if (option.defaultValue) {
+                set.add(option);
+            }
         }
         return set;
     }
 
-    //-----------------------------------------------------------------------------------
-    //                                    REFRESH
-    //-----------------------------------------------------------------------------------
 
-    /**
-     * Makes every client match canSee() for {@code target} now.
-     * Order matters: add tab info, re-run entity tracking, then remove tab info.
-     */
+
+    // Refresh
+
+    /** Makes every client match canSee() for target now. The order of the steps matters */
     public static void refresh(ServerPlayer target) {
         MinecraftServer server = target.getServer();
-        if (server == null) return;
+        if (server == null) {
+            return;
+        }
 
         List<ServerPlayer> canSeeList = new ArrayList<>();
         List<ServerPlayer> cannotSeeList = new ArrayList<>();
         for (ServerPlayer viewer : server.getPlayerList().getPlayers()) {
-            if (viewer == target) continue;
+            if (viewer == target) {
+                continue;
+            }
             (canSee(viewer, target) ? canSeeList : cannotSeeList).add(viewer);
         }
 
         // 1. tab list entry for the ones who can see
         if (!canSeeList.isEmpty()) {
             var addInfo = ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(target));
-            for (ServerPlayer viewer : canSeeList) viewer.connection.send(addInfo);
+            for (ServerPlayer viewer : canSeeList) {
+                viewer.connection.send(addInfo);
+            }
         }
 
         // 2. entity tracking: re-asks broadcastToPlayer() and spawns / despawns the body
@@ -217,24 +237,30 @@ public final class VanishManager {
         // 3. tab list entry gone for the ones who can't see
         if (!cannotSeeList.isEmpty()) {
             var removeInfo = new ClientboundPlayerInfoRemovePacket(List.of(target.getUUID()));
-            for (ServerPlayer viewer : cannotSeeList) viewer.connection.send(removeInfo);
+            for (ServerPlayer viewer : cannotSeeList) {
+                viewer.connection.send(removeInfo);
+            }
         }
 
         if (isVanished(target)) {
             Set<UUID> seen = new HashSet<>();
-            for (ServerPlayer viewer : canSeeList) seen.add(viewer.getUUID());
+            for (ServerPlayer viewer : canSeeList) {
+                seen.add(viewer.getUUID());
+            }
             lastVisibleTo.put(target.getUUID(), seen);
         }
     }
 
-    /** refresh() for every online vanished player (team visibility toggled, config reload...). */
+    /** refresh() for every online vanished player (team visibility toggled, config reload...) */
     public static void refreshAll(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (isVanished(player)) refresh(player);
+            if (isVanished(player)) {
+                refresh(player);
+            }
         }
     }
 
-    /** Tells the player's client whether to draw the HUD warning. */
+    /** Tells the player's client whether to draw the HUD warning */
     public static void syncClient(ServerPlayer player) {
         boolean isVanished = isVanished(player);
         AbyssNetwork.sendToPlayer(player, new VanishStateSyncPacket(
@@ -244,7 +270,7 @@ public final class VanishManager {
     private static void applyNightVision(ServerPlayer player) {
         boolean want = isActive(player, VanishOption.NIGHT_VISION);
         MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);
-        // "Ours" = infinite + no particles. We never remove a night vision potion the player drank.
+        // "Ours" = infinite + no particles. We never remove a night vision potion the player drank
         boolean ours = current != null && current.isInfiniteDuration() && !current.isVisible();
 
         if (want && current == null) {
@@ -257,16 +283,20 @@ public final class VanishManager {
 
     private static void sendFake(ServerPlayer player, String langKey, List<ServerPlayer> receivers) {
         Component message = Component.translatable(langKey, player.getDisplayName()).withStyle(ChatFormatting.YELLOW);
-        for (ServerPlayer receiver : receivers) receiver.sendSystemMessage(message);
+        for (ServerPlayer receiver : receivers) {
+            receiver.sendSystemMessage(message);
+        }
     }
 
-    //-----------------------------------------------------------------------------------
-    //                        EVENTS (called from ACVanishStateListener)
-    //-----------------------------------------------------------------------------------
+
+
+    // Events (called from ACVanishStateListener)
 
     static void onJoin(ServerPlayer player) {
         syncClient(player);
-        if (!isVanished(player)) return;
+        if (!isVanished(player)) {
+            return;
+        }
 
         applyNightVision(player);
         if (getOption(player.getUUID(), VanishOption.CHAT_NOTICE)) {
@@ -278,51 +308,54 @@ public final class VanishManager {
         lastVisibleTo.remove(player.getUUID());
     }
 
-    /** Once per second per vanished player: re-apply night vision, fix visibility drift. */
+    /** Once per second per vanished player: re-apply night vision, fix visibility drift */
     static void onTick(ServerPlayer player) {
-        if (player.tickCount % 20 != 0 || !isVanished(player)) return;
+        if (player.tickCount % 20 != 0 || !isVanished(player)) {
+            return;
+        }
 
         applyNightVision(player);   // death / milk / another mod removed it
 
         Set<UUID> now = new HashSet<>();
         for (ServerPlayer viewer : player.getServer().getPlayerList().getPlayers()) {
-            if (viewer != player && canSee(viewer, player)) now.add(viewer.getUUID());
+            if (viewer != player && canSee(viewer, player)) {
+                now.add(viewer.getUUID());
+            }
         }
         if (!now.equals(lastVisibleTo.get(player.getUUID()))) {
             refresh(player);
         }
     }
 
-    /** Returns true if the chat message must be cancelled. */
+    /** True = cancel the message */
     static boolean onChat(ServerPlayer player) {
-        if (!isActive(player, VanishOption.BLOCK_CHAT)) return false;
+        if (!isActive(player, VanishOption.BLOCK_CHAT)) {
+            return false;
+        }
         player.sendSystemMessage(Component.translatable("message.abysscore.vanish.chat_blocked"));
         return true;
     }
 
-    //-----------------------------------------------------------------------------------
-    //                                  LOAD / SAVE
-    //-----------------------------------------------------------------------------------
 
-    /*
-     * File format:
-     * {
-     *   "team_visibility": true,
-     *   "vanished": [ "uuid", ... ],
-     *   "options": { "uuid": { "hud_warning": true, "night_vision": false, ... } }
-     * }
-     */
+
+    // Load / save
+
+    // {"team_visibility": bool, "vanished": [uuid], "options": {uuid: {option: bool}}}
 
     public static void load() {
         vanished.clear();
         options.clear();
         lastVisibleTo.clear();
 
-        if (!Files.exists(SAVE_PATH)) return;
+        if (!Files.exists(SAVE_PATH)) {
+            return;
+        }
 
         try (Reader reader = Files.newBufferedReader(SAVE_PATH)) {
             JsonObject root = GSON.fromJson(reader, JsonObject.class);
-            if (root == null) return;
+            if (root == null) {
+                return;
+            }
 
             if (root.has("team_visibility")) {
                 ACVanishExtras.setTeamVisibility(root.get("team_visibility").getAsBoolean());
@@ -337,9 +370,15 @@ public final class VanishManager {
                     EnumSet<VanishOption> set = defaults();
                     for (Map.Entry<String, JsonElement> opt : player.getValue().getAsJsonObject().entrySet()) {
                         VanishOption option = VanishOption.byId(opt.getKey());
-                        if (option == null) continue;   // option removed in a newer version
-                        if (opt.getValue().getAsBoolean()) set.add(option);
-                        else set.remove(option);
+                        if (option == null) {
+                            // option removed in a newer version
+                            continue;
+                        }
+                        if (opt.getValue().getAsBoolean()) {
+                            set.add(option);
+                        } else {
+                            set.remove(option);
+                        }
                     }
                     options.put(UUID.fromString(player.getKey()), set);
                 }
@@ -362,7 +401,9 @@ public final class VanishManager {
         JsonObject allOptions = new JsonObject();
         options.forEach((uuid, set) -> {
             JsonObject obj = new JsonObject();
-            for (VanishOption option : VanishOption.values()) obj.addProperty(option.id(), set.contains(option));
+            for (VanishOption option : VanishOption.values()) {
+                obj.addProperty(option.id(), set.contains(option));
+            }
             allOptions.add(uuid.toString(), obj);
         });
         root.add("options", allOptions);

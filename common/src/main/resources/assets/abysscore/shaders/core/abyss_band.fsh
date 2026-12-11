@@ -1,9 +1,8 @@
 #version 150
 
-// "Band" material - additive plasma ribbons (rings, beams, slashes, feathers).
-//   UV.x : distance along the ribbon (noise is periodic every 8 units so closed rings have no seam)
-//   UV.y : 0..1 across the ribbon; noisy flame-like edges, bright white centre
-// Drawn with additive blending: rgb is light added to the scene, alpha is the overall fade.
+// Additive plasma ribbons: rgb is light added to the scene, alpha is the fade
+// UV.x: distance along the ribbon (noise repeats every 8 units so closed rings have no seam)
+// UV.y: 0..1 across the ribbon
 
 uniform vec4 ColorModulator;
 uniform float GameTime;

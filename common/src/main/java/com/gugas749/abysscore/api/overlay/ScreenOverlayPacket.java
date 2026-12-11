@@ -1,14 +1,10 @@
 package com.gugas749.abysscore.api.overlay;
 
 import com.gugas749.abysscore.api.network.AbyssPacketCodec;
-import com.gugas749.abysscore.Constants;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
-/** Server -> Client: show overlay {@code id} for {@code durationTicks}, or clear it when <= 0. */
+// durationTicks <= 0 = clear it
 public record ScreenOverlayPacket(ResourceLocation id, AbyssOverlaySpec spec, int durationTicks) {
-
-
     public static final AbyssPacketCodec<ScreenOverlayPacket> CODEC = AbyssPacketCodec.of(
             (buf, pkt) -> {
                 buf.writeResourceLocation(pkt.id());
@@ -26,5 +22,4 @@ public record ScreenOverlayPacket(ResourceLocation id, AbyssOverlaySpec spec, in
                             buf.readVarInt(), buf.readVarInt(), false),
                     buf.readVarInt())
     );
-
 }
