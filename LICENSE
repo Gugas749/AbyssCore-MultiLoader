@@ -57,6 +57,15 @@ worldwide, non-exclusive, revocable permission to:
      of proposing changes to the Author (pull requests), and make the
      changes needed to do so.
 
+  f) Build on it. Create your own mods or software that depend on the
+     Software and use its public API (for example, an addon that requires
+     AbyssCore). Your own code stays yours, under any license you choose,
+     and is not a Modified Version, as long as it does not include the
+     Software's files or copy its code. Your users must get the Software
+     from an Official Source. Bundling the Software inside your mod
+     (jar-in-jar, shading or copying its files) counts as redistribution
+     and needs the Author's written permission.
+
 
 3. WHAT YOU MAY NOT DO
 
