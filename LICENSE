@@ -1,0 +1,158 @@
+Abyss Mods License
+Version 1.0, December 2026
+
+Copyright (c) 2026 Gugas749. All rights reserved, except for the permissions
+granted below.
+
+SPDX-License-Identifier: LicenseRef-Abyss-Mods-License-1.0
+
+
+1. DEFINITIONS
+
+"Author" means Gugas749, the copyright holder of the Software.
+
+"Software" means the project this license is distributed with: its source
+code, compiled files (such as .jar or .exe files), assets (models, textures,
+sounds, language files) and documentation.
+
+"Official Source" means a place where the Author publishes the Software:
+the Author's GitHub repositories (github.com/Gugas749), the Author's project
+pages on Modrinth and CurseForge, and any other place the Author names as
+official in the project's README.
+
+"Official Build" means a compiled copy of the Software, unchanged, as
+published by the Author on an Official Source.
+
+"Modified Version" means any copy of the Software that has been changed in
+any way, including a fork, a recompiled or repackaged copy, a copy with
+renamed files or identifiers, or a work that includes substantial parts of
+the Software's code or assets.
+
+"Public Server" means a game server that people other than its operators and
+their invited friends can join, including any server that is listed publicly,
+advertised, or open to join from a public Discord, website or server list.
+
+
+2. WHAT YOU MAY DO
+
+Subject to the conditions of this license, the Author grants you a free,
+worldwide, non-exclusive, revocable permission to:
+
+  a) Use. Download Official Builds from an Official Source and use them,
+     in single player or on any server, private or public.
+
+  b) Include in modpacks. Include the Software in a modpack, as long as the
+     modpack gets the Software's files from an Official Source (for example
+     a Modrinth or CurseForge modpack that downloads the file from the
+     Software's project page). Including the Software's files directly inside
+     a modpack archive needs the Author's written permission.
+
+  c) Read and learn. Read and study the source code.
+
+  d) Modify privately. Make Modified Versions for your own personal use or
+     for servers you operate, as long as you do not distribute them
+     (see section 3).
+
+  e) Contribute. Fork the source repository on GitHub for the sole purpose
+     of proposing changes to the Author (pull requests), and make the
+     changes needed to do so.
+
+
+3. WHAT YOU MAY NOT DO
+
+Without the Author's written permission, you may not:
+
+  a) Redistribute. Upload, share or host copies of the Software (source or
+     compiled files) anywhere other than an Official Source, including
+     re-uploads to mod sites, file hosts or download mirrors.
+
+  b) Distribute Modified Versions. Publish, share, upload or otherwise make
+     available a Modified Version, under any name.
+
+  c) Rebrand or claim. Present the Software, or any part of it, as your own
+     work, or publish it under another name.
+
+  d) Sell. Sell the Software or a Modified Version, or charge for access to
+     the Software itself. (Running the Software on a server that accepts
+     donations or sells unrelated perks is allowed.)
+
+  e) Imply endorsement. Use the Author's name or the Software's name, logo
+     or branding in a way that suggests the Author endorses you, your
+     server or your project.
+
+  f) Remove notices. Remove or change this license or any copyright notice
+     included with the Software.
+
+
+4. CREDIT ON PUBLIC SERVERS
+
+If you run the Software on a Public Server, you must credit it in at least
+one place your players can see, such as the server's description on a server
+list, its website, its Discord server or an in-game information screen.
+
+The credit must include the Software's name and a link to one of its
+Official Sources, for example:
+
+    "This server uses AbyssOrigins by Gugas749 - https://modrinth.com/..."
+
+Private servers, used only by their operators and invited friends, do not
+need to give credit, though it is always appreciated.
+
+
+5. CONTRIBUTIONS
+
+If you submit a contribution to the Software (for example a pull request),
+you confirm that you have the right to submit it, and you grant the Author a
+perpetual, worldwide, free, irrevocable permission to use, modify, publish
+and relicense your contribution as part of the Software, under this license
+or any other license the Author chooses.
+
+
+6. SUPPORT
+
+The Author provides support, at the Author's discretion, only for Official
+Builds. Bug reports and support requests involving Modified Versions, or
+copies obtained from anywhere other than an Official Source, may be closed
+without a reply.
+
+
+7. TERMINATION
+
+If you break any condition of this license, your permission under it ends
+automatically. It is restored if you fix the breach within 30 days of
+becoming aware of it, unless the Author tells you otherwise in writing.
+
+
+8. EXTRA PERMISSIONS
+
+The Author may grant permissions beyond this license, for example to
+redistribute the Software or a Modified Version. Such permissions are only
+valid if given in writing (including by message on Discord, email or a
+GitHub comment) by the Author.
+
+
+9. EARLIER VERSIONS
+
+Versions of the Software published before this license was adopted remain
+available under the license they were published with. This license applies
+to the versions published with it and to all later versions.
+
+
+10. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+
+11. LIMITATION OF LIABILITY
+
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+IN THE SOFTWARE, INCLUDING LOSS OF DATA, WORLDS OR SAVE FILES.
+
+
+Minecraft is a trademark of Mojang Studios / Microsoft. The Software is not
+an official Minecraft product and is not approved by or associated with
+Mojang Studios or Microsoft.
