@@ -3,53 +3,70 @@ package com.gugas749.abysscore.commands.subRegisters;
 import com.gugas749.abysscore.network.AbyssNetwork;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
-import com.gugas749.abysscore.features.dimen.ACDimensionData;
 import com.gugas749.abysscore.features.dimen.ACDimensionManager;
+import com.gugas749.abysscore.features.dimen.ACDimensionTeleport;
 import com.gugas749.abysscore.network.dimen.OpenDimenCreateScreenPacket;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
+import java.util.ArrayList;
+import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Optional;
+import java.util.function.Predicate;
 
 public class ACDimenCommands {
+    private static final Predicate<CommandSourceStack> ADMIN =
+            source -> AbyssPermissionHandler.sourceHas(source, AbyssPermissionLevel.ADMIN);
+
+
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("abysscore")
-                .requires(source -> AbyssPermissionHandler.sourceHas(source, AbyssPermissionLevel.ADMIN))
-
+                // ADMIN on each sub-literal: Brigadier keeps only the first .requires of a shared node, and
+                // "abysscore" / "dimen" are shared (dimen settings is MODERATOR)
                 .then(Commands.literal("dimen")
 
                     // tp
                     .then(Commands.literal("tp")
+                        .requires(ADMIN)
                         .then(Commands.argument("dimension", ResourceLocationArgument.id())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
                                 getAllLoadedDimKeys(ctx.getSource().getServer()), builder
                             ))
                             .executes(ACDimenCommands::executeTp)
+                            .then(Commands.argument("players", EntityArgument.players())
+                                .executes(ACDimenCommands::executePull)
+                            )
                         )
                     )
 
                     // list
                     .then(Commands.literal("list")
+                        .requires(ADMIN)
                         .executes(ACDimenCommands::executeList)
                     )
 
                     // create
                     .then(Commands.literal("create")
+                        .requires(ADMIN)
                         .executes(ACDimenCommands::executeCreate)
                     )
 
                     // unload
                     .then(Commands.literal("unload")
+                        .requires(ADMIN)
                         .then(Commands.argument("dimension", ResourceLocationArgument.id())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
                                 getUnloadableDimKeys(ctx.getSource().getServer()), builder
@@ -60,9 +77,10 @@ public class ACDimenCommands {
 
                     // load
                     .then(Commands.literal("load")
+                        .requires(ADMIN)
                         .then(Commands.argument("dimension", ResourceLocationArgument.id())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
-                                getManagedUnloadedDimNames(), builder
+                                getManagedUnloadedDimNames(ctx.getSource().getServer()), builder
                             ))
                             .executes(ACDimenCommands::executeLoad)
                         )
@@ -70,6 +88,7 @@ public class ACDimenCommands {
 
                     // remove
                     .then(Commands.literal("remove")
+                        .requires(ADMIN)
                         .then(Commands.argument("dimension", ResourceLocationArgument.id())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(
                                 getManagedDimNames(), builder
@@ -104,15 +123,10 @@ public class ACDimenCommands {
             return 0;
         }
 
-        net.minecraft.core.BlockPos spawn = target.getSharedSpawnPos();
-        player.teleportTo(
-            target,
-            spawn.getX() + 0.5,
-            spawn.getY(),
-            spawn.getZ() + 0.5,
-            player.getYRot(),
-            player.getXRot()
-        );
+        if (!ACDimensionTeleport.send(player, target)) {
+            source.sendFailure(Component.translatable("message.abysscore.dimen.pull_failed", player.getName(), dimArg));
+            return 0;
+        }
 
         source.sendSuccess(
             () -> Component.translatable("message.abysscore.dimen.teleported",
@@ -120,6 +134,34 @@ public class ACDimenCommands {
             false
         );
         return 1;
+    }
+
+
+
+    // /abysscore dimen tp <dimension> <players>
+
+    private static int executePull(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack source = ctx.getSource();
+        String dimArg = ResourceLocationArgument.getId(ctx, "dimension").toString();
+        ServerLevel level = findLevel(source.getServer(), dimArg);
+        if (level == null) {
+            source.sendFailure(Component.translatable("message.abysscore.dimen.not_found_or_unloaded", dimArg));
+            return 0;
+        }
+
+        String key = level.dimension().location().toString();
+        int moved = 0;
+        for (ServerPlayer target : EntityArgument.getPlayers(ctx, "players")) {
+            boolean arrived = source.getEntity() instanceof ServerPlayer staff
+                    ? ACDimensionTeleport.pull(staff, target, level) : ACDimensionTeleport.send(target, level);
+            if (arrived) {
+                moved++;
+                source.sendSuccess(() -> Component.translatable("message.abysscore.dimen.pulled", target.getName(), key), true);
+            } else {
+                source.sendFailure(Component.translatable("message.abysscore.dimen.pull_failed", target.getName(), key));
+            }
+        }
+        return moved;
     }
 
 
@@ -140,24 +182,17 @@ public class ACDimenCommands {
             String key = level.dimension().location().toString();
             String stateTag = "";
 
-            String name = level.dimension().location().getPath();
-            Optional<ACDimensionData> managed = ACDimensionManager.get(name);
-            if (managed.isPresent()) {
-                stateTag = " [abysscore:" + managed.get().state.name().toLowerCase() + "]";
+            if (managedName(level.dimension().location()) != null) {
+                stateTag = " [abysscore]";
             }
 
             final String line = "  " + key + stateTag;
             source.sendSuccess(() -> Component.literal(line), false);
         });
 
-        // Also show PENDING_CREATE and UNLOADED dims (not currently loaded)
         ACDimensionManager.getAll().forEach(data -> {
-            if (data.state == ACDimensionData.State.PENDING_CREATE
-                    || data.state == ACDimensionData.State.UNLOADED
-                    || data.state == ACDimensionData.State.PENDING_REMOVE) {
-                String note = data.state == ACDimensionData.State.PENDING_CREATE ? " (restart required)" : "";
-                String line = "  abysscore:" + data.name + " [" + data.state.name().toLowerCase() + "]" + note;
-                source.sendSuccess(() -> Component.literal(line), false);
+            if (ACDimensionManager.findLevel(server, data.name) == null) {
+                source.sendSuccess(() -> Component.literal("  abysscore:" + data.name + " [unloaded]"), false);
             }
         });
 
@@ -187,26 +222,21 @@ public class ACDimenCommands {
     private static int executeUnload(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
         String dimArg  = ResourceLocationArgument.getId(ctx, "dimension").toString();
-        String dimName = ResourceLocationArgument.getId(ctx, "dimension").getPath();
+        String dimName = managedName(ResourceLocationArgument.getId(ctx, "dimension"));
 
         if (isVanillaDim(dimArg)) {
             source.sendFailure(Component.translatable("message.abysscore.dimen.cannot_unload_vanilla", dimArg));
             return 0;
         }
-
-        if (ACDimensionManager.exists(dimName)) {
-            boolean success = ACDimensionManager.unload(dimName, source.getServer());
-            if (!success) {
-                source.sendFailure(Component.translatable("message.abysscore.dimen.not_found_or_unloaded", dimArg));
-                return 0;
-            }
-            source.sendSuccess(
-                    () -> Component.translatable("message.abysscore.dimen.unloaded_pending", dimArg), true);
-            return 1;
+        if (dimName == null) {
+            source.sendFailure(Component.translatable("message.abysscore.dimen.cannot_unload_external", dimArg));
+            return 0;
         }
-
-        source.sendFailure(Component.translatable("message.abysscore.dimen.cannot_unload_external", dimArg));
-        return 0;
+        if (!ACDimensionManager.unload(dimName, source.getServer(), ok -> report(source, ok, "unloaded", dimName))) {
+            source.sendFailure(Component.translatable("message.abysscore.dimen.not_found_or_unloaded", dimArg));
+            return 0;
+        }
+        return 1;
     }
 
 
@@ -216,18 +246,13 @@ public class ACDimenCommands {
     private static int executeLoad(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
         String dimArg  = ResourceLocationArgument.getId(ctx, "dimension").toString();
-        String dimName = ResourceLocationArgument.getId(ctx, "dimension").getPath();
+        String dimName = managedName(ResourceLocationArgument.getId(ctx, "dimension"));
 
-        boolean success = ACDimensionManager.load(dimName, source.getServer());
-        if (!success) {
+        if (dimName == null
+                || !ACDimensionManager.load(dimName, source.getServer(), ok -> report(source, ok, "loaded", dimName))) {
             source.sendFailure(Component.translatable("message.abysscore.dimen.not_found_or_loaded", dimArg));
             return 0;
         }
-
-        source.sendSuccess(
-                () -> Component.translatable("message.abysscore.dimen.load_pending", dimArg),
-                true
-        );
         return 1;
     }
 
@@ -238,7 +263,7 @@ public class ACDimenCommands {
     private static int executeRemove(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
         String dimArg  = ResourceLocationArgument.getId(ctx, "dimension").toString();
-        String dimName = ResourceLocationArgument.getId(ctx, "dimension").getPath();
+        String dimName = managedName(ResourceLocationArgument.getId(ctx, "dimension"));
 
         if (!(source.getEntity() instanceof ServerPlayer player)) {
             source.sendFailure(Component.translatable("message.abysscore.dimen.player_only"));
@@ -250,7 +275,7 @@ public class ACDimenCommands {
             return 0;
         }
 
-        if (!ACDimensionManager.exists(dimName)) {
+        if (dimName == null) {
             source.sendFailure(Component.translatable("message.abysscore.dimen.not_found", dimArg));
             return 0;
         }
@@ -264,22 +289,32 @@ public class ACDimenCommands {
             return 0;
         }
 
-        boolean success = ACDimensionManager.confirmRemove(dimName, source.getServer());
-        if (!success) {
+        if (!ACDimensionManager.delete(dimName, source.getServer(), ok -> report(source, ok, "removed", dimName))) {
             source.sendFailure(Component.translatable("message.abysscore.dimen.remove_failed", dimArg));
             return 0;
         }
-
-        source.sendSuccess(
-                () -> Component.translatable("message.abysscore.dimen.removed_pending", dimArg),
-                true
-        );
         return 1;
     }
 
 
 
     // Helpers
+
+    /** Runs at the end of the tick, when the level was really opened or closed */
+    private static void report(CommandSourceStack source, boolean ok, String action, String name) {
+        if (ok) {
+            source.sendSuccess(() -> Component.translatable("message.abysscore.dimen." + action, name), true);
+        } else {
+            source.sendFailure(Component.translatable("message.abysscore.dimen.action_failed", name));
+        }
+    }
+
+    /** "abysscore:x" or just "x" -> "x" if AbyssCore made it, otherwise null (other mods' dimensions) */
+    @Nullable
+    private static String managedName(ResourceLocation id) {
+        boolean ours = id.getNamespace().equals("abysscore") || id.getNamespace().equals("minecraft");
+        return ours && ACDimensionManager.exists(id.getPath()) ? id.getPath() : null;
+    }
 
     private static ServerLevel findLevel(MinecraftServer server, String dimArg) {
         for (ServerLevel level : server.getAllLevels()) {
@@ -296,7 +331,7 @@ public class ACDimenCommands {
     }
 
     private static List<String> getAllLoadedDimKeys(MinecraftServer server) {
-        List<String> keys = new java.util.ArrayList<>();
+        List<String> keys = new ArrayList<>();
         server.getAllLevels().forEach(l -> keys.add(l.dimension().location().toString()));
         return keys;
     }
@@ -307,9 +342,9 @@ public class ACDimenCommands {
             .toList();
     }
 
-    private static List<String> getManagedUnloadedDimNames() {
+    private static List<String> getManagedUnloadedDimNames(MinecraftServer server) {
         return ACDimensionManager.getAll().stream()
-            .filter(d -> d.state == ACDimensionData.State.UNLOADED)
+            .filter(d -> ACDimensionManager.findLevel(server, d.name) == null)
             .map(d -> d.name)
             .toList();
     }
@@ -321,7 +356,7 @@ public class ACDimenCommands {
     }
 
     private static List<String> getUnloadableDimKeys(MinecraftServer server) {
-        List<String> keys = new java.util.ArrayList<>();
+        List<String> keys = new ArrayList<>();
         server.getAllLevels().forEach(level -> {
             String key = level.dimension().location().toString();
             if (!isVanillaDim(key)) {

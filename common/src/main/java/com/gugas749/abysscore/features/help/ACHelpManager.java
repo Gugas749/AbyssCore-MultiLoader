@@ -3,6 +3,7 @@ package com.gugas749.abysscore.features.help;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.MinecraftServer;
@@ -127,8 +128,8 @@ public class ACHelpManager {
                     ClickEvent.Action.RUN_COMMAND,
                     "/abysscore helpaccept " + request.playerName
                 ))
-                .withHoverEvent(new net.minecraft.network.chat.HoverEvent(
-                    net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
+                .withHoverEvent(new HoverEvent(
+                    HoverEvent.Action.SHOW_TEXT,
                     Component.translatable("message.abysscore.help.tp_hover", request.playerName)
                 ))
             );

@@ -2,13 +2,15 @@ package com.gugas749.abysscore.platform;
 
 import com.gugas749.abysscore.platform.services.IPlatformHelper;
 import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.loading.FMLLoader;
 import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.LevelEvent;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -28,11 +30,6 @@ public class ForgePlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public boolean isDevelopmentEnvironment() {
-        return !FMLLoader.isProduction();
-    }
-
-    @Override
     public Path getConfigDir() {
         return FMLPaths.CONFIGDIR.get();
     }
@@ -47,5 +44,23 @@ public class ForgePlatformHelper implements IPlatformHelper {
     @Override
     public ResourceLocation getEffectId(MobEffectInstance effect) {
         return BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect());
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onLevelOpened(MinecraftServer server, ServerLevel level) {
+        server.markWorldsDirty();
+        MinecraftForge.EVENT_BUS.post(new LevelEvent.Load(level));
+    }
+
+    @Override
+    public void onLevelClosing(ServerLevel level) {
+        MinecraftForge.EVENT_BUS.post(new LevelEvent.Unload(level));
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onLevelClosed(MinecraftServer server) {
+        server.markWorldsDirty();
     }
 }

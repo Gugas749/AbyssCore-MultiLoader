@@ -7,6 +7,7 @@ import com.gugas749.abysscore.features.bind.BindManager;
 import com.gugas749.abysscore.features.blind.ACBlindManager;
 import com.gugas749.abysscore.features.bulk.BulkCommandManager;
 import com.gugas749.abysscore.features.dimen.ACDimensionManager;
+import com.gugas749.abysscore.features.dimen.ACDimensionTeleport;
 import com.gugas749.abysscore.features.help.ACHelpManager;
 import com.gugas749.abysscore.features.movement.ACMovementSettings;
 import com.gugas749.abysscore.features.title.ACTitle;
@@ -17,15 +18,13 @@ import com.gugas749.abysscore.features.vanish.VanishOption;
 import com.gugas749.abysscore.network.menu.packets.MenuActionPacket;
 import com.gugas749.abysscore.network.menu.packets.OpenMainMenuPacket;
 import com.gugas749.abysscore.network.menu.packets.SaveTitlePacket;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.levelgen.Heightmap;
 import com.gugas749.abysscore.api.network.AbyssPacketContext;
 
+import javax.annotation.Nullable;
 import java.util.*;
 
 public class MenuPacketHandlers {
@@ -57,17 +56,15 @@ public class MenuPacketHandlers {
 
         List<OpenMainMenuPacket.DimEntry> dims = new ArrayList<>();
         for (String key : loaded) {
-            // A loaded AbyssCore dim shows its registry state (e.g. PENDING_REMOVE until the restart)
-            String state = "LOADED";
-            if (key.startsWith("abysscore:")) {
-                state = ACDimensionManager.get(key.substring("abysscore:".length())).map(d -> d.state.name()).orElse("LOADED");
-            }
-            dims.add(new OpenMainMenuPacket.DimEntry(key, state));
+            var managed = key.startsWith("abysscore:")
+                    ? ACDimensionManager.get(key.substring("abysscore:".length())).orElse(null) : null;
+            dims.add(new OpenMainMenuPacket.DimEntry(key, "LOADED",
+                    managed != null ? managed.displayName : "", managed != null));
         }
         ACDimensionManager.getAll().forEach(d -> {
             String key = "abysscore:" + d.name;
             if (!loaded.contains(key)) {
-                dims.add(new OpenMainMenuPacket.DimEntry(key, d.state.name()));
+                dims.add(new OpenMainMenuPacket.DimEntry(key, "UNLOADED", d.displayName, true));
             }
         });
 
@@ -107,7 +104,7 @@ public class MenuPacketHandlers {
         return switch (action) {
             case TOGGLE_VANISH, TOGGLE_TEAM_VISIBILITY,
                  VANISH_SHOW_TO, VANISH_HIDE_FROM, VANISH_CLEAR, VANISH_SET_OPTION,
-                 DIMEN_TP, DIMEN_CREATE -> AbyssPermissionLevel.ADMIN;
+                 DIMEN_TP, DIMEN_CREATE, DIMEN_PULL -> AbyssPermissionLevel.ADMIN;
             default -> AbyssPermissionLevel.MODERATOR;
         };
     }
@@ -186,15 +183,20 @@ public class MenuPacketHandlers {
 
                 // Dimen
                 case DIMEN_TP -> {
-                    String dimKey = packet.stringArg1();
-                    for (ServerLevel level : server.getAllLevels()) {
-                        if (level.dimension().location().toString().equals(dimKey)) {
-                            BlockPos at = arrivalPos(level);
-                            op.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5,
-                                    op.getYRot(), op.getXRot());
-                            break;
-                        }
+                    ServerLevel level = findLevel(server, packet.stringArg1());
+                    if (level != null) {
+                        ACDimensionTeleport.send(op, level);
                     }
+                }
+                case DIMEN_PULL -> {
+                    ServerLevel level = findLevel(server, packet.stringArg1());
+                    ServerPlayer target = getPlayer(server, packet.targetUUID());
+                    if (level == null || target == null) {
+                        return;
+                    }
+                    boolean arrived = ACDimensionTeleport.pull(op, target, level);
+                    op.sendSystemMessage(Component.translatable(arrived ? "message.abysscore.dimen.pulled"
+                            : "message.abysscore.dimen.pull_failed", target.getName(), packet.stringArg1()));
                 }
 
                 // Player movement settings
@@ -221,16 +223,11 @@ public class MenuPacketHandlers {
                         op.sendSystemMessage(Component.translatable("message.abysscore.bulk.no_permission"));
                         return;
                     }
-                    for (String cmd : bulk.commands) {
-                        try {
-                            op.getServer().getCommands().performPrefixedCommand(
-                                    op.createCommandSourceStack(), cmd);
-                        } catch (Exception ignored) {}
-                    }
+                    BulkCommandManager.runAll(bulk, op.createCommandSourceStack());
                 });
                 case BULK_BIND -> BindManager.setBinding(op.getUUID(),
                         packet.intArg(), packet.stringArg1());
-                case BULK_UNBIND -> BindManager.setBinding(op.getUUID(), packet.intArg(), "");
+                case BULK_UNBIND -> BindManager.clearBinding(op.getUUID(), packet.intArg());
             }
         });
     }
@@ -263,6 +260,16 @@ public class MenuPacketHandlers {
         return uuid != null ? server.getPlayerList().getPlayer(uuid) : null;
     }
 
+    @Nullable
+    private static ServerLevel findLevel(MinecraftServer server, String key) {
+        for (ServerLevel level : server.getAllLevels()) {
+            if (level.dimension().location().toString().equals(key)) {
+                return level;
+            }
+        }
+        return null;
+    }
+
     private static void toggleVanish(MinecraftServer server, UUID uuid) {
         ServerPlayer target = getPlayer(server, uuid);
         if (target != null) {
@@ -278,39 +285,5 @@ public class MenuPacketHandlers {
             case "minecraft:the_end"    -> 2;
             default -> 3;
         };
-    }
-
-    /** Where "Teleport" lands: under the roof in the Nether, on solid ground elsewhere */
-    private static BlockPos arrivalPos(ServerLevel level) {
-        BlockPos spawn = level.getSharedSpawnPos();
-        if (level.dimensionType().hasCeiling()) {
-            // Below the 5-block bedrock roof: its air pockets would trap you
-            BlockPos found = standingSpotBelow(level, spawn.getX(), spawn.getZ(),
-                    level.getMinBuildHeight() + level.getLogicalHeight() - 7);
-            return found != null ? found : spawn;
-        }
-        for (BlockPos column : List.of(spawn, BlockPos.ZERO)) {
-            level.getChunk(column.getX() >> 4, column.getZ() >> 4);   // getHeight reads min height for unloaded chunks
-            int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
-            if (top > level.getMinBuildHeight()) {
-                return new BlockPos(column.getX(), top, column.getZ());
-            }
-        }
-        return spawn;
-    }
-
-    /** Scans down from startY for solid, fluid-free ground with two air blocks above it */
-    @javax.annotation.Nullable
-    private static BlockPos standingSpotBelow(ServerLevel level, int x, int z, int startY) {
-        for (int y = startY; y > level.getMinBuildHeight(); y--) {
-            BlockPos feet = new BlockPos(x, y, z);
-            BlockPos ground = feet.below();
-            if (level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()
-                    && level.getFluidState(ground).isEmpty()
-                    && level.getBlockState(ground).isFaceSturdy(level, ground, Direction.UP)) {
-                return feet;
-            }
-        }
-        return null;
     }
 }

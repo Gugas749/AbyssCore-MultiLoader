@@ -6,6 +6,7 @@ import com.gugas749.abysscore.api.gui.theme.AbyssTheme;
 import com.gugas749.abysscore.api.gui.widget.AbyssButton;
 import com.gugas749.abysscore.api.gui.widget.AbyssScrollList;
 import com.gugas749.abysscore.api.gui.widget.AbyssTextField;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -136,7 +137,7 @@ public class AbyssDialog extends Screen {
             choiceList.setItems(choices);
             choiceList.setSelected(inputValue.isEmpty() ? null : inputValue);
             choiceList.onSelect(name -> {
-                long now = net.minecraft.Util.getMillis();
+                long now = Util.getMillis();
                 boolean doubleClick = name.equals(inputValue) && now - lastPick < 300;
                 lastPick = now;
                 inputValue = name;

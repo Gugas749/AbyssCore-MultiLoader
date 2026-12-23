@@ -49,7 +49,8 @@ public class AbysscoreServerConfig {
 
     // Load / Save
 
-    public static void load() {
+    /** False = the file could not be read (values not in the file keep their current value) */
+    public static boolean load() {
         try {
             Files.createDirectories(CONFIG_FILE.getParent());
         } catch (IOException e) {
@@ -58,13 +59,13 @@ public class AbysscoreServerConfig {
 
         if (!Files.exists(CONFIG_FILE)) {
             save(); // write defaults on first run
-            return;
+            return true;
         }
 
         try (Reader reader = Files.newBufferedReader(CONFIG_FILE)) {
             JsonObject obj = GSON.fromJson(reader, JsonObject.class);
             if (obj == null) {
-                return;
+                return true;
             }
 
             if (obj.has("chat_lock_enabled")) {
@@ -88,8 +89,10 @@ public class AbysscoreServerConfig {
             }
 
             Constants.LOG.info("[AbyssCore] Server config loaded.");
-        } catch (IOException e) {
+            return true;
+        } catch (IOException | RuntimeException e) {
             Constants.LOG.error("[AbyssCore] Failed to load server config: {}", e.getMessage());
+            return false;
         }
     }
 

@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public class RegionScreenPacketHandlers {
     public static void handleRequest(RequestRegionScreenPacket packet, AbyssPacketContext ctx) {
@@ -62,7 +63,7 @@ public class RegionScreenPacketHandlers {
             }
 
             data.getRegion(name).ifPresent(region -> {
-                new java.util.HashSet<>(region.tags()).forEach(tag ->
+                new HashSet<>(region.tags()).forEach(tag ->
                     data.removeTagFromRegion(name, tag));
                 packet.tags().forEach(tag -> data.addTagToRegion(name, tag));
                 data.setEntryFilterTag(name, packet.entryFilterTag());

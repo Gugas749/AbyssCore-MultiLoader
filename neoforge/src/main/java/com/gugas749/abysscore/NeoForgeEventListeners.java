@@ -9,6 +9,7 @@ import com.gugas749.abysscore.api.weather.AbyssWeather;
 import com.gugas749.abysscore.commands.subRegisters.ACGodCommands;
 import com.gugas749.abysscore.features.blind.ACBlindManager;
 import com.gugas749.abysscore.features.chat.ACChatLockListener;
+import com.gugas749.abysscore.features.dimen.ACDimensionManager;
 import com.gugas749.abysscore.features.regions.ACBlockProtectionListener;
 import com.gugas749.abysscore.features.regions.ACKeepInventoryListener;
 import com.gugas749.abysscore.features.regions.ACNoEntryListener;
@@ -27,6 +28,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.CommandEvent;
 import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
+import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
@@ -77,6 +79,7 @@ public class NeoForgeEventListeners {
         AbyssPermissionSync.onServerTick(event.getServer());
         AbyssCinematics.onServerTick(event.getServer());
         AbyssWeather.onServerTick(event.getServer());
+        ACDimensionManager.onServerTick(event.getServer());
     }
 
 
@@ -188,7 +191,22 @@ public class NeoForgeEventListeners {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
+        // /tp and /spreadplayers are run by staff: the moved player needs no permission
+        if (event instanceof EntityTeleportEvent.TeleportCommand
+                || event instanceof EntityTeleportEvent.SpreadPlayersCommand) {
+            ACDimensionManager.authorizeEntry(player);
+            return;
+        }
         if (blockProtect.checkTeleport(player)) {
+            event.setCanceled(true);
+        }
+    }
+
+    // Dimension access rules
+    @SubscribeEvent
+    public void onTravelToDimension(EntityTravelToDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player
+                && ACDimensionManager.checkEntry(player, event.getDimension().location())) {
             event.setCanceled(true);
         }
     }

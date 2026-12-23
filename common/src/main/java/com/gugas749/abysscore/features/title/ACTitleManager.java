@@ -31,9 +31,8 @@ public class ACTitleManager {
 
     // Load / Save
 
-    public static void load() {
-        titles.clear();
-
+    /** False = the file is broken and the titles in memory were kept */
+    public static boolean load() {
         try {
             Files.createDirectories(CONFIG_FILE.getParent());
         } catch (IOException e) {
@@ -41,20 +40,26 @@ public class ACTitleManager {
         }
 
         if (!Files.exists(CONFIG_FILE)) {
-            return;
+            titles.clear();
+            return true;
         }
+        Map<String, ACTitle> loaded = new LinkedHashMap<>();
         try (Reader reader = Files.newBufferedReader(CONFIG_FILE)) {
             JsonArray arr = GSON.fromJson(reader, JsonArray.class);
             if (arr != null) {
                 arr.forEach(el -> {
                     ACTitle t = ACTitle.fromJson(el.getAsJsonObject());
-                    titles.put(t.id, t);
+                    loaded.put(t.id, t);
                 });
             }
-            Constants.LOG.info("[AbyssCore] Loaded {} title(s).", titles.size());
-        } catch (IOException e) {
-            Constants.LOG.error("[AbyssCore] Failed to load titles: {}", e.getMessage());
+        } catch (IOException | RuntimeException e) {
+            Constants.LOG.error("[AbyssCore] Failed to load titles, keeping the old ones: {}", e.getMessage());
+            return false;
         }
+        titles.clear();
+        titles.putAll(loaded);
+        Constants.LOG.info("[AbyssCore] Loaded {} title(s).", titles.size());
+        return true;
     }
 
     public static void save() {

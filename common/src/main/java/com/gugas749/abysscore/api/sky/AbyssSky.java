@@ -218,22 +218,29 @@ public final class AbyssSky {
     }
 
     public static void load() {
-        PRESETS.clear();
-        DIMENSIONS.clear();
+        reload();
+    }
+
+    /** Reads the file again. False = the file is broken and the skies in memory were kept */
+    public static boolean reload() {
         if (!Files.exists(SAVE_PATH)) {
+            PRESETS.clear();
+            DIMENSIONS.clear();
             addDefaults();
             save();
-            return;
+            return true;
         }
+        Map<String, AbyssSkySpec> presets = new LinkedHashMap<>();
+        Map<ResourceLocation, AbyssSkySpec> dimensions = new LinkedHashMap<>();
         try (Reader r = Files.newBufferedReader(SAVE_PATH, StandardCharsets.UTF_8)) {
             JsonObject root = GSON.fromJson(r, JsonObject.class);
             if (root == null) {
-                return;
+                root = new JsonObject();
             }
             if (root.has("presets")) {
                 for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("presets").entrySet()) {
                     try {
-                        PRESETS.put(e.getKey().toLowerCase(Locale.ROOT), AbyssSkySpec.fromJson(e.getValue().getAsJsonObject()));
+                        presets.put(e.getKey().toLowerCase(Locale.ROOT), AbyssSkySpec.fromJson(e.getValue().getAsJsonObject()));
                     } catch (Exception ex) {
                         Constants.LOG.warn("[AbyssCore] Skipping bad sky preset '{}': {}", e.getKey(), ex.getMessage());
                     }
@@ -246,15 +253,21 @@ public final class AbyssSky {
                         continue;
                     }
                     try {
-                        DIMENSIONS.put(id, AbyssSkySpec.fromJson(e.getValue().getAsJsonObject()));
+                        dimensions.put(id, AbyssSkySpec.fromJson(e.getValue().getAsJsonObject()));
                     } catch (Exception ex) {
                         Constants.LOG.warn("[AbyssCore] Skipping bad sky for '{}': {}", e.getKey(), ex.getMessage());
                     }
                 }
             }
         } catch (Exception e) {
-            Constants.LOG.error("[AbyssCore] Could not read {}", SAVE_PATH, e);
+            Constants.LOG.error("[AbyssCore] Could not read {}, keeping the old skies", SAVE_PATH, e);
+            return false;
         }
+        PRESETS.clear();
+        PRESETS.putAll(presets);
+        DIMENSIONS.clear();
+        DIMENSIONS.putAll(dimensions);
+        return true;
     }
 
     public static void save() {

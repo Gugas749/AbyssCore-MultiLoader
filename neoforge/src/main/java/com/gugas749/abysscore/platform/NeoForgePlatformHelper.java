@@ -2,13 +2,15 @@ package com.gugas749.abysscore.platform;
 
 import com.gugas749.abysscore.platform.services.IPlatformHelper;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.LevelEvent;
 
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 
@@ -28,11 +30,6 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     }
 
     @Override
-    public boolean isDevelopmentEnvironment() {
-        return !FMLLoader.isProduction();
-    }
-
-    @Override
     public Path getConfigDir() {
         return FMLPaths.CONFIGDIR.get();
     }
@@ -48,5 +45,23 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public ResourceLocation getEffectId(MobEffectInstance effect) {
         return effect.getEffect().unwrapKey().map(ResourceKey::location).orElse(null);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onLevelOpened(MinecraftServer server, ServerLevel level) {
+        server.markWorldsDirty();
+        NeoForge.EVENT_BUS.post(new LevelEvent.Load(level));
+    }
+
+    @Override
+    public void onLevelClosing(ServerLevel level) {
+        NeoForge.EVENT_BUS.post(new LevelEvent.Unload(level));
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onLevelClosed(MinecraftServer server) {
+        server.markWorldsDirty();
     }
 }

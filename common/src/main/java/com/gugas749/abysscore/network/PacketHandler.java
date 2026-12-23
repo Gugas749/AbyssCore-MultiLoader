@@ -23,6 +23,7 @@ import com.gugas749.abysscore.api.weather.WeatherSyncPacket;
 import com.gugas749.abysscore.api.weather.client.AbyssWeatherClient;
 import com.gugas749.abysscore.client.ACVanishHudHandler;
 import com.gugas749.abysscore.client.ui.screens.BlindScreen;
+import com.gugas749.abysscore.client.ui.screens.DimenConfigScreen;
 import com.gugas749.abysscore.client.ui.screens.SkyPanelScreen;
 import com.gugas749.abysscore.client.ui.screens.WeatherTab;
 import com.gugas749.abysscore.features.regions.ACNoEntryListener;
@@ -31,6 +32,8 @@ import com.gugas749.abysscore.network.binds.KeyPressPacket;
 import com.gugas749.abysscore.network.blind.BlindSyncPacket;
 import com.gugas749.abysscore.network.bulk.SubmitBulkCommandHandler;
 import com.gugas749.abysscore.network.bulk.SubmitBulkCommandPacket;
+import com.gugas749.abysscore.network.dimen.DimenConfigPacket;
+import com.gugas749.abysscore.network.dimen.DimenEditPacket;
 import com.gugas749.abysscore.network.dimen.DimenPacketHandlers;
 import com.gugas749.abysscore.network.dimen.OpenDimenCreateScreenPacket;
 import com.gugas749.abysscore.network.dimen.SubmitDimenCreatePacket;
@@ -49,7 +52,7 @@ import com.gugas749.abysscore.network.weather.WeatherPanelHandlers;
 import com.gugas749.abysscore.network.weather.WeatherPanelPacket;
 
 public class PacketHandler {
-    public static final String PROTOCOL_VERSION = "11";  // bump when a packet changes
+    public static final String PROTOCOL_VERSION = "12";  // bump when a packet changes
 
     public static final AbyssChannel CHANNEL =
             AbyssNetworking.createChannel(Constants.MOD_ID, PROTOCOL_VERSION, PacketHandler::register);
@@ -116,5 +119,9 @@ public class PacketHandler {
         // Voices
         r.s2c("voice", VoicePacket.class, VoicePacket.CODEC, () -> AbyssVoicesClient::handle);
         r.c2s("voice_send", VoiceSendPacket.class, VoiceSendPacket.CODEC, VoiceSendPacket::handle);
+
+        // Dimension config panel
+        r.s2c("dimen_config", DimenConfigPacket.class, DimenConfigPacket.CODEC, () -> DimenConfigScreen::handle);
+        r.c2s("dimen_edit", DimenEditPacket.class, DimenEditPacket.CODEC, DimenPacketHandlers::handleEdit);
     }
 }

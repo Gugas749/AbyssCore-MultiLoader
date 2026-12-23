@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.platform.Services;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.io.IOException;
@@ -34,12 +35,20 @@ public class AbyssPermissionHandler {
     }
 
     public static boolean has(ServerPlayer player, AbyssPermissionLevel required) {
+        // OP status is read live, so /op and /deop work without a relog
+        if (player.hasPermissions(2)) {
+            return true;
+        }
         if (required == AbyssPermissionLevel.ADMIN) {
-            return player.hasPermissions(2);
+            return false;
         }
 
         AbyssPermissionLevel level = permissions.getOrDefault(
                 player.getUUID(), AbyssPermissionLevel.PLAYER);
+        // A stored ADMIN without OP is not trusted (same rule as onPlayerJoin)
+        if (level == AbyssPermissionLevel.ADMIN) {
+            level = AbyssPermissionLevel.PLAYER;
+        }
         return level.isAtLeast(required);
     }
 
@@ -56,7 +65,7 @@ public class AbyssPermissionHandler {
         if (has(player, required)) {
             return true;
         }
-        player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+        player.sendSystemMessage(Component.translatable(
                 "message.abysscore.no_permission", required.name()));
         return false;
     }
@@ -66,8 +75,11 @@ public class AbyssPermissionHandler {
     // Load / Save
 
     public static void load() {
-        permissions.clear();
+        reload();
+    }
 
+    /** Reads the file again. False = the file is broken and the permissions in memory were kept */
+    public static boolean reload() {
         try {
             Files.createDirectories(CONFIG_FILE.getParent());
         } catch (IOException e) {
@@ -75,22 +87,30 @@ public class AbyssPermissionHandler {
         }
 
         if (!Files.exists(CONFIG_FILE)) {
-            return;
+            permissions.clear();
+            return true;
         }
+        Map<UUID, AbyssPermissionLevel> loaded = new HashMap<>();
         try (Reader reader = Files.newBufferedReader(CONFIG_FILE)) {
             var obj = GSON.fromJson(reader, com.google.gson.JsonObject.class);
             if (obj != null) {
-                obj.entrySet().forEach(e -> {
-                    UUID uuid = UUID.fromString(e.getKey());
-                    AbyssPermissionLevel level = AbyssPermissionLevel.valueOf(
-                            e.getValue().getAsString());
-                    permissions.put(uuid, level);
-                });
+                for (var e : obj.entrySet()) {
+                    try {
+                        loaded.put(UUID.fromString(e.getKey()),
+                                AbyssPermissionLevel.valueOf(e.getValue().getAsString().toUpperCase(Locale.ROOT)));
+                    } catch (RuntimeException ex) {
+                        Constants.LOG.warn("[AbyssCore] Skipping bad permission entry '{}': {}", e.getKey(), ex.getMessage());
+                    }
+                }
             }
-            Constants.LOG.info("[AbyssCore] Loaded {} permission(s).", permissions.size());
-        } catch (IOException e) {
-            Constants.LOG.error("[AbyssCore] Failed to load permissions: {}", e.getMessage());
+        } catch (IOException | RuntimeException e) {
+            Constants.LOG.error("[AbyssCore] Failed to load permissions, keeping the old ones: {}", e.getMessage());
+            return false;
         }
+        permissions.clear();
+        permissions.putAll(loaded);
+        Constants.LOG.info("[AbyssCore] Loaded {} permission(s).", permissions.size());
+        return true;
     }
 
     public static void save() {

@@ -1,5 +1,6 @@
 package com.gugas749.abysscore.api.damages;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -41,7 +42,7 @@ public class AbyssDamageSources {
         return new DamageSource(holder(key, level), directEntity, causingEntity);
     }
 
-    private static net.minecraft.core.Holder<DamageType> holder(ResourceKey<DamageType> key, Level level) {
+    private static Holder<DamageType> holder(ResourceKey<DamageType> key, Level level) {
         Registry<DamageType> registry = level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE);
         return registry.getHolderOrThrow(key);
     }

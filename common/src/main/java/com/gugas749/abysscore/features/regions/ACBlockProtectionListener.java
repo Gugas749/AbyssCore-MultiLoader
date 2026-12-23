@@ -1,6 +1,7 @@
 package com.gugas749.abysscore.features.regions;
 
 import com.gugas749.abysscore.Constants;
+import com.gugas749.abysscore.features.dimen.ACDimensionManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -195,14 +196,13 @@ public class ACBlockProtectionListener {
 
     /** True = cancel the spawn */
     public boolean checkMobSpawn(ServerLevel level, BlockPos pos, MobCategory category) {
-        String dimension = level.dimension().location().toString();
         if (category == MobCategory.MONSTER) {
-            if (ACRegionSavedData.get(level).isRestrictedAt(dimension, pos, NO_MOBSPAWNING_HOSTILE_TAG)) {
+            if (isRestrictedAt(level, pos, NO_MOBSPAWNING_HOSTILE_TAG)) {
                 return true;
             }
         }
         if (category != MobCategory.MONSTER && category != MobCategory.MISC) {
-            if (ACRegionSavedData.get(level).isRestrictedAt(dimension, pos, NO_MOBSPAWNING_PACIFIC_TAG)) {
+            if (isRestrictedAt(level, pos, NO_MOBSPAWNING_PACIFIC_TAG)) {
                 return true;
             }
         }
@@ -219,7 +219,7 @@ public class ACBlockProtectionListener {
 
     private boolean isRestrictedAt(ServerLevel level, BlockPos pos, String tag) {
         String dimension = level.dimension().location().toString();
-        return ACRegionSavedData.get(level).isRestrictedAt(dimension, pos, tag);
+        return ACDimensionManager.hasTag(level, tag) || ACRegionSavedData.get(level).isRestrictedAt(dimension, pos, tag);
     }
 
     private void notify(Player player, String translationKey) {

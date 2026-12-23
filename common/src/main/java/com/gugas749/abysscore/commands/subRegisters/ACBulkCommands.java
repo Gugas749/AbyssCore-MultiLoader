@@ -1,6 +1,5 @@
 package com.gugas749.abysscore.commands.subRegisters;
 
-import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
 import com.gugas749.abysscore.features.bulk.BulkCommandData;
@@ -129,21 +128,8 @@ public class ACBulkCommands {
             return 0;
         }
 
-        int executed = 0;
-        for (String cmd : data.commands) {
-            try {
-                source.getServer().getCommands().getDispatcher().execute(cmd, source);
-                executed++;
-            } catch (Exception e) {
-                Constants.LOG.warn(
-                    "[AbyssCore] Bulk command '{}' failed on sub-command '{}': {}",
-                    name, cmd, e.getMessage()
-                );
-                source.sendFailure(
-                    Component.translatable("message.abysscore.bulk.cmd_failed", cmd)
-                );
-            }
-        }
+        // Each sub-command reports its own errors, like a typed command
+        int executed = BulkCommandManager.runAll(data, source);
 
         int finalExecuted = executed;
         source.sendSuccess(

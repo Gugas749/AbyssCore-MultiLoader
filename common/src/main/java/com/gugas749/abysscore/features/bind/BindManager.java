@@ -50,6 +50,11 @@ public class BindManager {
         return Collections.unmodifiableMap(getOrLoad(uuid));
     }
 
+    /** /abysscore reload: binds are read again from the files the next time they are used */
+    public static void clearCache() {
+        cache.clear();
+    }
+
 
 
     // Internal
@@ -68,7 +73,8 @@ public class BindManager {
             Type type = new TypeToken<LinkedHashMap<String, String>>() {}.getType();
             Map<String, String> result = GSON.fromJson(reader, type);
             return result != null ? result : new LinkedHashMap<>();
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
+            // RuntimeException: hand-edited file with bad JSON
             Constants.LOG.error("[AbyssCore] Failed to load binds for {}: {}", uuid, e.getMessage());
             return new LinkedHashMap<>();
         }

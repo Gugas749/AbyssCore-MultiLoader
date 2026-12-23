@@ -17,6 +17,8 @@ import com.gugas749.abysscore.client.ui.screens.VoicesTab;
 import com.gugas749.abysscore.client.ui.screens.WeatherTab;
 import com.gugas749.abysscore.features.vanish.VanishOption;
 import com.gugas749.abysscore.network.AbyssNetwork;
+import com.gugas749.abysscore.network.dimen.DimenConfigPacket;
+import com.gugas749.abysscore.network.dimen.DimenEditPacket;
 import com.gugas749.abysscore.network.menu.packets.MenuActionPacket;
 import com.gugas749.abysscore.network.menu.packets.OpenMainMenuPacket;
 import com.gugas749.abysscore.network.menu.packets.RequestRegionScreenPacket;
@@ -29,6 +31,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
+import java.util.function.IntConsumer;
 import javax.annotation.Nullable;
 import java.util.*;
 import java.util.function.Consumer;
@@ -107,6 +110,26 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
 
 
     // Shared helpers
+
+    /** The config screen in front of this menu changed (or made, or deleted) a dimension */
+    public void updateDimension(DimenConfigPacket pkt) {
+        String key = "abysscore:" + pkt.name();
+        var entry = new OpenMainMenuPacket.DimEntry(key, pkt.loaded() ? "LOADED" : "UNLOADED", pkt.displayName(), true);
+        int index = 0;
+        while (index < dims.size() && !dims.get(index).name().equals(key)) {
+            index++;
+        }
+        boolean known = index < dims.size();
+        if (pkt.deleted()) {
+            if (known) {
+                dims.remove(index);
+            }
+        } else if (known) {
+            dims.set(index, entry);
+        } else {
+            dims.add(entry);
+        }
+    }
 
     private static void send(MenuActionPacket packet) {
         AbyssNetwork.sendToServer(packet);
@@ -218,7 +241,7 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
 
         /** A slider over SPEED_STEPS. Sends only when it lands on a different step, not on every pixel */
         private AbyssSlider speedSlider(int x, int y, int w, int currentPct, String labelKey,
-                                        java.util.function.IntConsumer onStep) {
+                                        IntConsumer onStep) {
             int last = SPEED_STEPS.length - 1;
             int[] sent = {stepIndex(currentPct)};
             return new AbyssSlider(x, y, w, (double) sent[0] / last,
@@ -679,8 +702,8 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
             var list = ctx.add(new AbyssScrollList<OpenMainMenuPacket.DimEntry>(
                     ctx.x, ctx.y, ctx.width, listHeight(ctx, 0), ROW_H,
                     (g, d, x, y, w, h, hover, sel) -> {
-                        // Vanilla dims: readable name, then the id dimmed. Others: just the id
-                        Component label = dimLabel(d.name());
+                        // Readable name (vanilla and AbyssCore dims), then the id dimmed. Others: just the id
+                        Component label = dimLabel(d);
                         g.drawString(font, label, x, y + 3, sel ? AbyssTheme.TEXT_BRIGHT : AbyssTheme.TEXT, false);
                         if (!label.getString().equals(d.name())) {
                             g.drawString(font, d.name(), x + font.width(label) + 6, y + 3, AbyssTheme.TEXT_OFF, false);
@@ -701,16 +724,39 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
                 ctx.rebuild();
             });
 
+            int buttonW = (ctx.width - 3 * BTN_GAP) / 4;
             var row = bottomRow(ctx);
-            row.add(ctx.add(new AbyssButton(0, 0, 80, Component.literal("+ Create"), b ->
+            row.add(ctx.add(new AbyssButton(0, 0, buttonW, Component.literal("+ Create"), b ->
                     ctx.open(new DimenCreateScreen(AbyssCoreMenuScreen.this)))));
-            AbyssButton tp = row.add(ctx.add(new AbyssButton(0, 0, 80, Component.literal("Teleport"), b ->
+            AbyssButton tp = row.add(ctx.add(new AbyssButton(0, 0, buttonW, Component.literal("Teleport"), b ->
                     send(MenuActionPacket.stringAction(MenuActionPacket.Action.DIMEN_TP, current.name(), "")))));
-            tp.active = current != null;
+            AbyssButton pull = row.add(ctx.add(new AbyssButton(0, 0, buttonW, tr("pull"), b -> openPull(ctx, current.name()))));
+            AbyssButton config = row.add(ctx.add(new AbyssButton(0, 0, buttonW, tr("configure"), b ->
+                    AbyssNetwork.sendToServer(DimenEditPacket.of(DimenEditPacket.Action.OPEN,
+                            current.name().substring("abysscore:".length()))))));
+            boolean loaded = current != null && current.state().equals("LOADED");
+            tp.active = loaded;
+            pull.active = loaded;
+            config.active = current != null && current.managed();
+        }
+
+        private Component tr(String key) {
+            return Component.translatable("gui.abysscore.dimen." + key);
+        }
+
+        private void openPull(TabContext ctx, String dim) {
+            ctx.open(AbyssDialog.choose(AbyssCoreMenuScreen.this, tr("pull"), tr("pull_message"),
+                    players.stream().map(OpenMainMenuPacket.PlayerState::name).toList(), null,
+                    name -> players.stream().filter(p -> p.name().equals(name)).findFirst().ifPresent(p ->
+                            send(new MenuActionPacket(MenuActionPacket.Action.DIMEN_PULL, p.uuid(), dim, "", 0)))));
         }
 
         /** "minecraft:the_nether" -> "Nether". Ids without a lang key stay as they are */
-        private Component dimLabel(String key) {
+        private Component dimLabel(OpenMainMenuPacket.DimEntry dim) {
+            if (dim.managed()) {
+                return Component.literal(dim.displayName());
+            }
+            String key = dim.name();
             String langKey = "gui.abysscore.dimen." + key.replace(':', '.');
             if (I18n.exists(langKey)) {
                 return Component.translatable(langKey);
@@ -812,7 +858,7 @@ public class AbyssCoreMenuScreen extends AbyssPanelScreen {
                         Component.literal(String.valueOf(s)).withStyle(color), b -> toggleBind(ctx, current.name(), s))));
                 btn.active = current != null;
                 if (boundTo != null) {
-                    btn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Bound: " + boundTo)));
+                    btn.setTooltip(Tooltip.create(Component.literal("Bound: " + boundTo)));
                 }
             }
 

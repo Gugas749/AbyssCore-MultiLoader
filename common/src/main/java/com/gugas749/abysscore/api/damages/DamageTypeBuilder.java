@@ -6,6 +6,8 @@ import net.minecraft.world.damagesource.DamageScaling;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DeathMessageType;
 
+import java.util.function.BiConsumer;
+
 public class DamageTypeBuilder {
     protected final ResourceKey<DamageType> key;
 
@@ -62,7 +64,7 @@ public class DamageTypeBuilder {
     }
 
     /** Registers the built type. In datagen: builder.register(ctx::register) */
-    public DamageType register(java.util.function.BiConsumer<ResourceKey<DamageType>, DamageType> registerer) {
+    public DamageType register(BiConsumer<ResourceKey<DamageType>, DamageType> registerer) {
         DamageType type = build();
         registerer.accept(key, type);
         return type;

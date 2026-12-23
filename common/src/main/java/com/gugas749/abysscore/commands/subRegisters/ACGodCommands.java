@@ -11,6 +11,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -112,7 +113,7 @@ public class ACGodCommands {
         }
 
         player.serverLevel().getEntitiesOfClass(
-                net.minecraft.world.entity.Mob.class,
+                Mob.class,
                 player.getBoundingBox().inflate(64),
                 mob -> player.equals(mob.getTarget())
         ).forEach(mob -> mob.setTarget(null));

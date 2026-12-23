@@ -1,14 +1,10 @@
 package com.gugas749.abysscore.commands;
 
-import com.gugas749.abysscore.AbysscoreServerConfig;
+import com.gugas749.abysscore.AbyssCoreReload;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
-import com.gugas749.abysscore.api.sky.AbyssSky;
-import com.gugas749.abysscore.api.weather.AbyssWeather;
 import com.gugas749.abysscore.commands.subRegisters.*;
-import com.gugas749.abysscore.features.bulk.BulkCommandManager;
 import com.gugas749.abysscore.features.chat.ACChatLockListener;
-import com.gugas749.abysscore.features.title.ACTitleManager;
 import com.gugas749.abysscore.network.AbyssNetwork;
 import com.gugas749.abysscore.network.menu.MenuPacketHandlers;
 import com.mojang.brigadier.CommandDispatcher;
@@ -52,21 +48,20 @@ public class ACModCommands {
                             return 1;
                         })
 
+                        // /abysscore reload: every AbyssCore file, no restart needed
                         .then(Commands.literal("reload")
+                                .requires(source -> AbyssPermissionHandler.sourceHas(source, AbyssPermissionLevel.ADMIN))
                                 .executes(ctx -> {
-                                    AbysscoreServerConfig.load();
-                                    AbyssPermissionHandler.load();
-                                    ACTitleManager.load();
-                                    BulkCommandManager.load();
-                                    AbyssSky.load();
-                                    AbyssWeather.load();
-                                    ctx.getSource().getServer().getPlayerList().getPlayers().forEach(p -> {
-                                        AbyssSky.sync(p);
-                                        AbyssWeather.sync(p);
-                                    });
-                                    ctx.getSource().sendSuccess(
-                                            () -> Component.literal("[AbyssCore] Reloaded."), true);
-                                    return 1;
+                                    var result = AbyssCoreReload.reloadAll(ctx.getSource().getServer());
+                                    ctx.getSource().sendSuccess(() -> Component.translatable(
+                                            "message.abysscore.reload.done",
+                                            String.join(", ", result.loaded())), true);
+                                    if (!result.failed().isEmpty()) {
+                                        ctx.getSource().sendFailure(Component.translatable(
+                                                "message.abysscore.reload.failed",
+                                                String.join(", ", result.failed())));
+                                    }
+                                    return result.failed().isEmpty() ? 1 : 0;
                                 })
                         )
 

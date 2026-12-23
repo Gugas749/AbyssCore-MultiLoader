@@ -34,7 +34,8 @@ public record OpenMainMenuPacket(
     public record TitleEntry(String id, String name, String titleText,
                              String subtitleText, int fadeIn, int stay, int fadeOut) {}
 
-    public record DimEntry(String name, String state) {}  // state = LOADED/PENDING/UNLOADED
+    // state = LOADED / UNLOADED; managed = made by AbyssCore (has a displayName and a config panel)
+    public record DimEntry(String name, String state, String displayName, boolean managed) {}
 
     public record HelpEntry(UUID playerUUID, String playerName, String reason) {}
 
@@ -68,6 +69,8 @@ public record OpenMainMenuPacket(
                 for (var d : pkt.dims()) {
                     buf.writeUtf(d.name());
                     buf.writeUtf(d.state());
+                    buf.writeUtf(d.displayName());
+                    buf.writeBoolean(d.managed());
                 }
                 buf.writeInt(pkt.helpRequests().size());
                 for (var h : pkt.helpRequests()) {
@@ -110,7 +113,7 @@ public record OpenMainMenuPacket(
                 int dc = buf.readInt();
                 List<DimEntry> dims = new ArrayList<>();
                 for (int i = 0; i < dc; i++) {
-                    dims.add(new DimEntry(buf.readUtf(), buf.readUtf()));
+                    dims.add(new DimEntry(buf.readUtf(), buf.readUtf(), buf.readUtf(), buf.readBoolean()));
                 }
 
                 int hc = buf.readInt();

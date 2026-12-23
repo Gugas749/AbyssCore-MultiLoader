@@ -4,6 +4,9 @@
   "package": "com.gugas749.abysscore.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "LevelDataAccessor",
+    "MinecraftServerAccessor",
+    "ServerLevelDataAccessor",
     "ServerLevelLightningMixin",
     "vanish.AbstractArrowVanishMixin",
     "vanish.ContainerOpenersCounterVanishMixin",

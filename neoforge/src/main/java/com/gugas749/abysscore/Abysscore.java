@@ -50,6 +50,7 @@ public class Abysscore {
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             AbyssCinematics.onServerStopped();
             AbyssSky.onServerStopped();
+            ACDimensionManager.onServerStopped();
         });
         NeoForge.EVENT_BUS.addListener(this::onRegisterCommands);
     }

@@ -37,6 +37,8 @@ public record MenuActionPacket(
         SET_FLY_SPEED,     // intArg = percent of the default fly speed (100 = normal)
         SET_WALK_SPEED,    // intArg = percent of the default walk speed (100 = normal)
         RESET_MOVEMENT,    // fly speed, walk speed and flight back to the defaults
+        // Dimensions
+        DIMEN_PULL,        // targetUUID = the player to bring, stringArg1 = dim key
     }
 
     public static MenuActionPacket of(Action action) {

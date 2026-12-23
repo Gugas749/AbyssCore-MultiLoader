@@ -342,27 +342,30 @@ public final class VanishManager {
 
     // {"team_visibility": bool, "vanished": [uuid], "options": {uuid: {option: bool}}}
 
-    public static void load() {
-        vanished.clear();
-        options.clear();
-        lastVisibleTo.clear();
-
+    /** False = the file is broken and the vanish state in memory was kept */
+    public static boolean load() {
         if (!Files.exists(SAVE_PATH)) {
-            return;
+            vanished.clear();
+            options.clear();
+            lastVisibleTo.clear();
+            return true;
         }
 
+        Set<UUID> loadedVanished = new HashSet<>();
+        Map<UUID, EnumSet<VanishOption>> loadedOptions = new HashMap<>();
+        Boolean teamVisibility = null;
         try (Reader reader = Files.newBufferedReader(SAVE_PATH)) {
             JsonObject root = GSON.fromJson(reader, JsonObject.class);
             if (root == null) {
-                return;
+                root = new JsonObject();
             }
 
             if (root.has("team_visibility")) {
-                ACVanishExtras.setTeamVisibility(root.get("team_visibility").getAsBoolean());
+                teamVisibility = root.get("team_visibility").getAsBoolean();
             }
             if (root.has("vanished")) {
                 for (JsonElement e : root.getAsJsonArray("vanished")) {
-                    vanished.add(UUID.fromString(e.getAsString()));
+                    loadedVanished.add(UUID.fromString(e.getAsString()));
                 }
             }
             if (root.has("options")) {
@@ -380,14 +383,42 @@ public final class VanishManager {
                             set.remove(option);
                         }
                     }
-                    options.put(UUID.fromString(player.getKey()), set);
+                    loadedOptions.put(UUID.fromString(player.getKey()), set);
                 }
             }
-            Constants.LOG.info("[AbyssCore] Vanish loaded: {} vanished player(s).", vanished.size());
         } catch (IOException | RuntimeException e) {
-            // RuntimeException: bad JSON or bad UUID - keep the server running
-            Constants.LOG.error("[AbyssCore] Failed to load vanish data: {}", e.getMessage());
+            // RuntimeException: bad JSON or bad UUID - keep the server running and the old state
+            Constants.LOG.error("[AbyssCore] Failed to load vanish data, keeping the old state: {}", e.getMessage());
+            return false;
         }
+
+        if (teamVisibility != null) {
+            ACVanishExtras.setTeamVisibility(teamVisibility);
+        }
+        vanished.clear();
+        vanished.addAll(loadedVanished);
+        options.clear();
+        options.putAll(loadedOptions);
+        lastVisibleTo.clear();
+        Constants.LOG.info("[AbyssCore] Vanish loaded: {} vanished player(s).", vanished.size());
+        return true;
+    }
+
+    /** load() while the server runs: online players whose state changed in the file are updated now */
+    public static boolean reload(MinecraftServer server) {
+        Set<UUID> before = new HashSet<>(vanished);
+        if (!load()) {
+            return false;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            boolean changed = before.contains(player.getUUID()) != isVanished(player);
+            if (changed || isVanished(player)) {
+                refresh(player);
+                applyNightVision(player);
+                syncClient(player);
+            }
+        }
+        return true;
     }
 
     public static void save() {

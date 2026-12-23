@@ -16,9 +16,9 @@ public class ACPermissionCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("abysscore")
-                        .requires(source -> source.hasPermission(2))
-
+                        // .requires on the sub-literal: Brigadier keeps only the first root .requires
                         .then(Commands.literal("permission")
+                                .requires(source -> source.hasPermission(2))
                                 .then(Commands.literal("grant")
                                         .then(Commands.argument("target", EntityArgument.player())
                                                 .then(Commands.argument("level", StringArgumentType.word())
@@ -58,6 +58,8 @@ public class ACPermissionCommands {
             }
 
             AbyssPermissionHandler.grant(player.getUUID(), level);
+            // Resend the command tree so the player's client shows / hides the commands now
+            source.getServer().getCommands().sendCommands(player);
             source.sendSuccess(() -> Component.translatable("message.abysscore.permission.grant",
                     StringArgumentType.getString(ctx, "level"), player.getName()), true);
             return 1;
@@ -72,6 +74,8 @@ public class ACPermissionCommands {
         try {
             ServerPlayer player = EntityArgument.getPlayer(ctx, "target");
             AbyssPermissionHandler.revoke(player.getUUID());
+            // Resend the command tree so the player's client shows / hides the commands now
+            source.getServer().getCommands().sendCommands(player);
             source.sendSuccess(() -> Component.translatable("message.abysscore.permission.revoke", player.getName()), true);
             return 1;
         } catch (Exception e) {

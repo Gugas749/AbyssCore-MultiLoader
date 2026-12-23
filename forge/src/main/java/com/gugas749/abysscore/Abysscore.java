@@ -54,6 +54,7 @@ public class Abysscore {
         MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             AbyssCinematics.onServerStopped();
             AbyssSky.onServerStopped();
+            ACDimensionManager.onServerStopped();
         });
         MinecraftForge.EVENT_BUS.addListener(this::onRegisterCommands);
     }

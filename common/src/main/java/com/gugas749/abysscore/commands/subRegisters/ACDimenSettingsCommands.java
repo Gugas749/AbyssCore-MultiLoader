@@ -3,6 +3,8 @@ package com.gugas749.abysscore.commands.subRegisters;
 import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.api.permission.AbyssPermissionHandler;
 import com.gugas749.abysscore.api.permission.AbyssPermissionLevel;
+import com.gugas749.abysscore.features.dimen.ACDimensionData;
+import com.gugas749.abysscore.features.dimen.ACDimensionManager;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -72,7 +74,8 @@ public class ACDimenSettingsCommands {
                                                                         .executes(ACDimenSettingsCommands::executeSetBool)
                                                                 )
 
-                                                                .then(Commands.argument("int_value", IntegerArgumentType.integer(0))
+                                                                .then(Commands
+                                                                        .argument("int_value", IntegerArgumentType.integer(0))
                                                                         .executes(ACDimenSettingsCommands::executeSetInt)
                                                                 )
                                                         )
@@ -135,6 +138,11 @@ public class ACDimenSettingsCommands {
             return 0;
         }
 
+        ACDimensionData data = managed(dimId);
+        if (data != null) {
+            return setOwnRule(source, data, dimId, ruleName, String.valueOf(value));
+        }
+
         boolean[] found = {false};
         GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
             @Override
@@ -146,7 +154,7 @@ public class ACDimenSettingsCommands {
                     source.sendSuccess(
                             () -> Component.literal(
                                     "\u00a7e[AbyssCore] \u00a7fSet \u00a7e" + ruleName + "\u00a7f to \u00a7a" + value
-                                            + "\u00a7f in \u00a7e" + dimId + "\u00a7f only."
+                                            + "\u00a7f in the whole world (only AbyssCore dimensions have their own gamerules)."
                             ),
                             true
                     );
@@ -182,6 +190,11 @@ public class ACDimenSettingsCommands {
             return 0;
         }
 
+        ACDimensionData data = managed(dimId);
+        if (data != null) {
+            return setOwnRule(source, data, dimId, ruleName, String.valueOf(value));
+        }
+
         boolean[] found = {false};
         GameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
             @Override
@@ -193,7 +206,7 @@ public class ACDimenSettingsCommands {
                     source.sendSuccess(
                             () -> Component.literal(
                                     "\u00a7e[AbyssCore] \u00a7fSet \u00a7e" + ruleName + "\u00a7f to \u00a7a" + value
-                                            + "\u00a7f in \u00a7e" + dimId + "\u00a7f only."
+                                            + "\u00a7f in the whole world (only AbyssCore dimensions have their own gamerules)."
                             ),
                             true
                     );
@@ -216,6 +229,22 @@ public class ACDimenSettingsCommands {
 
 
     // Helpers
+
+    private static ACDimensionData managed(ResourceLocation id) {
+        return id.getNamespace().equals(Constants.MOD_ID) ? ACDimensionManager.get(id.getPath()).orElse(null) : null;
+    }
+
+    /** AbyssCore dimensions keep their own value, saved in the dimension registry */
+    private static int setOwnRule(CommandSourceStack source, ACDimensionData data, ResourceLocation dimId,
+                                  String rule, String value) {
+        if (!ACDimensionManager.setRule(data, source.getServer(), rule, value)) {
+            source.sendFailure(Component.translatable("message.abysscore.dimen.bad_rule", rule, value));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("message.abysscore.dimen.rule_set", rule, value,
+                dimId.toString()), true);
+        return 1;
+    }
 
     private static ServerLevel findLevel(MinecraftServer server, String dimArg) {
         for (ServerLevel level : server.getAllLevels()) {

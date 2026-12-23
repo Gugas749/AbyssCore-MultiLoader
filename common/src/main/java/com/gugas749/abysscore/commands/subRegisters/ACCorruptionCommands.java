@@ -27,7 +27,8 @@ public class ACCorruptionCommands {
 
                                 .then(Commands.literal("set")
                                         .then(Commands.argument("player", EntityArgument.player())
-                                                .then(Commands.argument("value", IntegerArgumentType.integer(0, AbyssCorruption.MAX))
+                                                .then(Commands
+                                                        .argument("value", IntegerArgumentType.integer(0, AbyssCorruption.MAX))
                                                         .executes(ACCorruptionCommands::executeSet))))
 
                                 .then(Commands.literal("add")

@@ -22,8 +22,9 @@ public class ACBindCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("abysscore")
-                        .requires(source -> AbyssPermissionHandler.sourceHas(source, AbyssPermissionLevel.ADMIN))
+                        // .requires on the sub-literal: Brigadier keeps only the first root .requires
                         .then(Commands.literal("bind")
+                                .requires(source -> AbyssPermissionHandler.sourceHas(source, AbyssPermissionLevel.ADMIN))
 
                                 // /abysscore bind set <slot> <value>
                                 .then(Commands.literal("set")

@@ -1,11 +1,9 @@
 package com.gugas749.abysscore.network.binds;
 
-import com.gugas749.abysscore.Constants;
 import com.gugas749.abysscore.api.network.AbyssPacketContext;
 import com.gugas749.abysscore.features.bind.BindManager;
 import com.gugas749.abysscore.features.bulk.BulkCommandData;
 import com.gugas749.abysscore.features.bulk.BulkCommandManager;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -24,15 +22,13 @@ public class KeyPressHandler {
             }
 
             String binding = BindManager.getBinding(player.getUUID(), slot);
-            if (binding == null) {
-                // not bound
+            // Older menu versions saved "" when unbinding
+            if (binding == null || binding.isBlank()) {
                 return;
             }
 
-            CommandSourceStack source = player.createCommandSourceStack();
-
             // Bulk command names win over raw commands
-            Optional<BulkCommandData> bulk = BulkCommandManager.get(binding);
+            Optional<BulkCommandData> bulk = BulkCommandManager.get(binding.trim());
 
             if (bulk.isPresent()) {
                 BulkCommandData data = bulk.get();
@@ -42,29 +38,9 @@ public class KeyPressHandler {
                     );
                     return;
                 }
-
-                for (String cmd : data.commands) {
-                    try {
-                        player.getServer().getCommands().getDispatcher().execute(cmd, source);
-                    } catch (Exception e) {
-                        Constants.LOG.warn(
-                                "[AbyssCore] Bind slot {} bulk sub-command failed for {}: {}",
-                                slot, player.getName().getString(), e.getMessage()
-                        );
-                    }
-                }
+                BulkCommandManager.runAll(data, player.createCommandSourceStack());
             } else {
-                try {
-                    player.getServer().getCommands().getDispatcher().execute(binding, source);
-                } catch (Exception e) {
-                    Constants.LOG.warn(
-                            "[AbyssCore] Bind slot {} raw command failed for {}: {}",
-                            slot, player.getName().getString(), e.getMessage()
-                    );
-                    player.sendSystemMessage(
-                            Component.translatable("message.abysscore.bind.exec_failed", binding)
-                    );
-                }
+                BulkCommandManager.runCommand(player.createCommandSourceStack(), binding);
             }
         });
     }

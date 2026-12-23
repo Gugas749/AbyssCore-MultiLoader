@@ -27,9 +27,9 @@ public class ACRegionCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("abysscore")
-                .requires(source -> AbyssPermissionHandler.sourceHas(source, AbyssPermissionLevel.ADMIN))
-
+                // .requires on the sub-literal: Brigadier keeps only the first root .requires
                 .then(Commands.literal("region")
+                    .requires(source -> AbyssPermissionHandler.sourceHas(source, AbyssPermissionLevel.ADMIN))
 
                     // add via WorldEdit selection
                     .then(Commands.literal("add")

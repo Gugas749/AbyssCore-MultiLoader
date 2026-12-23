@@ -147,17 +147,22 @@ public final class AbyssWeather {
     // Load / save
 
     public static void load() {
-        settings = AbyssWeatherSettings.DEFAULT;
+        reload();
+    }
+
+    /** Reads the file again. False = the file is broken and the settings in memory were kept */
+    public static boolean reload() {
         if (!Files.exists(SAVE_PATH)) {
-            return;
+            settings = AbyssWeatherSettings.DEFAULT;
+            return true;
         }
         try (Reader r = Files.newBufferedReader(SAVE_PATH, StandardCharsets.UTF_8)) {
             JsonObject o = GSON.fromJson(r, JsonObject.class);
-            if (o != null) {
-                settings = AbyssWeatherSettings.fromJson(o);
-            }
+            settings = o != null ? AbyssWeatherSettings.fromJson(o) : AbyssWeatherSettings.DEFAULT;
+            return true;
         } catch (Exception e) {
-            Constants.LOG.error("[AbyssCore] Could not read {}", SAVE_PATH, e);
+            Constants.LOG.error("[AbyssCore] Could not read {}, keeping the old settings", SAVE_PATH, e);
+            return false;
         }
     }
 

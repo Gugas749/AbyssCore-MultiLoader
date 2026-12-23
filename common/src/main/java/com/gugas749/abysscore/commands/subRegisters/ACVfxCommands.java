@@ -51,7 +51,8 @@ public class ACVfxCommands {
                                                         .executes(ctx -> vfx(ctx, FloatArgumentType.getFloat(ctx, "scale"),
                                                                 color(ctx, "color"), color(ctx, "color2"), -1))
                                                         .then(Commands.argument("ticks", IntegerArgumentType.integer(1, 1200))
-                                                                .executes(ctx -> vfx(ctx, FloatArgumentType.getFloat(ctx, "scale"),
+                                                                .executes(ctx -> vfx(ctx,
+                                                                        FloatArgumentType.getFloat(ctx, "scale"),
                                                                         color(ctx, "color"), color(ctx, "color2"),
                                                                         IntegerArgumentType.getInteger(ctx, "ticks")))))))))
 

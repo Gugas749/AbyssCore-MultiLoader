@@ -31,7 +31,7 @@ public class AbyssGuiDemoScreen extends AbyssPanelScreen {
 
 
 
-    // Widgets: buttons, toggle, slider, text field. State lives in FIELDS (see AbyssTab).
+    // Widgets: buttons, toggle, slider, text field. State lives in FIELDS (see AbyssTab)
 
     private static class WidgetsTab implements AbyssTab {
         private boolean vanish = true;
